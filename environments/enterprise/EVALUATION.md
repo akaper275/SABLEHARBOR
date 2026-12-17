@@ -84,6 +84,16 @@ python environments/enterprise/examples/tpa_benchmark.py \
   --output /tmp/tpa-benchmark-v1.json
 ```
 
+## Optional-capital abstention policy (December 17, 2026)
+
+The [frozen optional-capital abstention comparison](results/unified-capital-abstention-v1/README.md)
+improves original published delayed-cash completion **177/180 → 180/180** and
+fresh-holdout completion **352/360 → 360/360** using unchanged original MC tables.
+It consumes the focal draw and only replaces the sole optional capital nomination
+with legal BEGIN. This explicit prior is not learned improvement or investment
+discrimination; all terminal-cash/output regressions and independent replay are
+retained. Original default policies and historical studies remain unchanged.
+
 ## Opt-in Cradle capture rule (December 17, 2026)
 
 The [frozen opt-in Cradle capture comparison](results/whole-company-capture-v1/README.md)

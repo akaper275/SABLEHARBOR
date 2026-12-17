@@ -76,7 +76,7 @@ See [environments/enterprise/README.md](environments/enterprise/README.md) for f
 
 **Benchmarks & methodology:** [Citable note](environments/enterprise/benchmarks/CITABLE_NOTE.md) · [Results table](environments/enterprise/benchmarks/RESULTS_TABLE.md) · [Capability matrix](environments/enterprise/benchmarks/capability-matrix.md) · [Evaluation guide](environments/enterprise/EVALUATION.md)
 
-**Opt-in research studies:** [Progress-tie policy](environments/enterprise/results/unified-progress-v1/README.md) · [Pooled decision-state MC](environments/enterprise/results/unified-state-pool-v1/README.md) · [Cradle capture rule](environments/enterprise/results/whole-company-capture-v1/README.md)
+**Opt-in research studies:** [Progress-tie policy](environments/enterprise/results/unified-progress-v1/README.md) · [Pooled decision-state MC](environments/enterprise/results/unified-state-pool-v1/README.md) · [Cradle capture rule](environments/enterprise/results/whole-company-capture-v1/README.md) · [Optional-capital abstention](environments/enterprise/results/unified-capital-abstention-v1/README.md)
 
 The private control plane (Alexandria) lives in a separate repository; see [environments/enterprise/ARCHITECTURE.md](environments/enterprise/ARCHITECTURE.md) for the public/private boundary.
 
