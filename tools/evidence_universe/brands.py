@@ -203,6 +203,7 @@ def resolve_brand(record: SourceRecord) -> BrandSpec:
         or fields.get("entity_id")
         or fields.get("contracting_entity")
         or fields.get("operating_entity")
+        or fields.get("company_code")
         or ""
     ).upper()
     segment = (fields.get("segment") or fields.get("business_line") or "").upper()
@@ -246,10 +247,14 @@ def resolve_brand(record: SourceRecord) -> BrandSpec:
         return BRAND_SPECS["sable-harbor"]
 
     # 1. Strict J2 / Alexandria / internal assurance oversight scoping
-    if any(
-        tok in sys_lower
-        for tok in ("j2", "alexandria", "assuranceops", "ass001002", "assurance.")
-    ) or "J2" in rec_upper or "ALEXANDRIA" in subject_desc:
+    if (
+        any(
+            tok in sys_lower
+            for tok in ("j2", "alexandria", "assuranceops", "ass001002", "assurance.")
+        )
+        or "J2" in rec_upper
+        or "ALEXANDRIA" in subject_desc
+    ):
         return BRAND_SPECS["j2"]
 
     # 2. Red Wash / Pale Sun (check Red Wash before generic Pale Sun)
@@ -292,8 +297,11 @@ def resolve_brand(record: SourceRecord) -> BrandSpec:
         entity == "ARU"
         or segment in {"ARU", "ARU_BST", "TRUCKING", "TERMINALS", "WAREHOUSE", "DELIVERY"}
         or "SH-IND-FAC-ARU" in rec_upper
+        or "SH-IND-FAC-ARU" in site_id
         or "SH-IND-FAC-TAY" in rec_upper
+        or "SH-IND-FAC-TAY" in site_id
         or "SH-IND-FAC-RAW" in rec_upper
+        or "SH-IND-FAC-RAW" in site_id
         or "ARU-" in rec_upper
         or "ARU" in subject_desc
     ):
@@ -333,8 +341,7 @@ def resolve_brand(record: SourceRecord) -> BrandSpec:
     ):
         ctx_upper = _serialized_context(record).upper()
         if any(
-            tok in ctx_upper
-            for tok in ("DEMOTTE", "KELLY-GANG", "KELLY GANG", "PROJECT CRADLE")
+            tok in ctx_upper for tok in ("DEMOTTE", "KELLY-GANG", "KELLY GANG", "PROJECT CRADLE")
         ):
             return BRAND_SPECS["project-cradle"]
 
@@ -349,11 +356,7 @@ def resolve_brand(record: SourceRecord) -> BrandSpec:
         return BRAND_SPECS["willow"]
 
     # 10. Sable Harbor Advisory (business line, not external audit pbc-history)
-    if (
-        segment == "ADVISORY"
-        or "ADV-" in rec_upper
-        or "ADVISORY" in subject_desc
-    ):
+    if segment == "ADVISORY" or "ADV-" in rec_upper or "ADVISORY" in subject_desc:
         return BRAND_SPECS["advisory"]
 
     return BRAND_SPECS["sable-harbor"]

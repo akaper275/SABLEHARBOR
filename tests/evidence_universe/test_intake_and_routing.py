@@ -215,9 +215,7 @@ def test_brand_logo_assets_exist_and_pbc_history_never_defaults_to_j2(
             assert path.is_file(), f"Missing brand asset for {brand.slug}.{attr}: {rel_or_abs}"
             assert path.suffix.lower() == ".png"
 
-    pbc_entries = [
-        e for e in source_manifest["records"] if e["system"].startswith("pbc-history.")
-    ]
+    pbc_entries = [e for e in source_manifest["records"] if e["system"].startswith("pbc-history.")]
     assert len(pbc_entries) > 0
     for entry in pbc_entries:
         rec = build_source_record(entry, source_manifest, provenance_index)

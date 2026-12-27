@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import importlib
 import json
 import os
 import re
@@ -181,27 +180,11 @@ def sha256_file(path: Path) -> str:
 def call_intake_loader(
     source_root: Path = SOURCE_ROOT, *, verify_source: bool = False
 ) -> list[Any]:
-    """Invoke tools.evidence_universe.intake loader across candidate public names."""
-    mod = importlib.import_module("tools.evidence_universe.intake")
-    for name in ("load_source_records", "load_records", "iter_source_records"):
-        fn = getattr(mod, name, None)
-        if callable(fn):
-            try:
-                result = fn(source_root, verify_source=verify_source)
-            except TypeError:
-                try:
-                    result = fn(source_root, verify=verify_source)
-                except TypeError:
-                    result = fn(source_root)
-            if (
-                isinstance(result, tuple)
-                and len(result) == 2
-                and isinstance(result[0], str)
-            ):
-                _manifest_sha, records = result
-                return list(records)
-            return list(result)
-    raise AssertionError("tools.evidence_universe.intake exposes no recognized loader function")
+    """Load source records via tools.evidence_universe.intake.load_source_records."""
+    from tools.evidence_universe.intake import load_source_records
+
+    _manifest_sha, records = load_source_records(source_root, verify_source=verify_source)
+    return list(records)
 
 
 _CACHED_CONTROL_CATALOG: Any = None
@@ -210,73 +193,43 @@ _CACHED_CONTROL_CATALOG: Any = None
 def _get_cached_catalog() -> Any:
     global _CACHED_CONTROL_CATALOG
     if _CACHED_CONTROL_CATALOG is None:
-        controls_mod = importlib.import_module("tools.evidence_universe.controls")
-        _CACHED_CONTROL_CATALOG = controls_mod.load_control_catalog()
+        from tools.evidence_universe.controls import load_control_catalog
+
+        _CACHED_CONTROL_CATALOG = load_control_catalog()
     return _CACHED_CONTROL_CATALOG
 
 
 def call_route_record(record: Any, supersedes: str | None = None) -> list[Any]:
-    """Invoke tools.evidence_universe.routing and normalize return value to a list of RenderPlan."""
-    routing_mod = importlib.import_module("tools.evidence_universe.routing")
-    route_fn = getattr(routing_mod, "route_record", None)
-    if callable(route_fn):
-        canon_mod = importlib.import_module("tools.evidence_universe.canon")
-        brands_mod = importlib.import_module("tools.evidence_universe.brands")
-        controls_mod = importlib.import_module("tools.evidence_universe.controls")
+    """Route a SourceRecord via tools.evidence_universe.routing.route_record."""
+    from tools.evidence_universe.brands import resolve_brand
+    from tools.evidence_universe.canon import classify_canon_state
+    from tools.evidence_universe.controls import map_record_controls
+    from tools.evidence_universe.routing import route_record
 
-        canon = canon_mod.classify_canon_state(record)
-        brand = brands_mod.resolve_brand(record)
-        control = controls_mod.map_record_controls(record, _get_cached_catalog())
-
-        supersedes_by_key: dict[tuple[str, str, str, int, Any], str | None] | None = None
-        if supersedes is not None:
-            supersedes_by_key = {
-                (record.history_id, record.system, record.record, record.version, fmt): supersedes
-                for fmt in ("pdf", "xlsx", "png", "eml", "log")
-            }
-
-        res = route_fn(
-            record,
-            canon,
-            brand,
-            control,
-            supersedes_by_key=supersedes_by_key,
-        )
-        if isinstance(res, list | tuple):
-            return list(res)
-        return [res]
-
-    for name in ("plan_renders", "build_render_plans", "resolve_render_plans"):
-        fn = getattr(routing_mod, name, None)
-        if callable(fn):
-            try:
-                res = fn(record, supersedes=supersedes)
-            except TypeError:
-                res = fn(record)
-            if isinstance(res, list | tuple):
-                return list(res)
-            return [res]
-    raise AssertionError("tools.evidence_universe.routing exposes no recognized router function")
+    canon = classify_canon_state(record)
+    brand = resolve_brand(record)
+    control = map_record_controls(record, _get_cached_catalog())
+    supersedes_by_key: dict[tuple[str, str, str, int, Any], str | None] | None = None
+    if supersedes is not None:
+        supersedes_by_key = {
+            (record.history_id, record.system, record.record, record.version, fmt): supersedes
+            for fmt in ("pdf", "xlsx", "png", "eml", "log")
+        }
+    return list(route_record(record, canon, brand, control, supersedes_by_key=supersedes_by_key))
 
 
 def call_resolve_brand(record: Any) -> Any:
-    """Invoke tools.evidence_universe.brands to resolve a BrandSpec for a SourceRecord."""
-    mod = importlib.import_module("tools.evidence_universe.brands")
-    for name in ("resolve_brand", "select_brand", "brand_for_record", "get_brand_for_record"):
-        fn = getattr(mod, name, None)
-        if callable(fn):
-            return fn(record)
-    raise AssertionError("tools.evidence_universe.brands exposes no recognized resolver function")
+    """Resolve a BrandSpec via tools.evidence_universe.brands.resolve_brand."""
+    from tools.evidence_universe.brands import resolve_brand
+
+    return resolve_brand(record)
 
 
-def call_all_brands() -> dict[str, Any] | list[Any]:
-    """Return registered BrandSpec collection from tools.evidence_universe.brands."""
-    mod = importlib.import_module("tools.evidence_universe.brands")
-    for name in ("BRAND_SPECS", "BRANDS", "BRAND_REGISTRY", "list_brands", "all_brands"):
-        obj = getattr(mod, name, None)
-        if obj is not None:
-            return obj() if callable(obj) else obj
-    raise AssertionError("tools.evidence_universe.brands exposes no recognized brand registry")
+def call_all_brands() -> dict[str, Any]:
+    """Return registered BrandSpec mapping from tools.evidence_universe.brands."""
+    from tools.evidence_universe.brands import BRAND_SPECS
+
+    return BRAND_SPECS
 
 
 def build_mini_source_root(

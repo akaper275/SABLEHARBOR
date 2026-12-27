@@ -43,9 +43,7 @@ def test_classify_canon_state_deficiency_and_non_deployed_records(
 ) -> None:
     """Verify DEFICIENCY_UNESTABLISHED, DESIGN_ONLY, PROCUREMENT_PENDING, and PROVISIONAL_LOCAL."""
     # bcm.business_impact -> DEFICIENCY_UNESTABLISHED
-    bcm_entry = find_entry(
-        source_manifest, history_id="history-01", system="bcm.business_impact"
-    )
+    bcm_entry = find_entry(source_manifest, history_id="history-01", system="bcm.business_impact")
     bcm_canon = _classify(build_source_record(bcm_entry, source_manifest, provenance_index))
     assert bcm_canon.state == "DEFICIENCY_UNESTABLISHED"
     assert bcm_canon.watermark_text
@@ -60,9 +58,7 @@ def test_classify_canon_state_deficiency_and_non_deployed_records(
     assert prov_canon.state == "DEFICIENCY_UNESTABLISHED"
 
     # sec003vuln with NOT_ESTABLISHED -> DEFICIENCY_UNESTABLISHED
-    vuln_entry = find_entry(
-        source_manifest, history_id="history-01", system_prefix="sec003vuln."
-    )
+    vuln_entry = find_entry(source_manifest, history_id="history-01", system_prefix="sec003vuln.")
     vuln_canon = _classify(build_source_record(vuln_entry, source_manifest, provenance_index))
     assert vuln_canon.state == "DEFICIENCY_UNESTABLISHED"
 
@@ -70,9 +66,7 @@ def test_classify_canon_state_deficiency_and_non_deployed_records(
     sec001_entry = find_entry(
         source_manifest, history_id="history-01", system="sec001component.challenge"
     )
-    sec001_canon = _classify(
-        build_source_record(sec001_entry, source_manifest, provenance_index)
-    )
+    sec001_canon = _classify(build_source_record(sec001_entry, source_manifest, provenance_index))
     assert sec001_canon.state == "DESIGN_ONLY"
     assert sec001_canon.watermark_text
 
@@ -126,9 +120,7 @@ def test_classify_canon_state_deficiency_and_non_deployed_records(
         system="finance-history.journal_entry",
         record="JE-ALS-DEP-ARU-2027-06",
     )
-    prov_je_canon = _classify(
-        build_source_record(prov_je_entry, source_manifest, provenance_index)
-    )
+    prov_je_canon = _classify(build_source_record(prov_je_entry, source_manifest, provenance_index))
     assert prov_je_canon.state == "PROVISIONAL_LOCAL"
 
 
@@ -203,9 +195,7 @@ def test_zero_fabricated_operating_evidence_for_canon_restricted_systems(
         ("provider.obligation_calendar", {"pdf_design_procurement_spec"}),
         ("sec003vuln.", {"pdf_pbc_deficiency_letter"}),
     ):
-        matching = [
-            e for e in source_manifest["records"] if e["system"].startswith(system_prefix)
-        ]
+        matching = [e for e in source_manifest["records"] if e["system"].startswith(system_prefix)]
         assert matching, f"Expected records for {system_prefix}"
         for entry in matching[:12]:
             rec = build_source_record(entry, source_manifest, provenance_index)
@@ -349,10 +339,13 @@ def test_summon_invalid_args_and_missing_no_compile_exit_codes(tmp_path: Path) -
     assert missing_compiled.returncode == 3
 
 
-@pytest.mark.parametrize("period,start_iso,end_iso", [
-    ("2027-Q1", "2027-01-01T00:00:00", "2027-04-01T00:00:00"),
-    ("2027-Q2", "2027-04-01T00:00:00", "2027-07-01T00:00:00"),
-])
+@pytest.mark.parametrize(
+    "period,start_iso,end_iso",
+    [
+        ("2027-Q1", "2027-01-01T00:00:00", "2027-04-01T00:00:00"),
+        ("2027-Q2", "2027-04-01T00:00:00", "2027-07-01T00:00:00"),
+    ],
+)
 def test_summon_single_control_period_filtering_and_nailex_manifest(
     tmp_path: Path,
     period: str,
@@ -482,10 +475,7 @@ def test_summon_subannual_multiversion_acyclic_supersedes_and_consistent_counts(
                 and e["record"] == "PHR-CRED-2027"
             )
             or e["system"] == "hrcompliance-history.license_expiration_monitor"
-            or (
-                e["system"] == "backup-runtime-history.backup_job"
-                and e["record"] == "B2"
-            )
+            or (e["system"] == "backup-runtime-history.backup_job" and e["record"] == "B2")
             or (e["system"] == "source_dataset" and e["record"] == "CONFIG-BYTES")
         )
     ]
@@ -556,28 +546,20 @@ def test_summon_subannual_multiversion_acyclic_supersedes_and_consistent_counts(
         assert man_compiled["source_version_count"] == man_ondemand["source_version_count"]
         assert man_compiled["artifact_count"] == man_ondemand["artifact_count"]
 
-        compiled_sups = {
-            a["artifact_id"]: a["supersedes"] for a in man_compiled["artifacts"]
-        }
-        ondemand_sups = {
-            a["artifact_id"]: a["supersedes"] for a in man_ondemand["artifacts"]
-        }
+        compiled_sups = {a["artifact_id"]: a["supersedes"] for a in man_compiled["artifacts"]}
+        ondemand_sups = {a["artifact_id"]: a["supersedes"] for a in man_ondemand["artifacts"]}
         assert compiled_sups == ondemand_sups
 
         # Verify multi-version chain within the period links v2 -> v1 when both are present.
         if control_code == "SH-TRN-003" and period == "2027-Q1":
             by_ver = {
-                a["version"]: a
-                for a in man_compiled["artifacts"]
-                if a["record"] == "PHR-CRED-2027"
+                a["version"]: a for a in man_compiled["artifacts"] if a["record"] == "PHR-CRED-2027"
             }
             assert set(by_ver) == {1, 2}
             assert by_ver[2]["supersedes"] == by_ver[1]["artifact_id"]
         if control_code == "SH-TRN-003" and period == "2027-Q4":
             by_ver = {
-                a["version"]: a
-                for a in man_compiled["artifacts"]
-                if a["record"] == "PHR-CRED-2027"
+                a["version"]: a for a in man_compiled["artifacts"] if a["record"] == "PHR-CRED-2027"
             }
             assert set(by_ver) == {9}
             assert by_ver[9]["supersedes"] is None

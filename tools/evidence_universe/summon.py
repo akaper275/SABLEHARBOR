@@ -174,14 +174,14 @@ def _emit_catalog_gap_artifact(
     out_dir: Path,
     catalog_sha256: str,
 ) -> CompiledArtifact:
-    """Emit a canon-faithful pdf_design_procurement_spec or pdf_pbc_deficiency_letter."""
+    """Emit a pdf_design_procurement_spec or pdf_pbc_deficiency_letter for catalog gaps."""
     vendor_target = _DESIGN_SPEC_CONTROLS.get(control.control_id)
     if vendor_target is not None:
         canon_state = "DESIGN_ONLY"
         template_family = "pdf_design_procurement_spec"
         watermark = "DESIGN_ONLY / PROCUREMENT_PENDING — NOT DEPLOYED"
         rel_path = f"artifacts/design-spec/{control.control_id}-{period}-design-spec.pdf"
-        slot_key = "design_procurement_spec"
+        slot_key = "design_spec"
         title = f"{control.control_id} | Design & Procurement Specification ({period})"
         reasons = ("catalog_gap:sept_2026_vendor_or_colo_target_not_deployed",)
     else:
@@ -189,7 +189,7 @@ def _emit_catalog_gap_artifact(
         template_family = "pdf_pbc_deficiency_letter"
         watermark = "DEFICIENCY — NOT ESTABLISHED"
         rel_path = f"artifacts/pbc-deficiency/{control.control_id}-{period}-deficiency.pdf"
-        slot_key = "pbc_deficiency_letter"
+        slot_key = "deficiency_notice"
         title = f"{control.control_id} | PBC Deficiency & Unestablished Evidence Notice ({period})"
         reasons = (f"catalog_gap:no_operating_evidence_for_{history_id}_{period}",)
 
@@ -336,9 +336,7 @@ def summon_evidence(
     target_controls = sorted(catalog) if control == "ALL" else [control]
     target_set = set(target_controls)
     out_dir = (
-        Path(out)
-        if out is not None
-        else Path(f"var/evidence-universe/summon/{history}/{control}")
+        Path(out) if out is not None else Path(f"var/evidence-universe/summon/{history}/{control}")
     )
     out_dir.mkdir(parents=True, exist_ok=True)
 

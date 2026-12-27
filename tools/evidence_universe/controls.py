@@ -17,7 +17,7 @@ _CONTROL_ROW_RE = re.compile(
     r"^\|\s*(SH-[A-Z]{3}-\d{3})\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|$"
 )
 
-# Legacy / extension control ID normalization to canonical 166-catalog SH-* IDs (§8.1).
+# Legacy / extension control ID normalization to canonical 166-catalog SH-* IDs.
 LEGACY_CONTROL_NORMALIZATION: dict[str, tuple[str, ...]] = {
     "SH-END-001": ("SH-SEC-005",),
     "SH-END-002": ("SH-SEC-005",),
@@ -277,7 +277,7 @@ EXACT_SYSTEM_CONTROLS: dict[str, tuple[str, ...]] = {
     "treasury-history.merchant_statement": ("SH-TRY-003",),
 }
 
-# Prefix-family -> canonical SH-CCF controls (covers all 137 prefixes)
+# Prefix-family -> canonical SH-CCF controls (exact undotted systems live in EXACT_SYSTEM_CONTROLS)
 PREFIX_CONTROL_MAP: dict[str, tuple[str, ...]] = {
     "addressabledocket": ("SH-LEG-001",),
     "anticorruption-history": ("SH-ETH-004", "SH-LEG-001"),
@@ -285,14 +285,11 @@ PREFIX_CONTROL_MAP: dict[str, tuple[str, ...]] = {
     "assurance": ("SH-ASS-005",),
     "assuranceops": ("SH-ASS-003", "SH-ASS-004"),
     "backup-runtime-history": ("SH-BCM-002", "SH-OPS-001"),
-    "backup_job": ("SH-BCM-002",),
-    "backup_object": ("SH-BCM-002",),
     "baseline-lifecycle": ("SH-IAM-001", "SH-IAM-002", "SH-IAM-004"),
     "baseline-logging": ("SH-SEC-002",),
     "baseline-risk": ("SH-ERM-001",),
     "bcm": ("SH-BCM-001", "SH-BCM-004"),
     "benefits-history": ("SH-PAY-002",),
-    "business_inventory": ("SH-CFG-001",),
     "card-history": ("SH-PRC-005",),
     "change-history": ("SH-ENG-002", "SH-ENG-004"),
     "close-history": ("SH-FIN-002",),
@@ -307,7 +304,6 @@ PREFIX_CONTROL_MAP: dict[str, tuple[str, ...]] = {
     "contract": ("SH-LEG-002",),
     "contract-integrity-history": ("SH-LEG-002", "SH-LEG-003"),
     "controlled_record": ("SH-REC-001", "SH-REC-004"),
-    "credential_event": ("SH-IAM-006",),
     "critical_role": ("SH-PPL-005", "SH-TRN-003"),
     "crm-history": ("SH-REV-002",),
     "cultural-history": ("SH-ENV-001", "SH-LEG-001"),
@@ -328,7 +324,6 @@ PREFIX_CONTROL_MAP: dict[str, tuple[str, ...]] = {
     "ethics-history": ("SH-ETH-001", "SH-ETH-002"),
     "extraction": ("SH-REC-002",),
     "facilities-history": ("SH-FLD-003",),
-    "failure_ticket": ("SH-OPS-003",),
     "finance-history": ("SH-FIN-001", "SH-FIN-003"),
     "fixedasset-history": ("SH-AST-001", "SH-AST-004"),
     "giving-history": ("SH-ETH-004", "SH-GOV-003"),
@@ -361,9 +356,6 @@ PREFIX_CONTROL_MAP: dict[str, tuple[str, ...]] = {
     "masterdata-history": ("SH-PRC-001", "SH-PRC-004"),
     "mdmchange-history": ("SH-CFG-002", "SH-SEC-005"),
     "nonhuman-history": ("SH-IAM-006",),
-    "operating_depth_definition": ("SH-POL-004",),
-    "operating_depth_followthrough": ("SH-POL-004",),
-    "operating_period_ledger": ("SH-REC-001",),
     "payroll-history": ("SH-PAY-002",),
     "pbc-history": ("SH-ASS-006",),
     "period-history": ("SH-REC-001",),
@@ -373,9 +365,6 @@ PREFIX_CONTROL_MAP: dict[str, tuple[str, ...]] = {
     "physicalsite": ("SH-SEC-001", "SH-FLD-003"),
     "pol004procedure": ("SH-POL-004",),
     "policy": ("SH-POL-001", "SH-POL-003"),
-    "policy_definition": ("SH-POL-001",),
-    "policy_document": ("SH-POL-001",),
-    "policy_operation": ("SH-POL-004",),
     "ppl002": ("SH-PPL-002",),
     "prd": ("SH-PRD-001", "SH-PRD-003"),
     "prdconcern": ("SH-PRD-004",),
@@ -389,21 +378,14 @@ PREFIX_CONTROL_MAP: dict[str, tuple[str, ...]] = {
     "publicaffairs-history": ("SH-ETH-004", "SH-LEG-001"),
     "rec003": ("SH-REC-003",),
     "resilience-history": ("SH-BCM-004",),
-    "restore_job": ("SH-BCM-003",),
-    "restore_use_contract": ("SH-BCM-003",),
-    "restore_use_probe": ("SH-BCM-003",),
-    "restored_dataset": ("SH-BCM-003",),
     "retention": ("SH-DAT-003", "SH-REC-004"),
     "risk-history": ("SH-ERM-001", "SH-ERM-003"),
-    "runtime_definition": ("SH-BCM-002",),
     "sec001component": ("SH-SEC-001",),
     "sec001transfer": ("SH-SEC-001",),
     "sec003vuln": ("SH-SEC-003", "SH-SEC-004"),
     "sec005": ("SH-SEC-005",),
     "sec005operated": ("SH-SEC-005",),
     "security-history": ("SH-SEC-001",),
-    "service_criterion": ("SH-OPS-001",),
-    "source_dataset": ("SH-BCM-002",),
     "stagegate": ("SH-ERM-004", "SH-PRD-001"),
     "supplementalops": ("SH-OPS-004", "SH-REC-001"),
     "support-history": ("SH-PRD-004",),

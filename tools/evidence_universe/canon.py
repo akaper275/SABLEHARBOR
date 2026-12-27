@@ -61,6 +61,14 @@ _COLO_PROVIDER_TOKENS = (
 )
 
 
+def _has_bool(flags: dict[str, list[Any]], key: str, expected: bool) -> bool:
+    return any(type(val) is bool and val is expected for val in flags.get(key, ()))
+
+
+def _has_int(flags: dict[str, list[Any]], key: str, expected: int) -> bool:
+    return any(type(val) is int and val == expected for val in flags.get(key, ()))
+
+
 def _walk_payload(
     obj: Any,
     strings: list[tuple[str, str]],
@@ -72,7 +80,7 @@ def _walk_payload(
             key_str = str(k)
             if isinstance(v, str):
                 strings.append((key_str, v))
-            elif isinstance(v, (bool, int)):
+            elif type(v) is bool or type(v) is int:
                 flags.setdefault(key_str, []).append(v)
             else:
                 _walk_payload(v, strings, flags, key_str)
@@ -127,19 +135,19 @@ def classify_canon_state(record: SourceRecord) -> CanonClassification:
             if marker in upper:
                 deficiency_reasons.append(f"marker:{k}={marker}")
                 break
-        if "UNESTABLISHED;" in upper and k not in _BENIGN_UNESTABLISHED_KEYS:
+        if "UNESTABLISHED;" in upper:
             deficiency_reasons.append(f"marker:{k}=UNESTABLISHED")
         if k == "external_performance_state" and upper == "NOT_VERIFIED":
             deficiency_reasons.append(f"marker:{k}=NOT_VERIFIED")
 
-    if False in flags.get("business_unit_and_customer_objectives_accepted", []):
+    if _has_bool(flags, "business_unit_and_customer_objectives_accepted", False):
         deficiency_reasons.append("flag:business_unit_and_customer_objectives_accepted=false")
 
     has_colo_provider = any(
         tok in v.upper() for _, v in strings for tok in ("CP-IDACORE", "CP-SWITCH")
     )
-    if 0 in flags.get("diligence_support_obtained", []) and (
-        True in flags.get("historical_gap_retained", []) or has_colo_provider
+    if _has_int(flags, "diligence_support_obtained", 0) and (
+        _has_bool(flags, "historical_gap_retained", True) or has_colo_provider
     ):
         deficiency_reasons.append("flag:diligence_support_obtained=0_with_gap_or_provider")
 
@@ -160,11 +168,11 @@ def classify_canon_state(record: SourceRecord) -> CanonClassification:
                 design_reasons.append(f"marker:{k}={marker}")
                 break
 
-    if True in flags.get("mapping_is_design_only", []):
+    if _has_bool(flags, "mapping_is_design_only", True):
         design_reasons.append("flag:mapping_is_design_only=true")
-    if False in flags.get("actual_deployed_component", []):
+    if _has_bool(flags, "actual_deployed_component", False):
         design_reasons.append("flag:actual_deployed_component=false")
-    if False in flags.get("actual_supplier_selected_or_contracted", []):
+    if _has_bool(flags, "actual_supplier_selected_or_contracted", False):
         design_reasons.append("flag:actual_supplier_selected_or_contracted=false")
 
     # Sept 2026 / local exercise vendor-direction lifecycle fixtures (non-deployed target)
@@ -191,17 +199,17 @@ def classify_canon_state(record: SourceRecord) -> CanonClassification:
                 break
         if k == "external_assurance_status" and upper == "NOT_REQUESTED_NOT_RECEIVED":
             proc_reasons.append(f"marker:{k}=NOT_REQUESTED_NOT_RECEIVED")
-    if False in flags.get("contract_executed", []):
+    if _has_bool(flags, "contract_executed", False):
         proc_reasons.append("flag:contract_executed=false")
-    if False in flags.get("real_deployment", []) or False in flags.get("real_device_write", []):
+    if _has_bool(flags, "real_deployment", False) or _has_bool(flags, "real_device_write", False):
         proc_reasons.append("flag:real_deployment_or_device_write=false")
-    if False in flags.get("real_world_provider_operation", []):
+    if _has_bool(flags, "real_world_provider_operation", False):
         proc_reasons.append("flag:real_world_provider_operation=false")
     is_colo_onboarding = any(
         k == "category" and v.upper() == "COLOCATION_PROVIDER" for k, v in strings
     )
     if is_colo_onboarding and (
-        False in flags.get("vendor_record_created", [])
+        _has_bool(flags, "vendor_record_created", False)
         or any(
             tok in v.upper()
             for _, v in strings
@@ -215,7 +223,7 @@ def classify_canon_state(record: SourceRecord) -> CanonClassification:
     has_colo_or_provider_ref = any(
         tok in v.upper() for _, v in strings for tok in _COLO_PROVIDER_TOKENS
     )
-    if False in flags.get("operating", []) and has_colo_or_provider_ref:
+    if _has_bool(flags, "operating", False) and has_colo_or_provider_ref:
         proc_reasons.append("flag:operating=false_for_colo_provider")
 
     if proc_reasons:
@@ -238,10 +246,8 @@ def classify_canon_state(record: SourceRecord) -> CanonClassification:
             if marker in upper:
                 prov_reasons.append(f"marker:{k}={marker}")
                 break
-    schema_val = (
-        str(record.payload.get("schema", "")) if isinstance(record.payload, dict) else ""
-    )
-    if False in flags.get("real_world_operation", []) and schema_val.startswith(
+    schema_val = str(record.payload.get("schema", "")) if isinstance(record.payload, dict) else ""
+    if _has_bool(flags, "real_world_operation", False) and schema_val.startswith(
         "SH_FICTIONAL_2027_SELECTED_"
     ):
         prov_reasons.append("flag:real_world_operation=false_selected_exercise")

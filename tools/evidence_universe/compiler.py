@@ -7,6 +7,7 @@ import hashlib
 import os
 from collections import defaultdict
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -46,12 +47,14 @@ def record_has_exceptions(record: SourceRecord) -> bool:
         variance = container.get("variance") or container.get("reconciling_difference")
         if isinstance(variance, (int, float)) and abs(float(variance)) > 1e-9:
             return True
-        if isinstance(variance, str):
+        if isinstance(variance, str) and variance.strip():
+            cleaned_var = variance.strip().replace(",", "")
             try:
-                if abs(float(variance)) > 1e-9:
+                if abs(float(cleaned_var)) > 1e-9:
                     return True
             except ValueError:
-                pass
+                if cleaned_var.lower() not in {"none", "null", "n/a", "-", "—", "zero"}:
+                    return True
     return False
 
 
@@ -127,28 +130,25 @@ def plan_history_tasks(
 ) -> list[tuple[SourceRecord, RenderPlan, BrandSpec, str]]:
     """Classify canon/brand/controls, compute supersedes links, and build sorted tasks."""
     catalog = load_control_catalog()
-    initial_pairs: list[tuple[SourceRecord, list[RenderPlan], BrandSpec, Any, Any]] = []
+    initial_pairs: list[tuple[SourceRecord, list[RenderPlan], BrandSpec]] = []
     for rec in records:
         canon = classify_canon_state(rec)
         brand = resolve_brand(rec)
         ctrl = map_record_controls(rec, catalog)
         plans = route_record(rec, canon, brand, ctrl)
-        initial_pairs.append((rec, plans, brand, canon, ctrl))
+        initial_pairs.append((rec, plans, brand))
 
-    supersedes_index = _build_supersedes_index([(r, p) for r, p, _, _, _ in initial_pairs])
+    supersedes_index = _build_supersedes_index([(r, p) for r, p, _ in initial_pairs])
 
     tasks: list[tuple[SourceRecord, RenderPlan, BrandSpec, str]] = []
     history_dir_str = str(history_dir)
-    for rec, _plans, brand, canon, ctrl in initial_pairs:
-        final_plans = route_record(
-            rec,
-            canon,
-            brand,
-            ctrl,
-            supersedes_by_key=supersedes_index,
-        )
-        for plan in final_plans:
-            tasks.append((rec, plan, brand, history_dir_str))
+    for rec, plans, brand in initial_pairs:
+        for plan in plans:
+            sup = supersedes_index.get(
+                (rec.history_id, rec.system, rec.record, rec.version, plan.fmt)
+            )
+            final_plan = replace(plan, supersedes=sup) if plan.supersedes != sup else plan
+            tasks.append((rec, final_plan, brand, history_dir_str))
     tasks.sort(key=lambda t: (t[0].system, t[0].record, t[0].version, t[1].fmt, t[1].artifact_id))
     return tasks
 

@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import io
 import json
-import os
 import re
-import tempfile
 import zipfile
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
@@ -19,24 +17,9 @@ from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
 from openpyxl.worksheet.worksheet import Worksheet
 
+from sable_harbor.exports.safety import spreadsheet_safe_value
+from tools.evidence_universe._common import atomic_write_bytes, sanitize_text
 from tools.evidence_universe.models import BrandSpec, RenderPlan, SourceRecord
-
-try:
-    from sable_harbor.exports.safety import spreadsheet_safe_value
-except ImportError:  # pragma: no cover - fallback when src is not on sys.path
-    _NUMERIC_TEXT_RE = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$")
-
-    def spreadsheet_safe_value(value: Any) -> Any:
-        if not isinstance(value, str) or not value:
-            return value
-        stripped = value.lstrip()
-        if not stripped or value.startswith("'"):
-            return value
-        first = stripped[0]
-        if first in "=@" or (first in "+-" and _NUMERIC_TEXT_RE.fullmatch(stripped) is None):
-            return "'" + value
-        return value
-
 
 ACCOUNTING_FMT = '#,##0.00;(#,##0.00);"-"'
 INTEGER_FMT = '#,##0;(#,##0);"-"'
@@ -50,13 +33,6 @@ FIXED_PY_DT = datetime(2027, 12, 31, 0, 0, 0, tzinfo=UTC)
 _DECIMAL_STR_RE = re.compile(r"^\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)\s*$")
 _MODIFIED_RE = re.compile(rb"(<dcterms:modified\b[^>]*>)([^<]*)(</dcterms:modified>)")
 _CREATED_RE = re.compile(rb"(<dcterms:created\b[^>]*>)([^<]*)(</dcterms:created>)")
-_EMAIL_SABLEHARBOR_RE = re.compile(r"@sableharbor\.com\b", re.IGNORECASE)
-_PHONE_555_RE = re.compile(r"\b555-(\d{4})\b")
-_WORKSTATION_PATH_RE = re.compile(
-    r"(?<![\w.\-])(?:/run)?/media/\w[\w.\-]*/"
-    r"|(?<![\w.\-])/(?:home|Users)/\w[\w.\-]*/"
-    r"|[A-Za-z]:\\{1,2}Users\\{1,2}(?:[^\\/\s]+\\{1,2})?"
-)
 
 _THIN_BORDER_COLOR = "CBD5E1"
 _DARK_BORDER_COLOR = "334155"
@@ -170,20 +146,11 @@ def parse_decimal_number(value: Any, *, allow_int_string: bool = True) -> int | 
     return None
 
 
-def _sanitize_cell_text(text: str) -> str:
-    """Apply lightweight defense-in-depth public-safety text scrubbing."""
-    out = _EMAIL_SABLEHARBOR_RE.sub("@sableharbor.invalid", text)
-    out = _PHONE_555_RE.sub(r"000-\1", out)
-    out = out.replace("555-", "000-")
-    out = _WORKSTATION_PATH_RE.sub("<workspace>/", out)
-    return out
-
-
 def safe_cell_value(value: Any) -> Any:
     """Sanitize cell values for public-safety markers and Excel formula injection."""
     if not isinstance(value, str):
         return value
-    return spreadsheet_safe_value(_sanitize_cell_text(value))
+    return spreadsheet_safe_value(sanitize_text(value))
 
 
 def safe_text(value: Any) -> str:
@@ -197,6 +164,12 @@ def safe_text(value: Any) -> str:
     else:
         text = str(value)
     return str(safe_cell_value(text))
+
+
+_DANGEROUS_FORMULA_RE = re.compile(
+    r"^=\s*(?:CMD|DDE|HYPERLINK|IMPORTXML|IMPORTDATA|IMPORTRANGE|WEBSERVICE)\b",
+    re.IGNORECASE,
+)
 
 
 def write_cell(
@@ -215,7 +188,7 @@ def write_cell(
 ) -> Any:
     """Write a cell safely, preserving live Excel formulas and parsing numeric strings."""
     cell = ws.cell(row=row, column=col)
-    if isinstance(value, str) and value.startswith("="):
+    if isinstance(value, str) and value.startswith("=") and not _DANGEROUS_FORMULA_RE.match(value):
         cell.value = value
         cell.font = font or theme.body_font
         if num_format:
@@ -619,7 +592,7 @@ def build_ipe_query_sheet(
         ws,
         next_row,
         2,
-        f"=COUNTA(A{first_ref}:A{last_ref})",
+        f'=COUNTIF(A{first_ref}:A{last_ref},"<>(none)")',
         theme,
         num_format=INTEGER_FMT,
         font=theme.total_font,
@@ -676,20 +649,7 @@ def save_deterministic_xlsx(wb: Workbook, output_path: Path) -> None:
             new_info.external_attr = (0o644 & 0xFFFF) << 16
             zout.writestr(new_info, payload)
 
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(
-        prefix=f".{output_path.name}.tmp.{os.getpid()}.",
-        dir=str(output_path.parent),
-    )
-    tmp_path = Path(tmp_name)
-    try:
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(out_buf.getvalue())
-        os.replace(tmp_path, output_path)
-    except BaseException:
-        if tmp_path.exists():
-            tmp_path.unlink()
-        raise
+    atomic_write_bytes(output_path, out_buf.getvalue())
 
 
 def render_xlsx(
@@ -698,7 +658,7 @@ def render_xlsx(
     brand: BrandSpec,
     output_path: Path,
 ) -> None:
-    """Render an authentic multi-tab styled XLSX workbook with live formulas & IPE_Query."""
+    """Render a multi-tab styled XLSX workbook with live formulas & IPE_Query."""
     from tools.evidence_universe.renderers.xlsx_templates import build_xlsx_workbook
 
     wb = openpyxl.Workbook()

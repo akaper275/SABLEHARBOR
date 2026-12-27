@@ -1,4 +1,4 @@
-"""Canon-faithful ReportLab story builders for all 19 SABLEHARBOR PDF template families."""
+"""ReportLab story builders for all 19 SABLEHARBOR PDF template families."""
 
 from __future__ import annotations
 
@@ -14,20 +14,10 @@ from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import Flowable, Paragraph, Spacer, Table, TableStyle
 
+from tools.evidence_universe._common import sanitize_text
 from tools.evidence_universe.models import BrandSpec, RenderPlan, SourceRecord
 
 CONTENT_WIDTH = 524.0
-
-_PHONE_555_RE = re.compile(r"\b555-(\d{4})\b")
-_HOME_PATH_RE = re.compile(
-    r"(?<![\w.\-])/(?:home|Users)/(?!(?:operator|runner|user|username|example|private)\b)"
-    r"(\w[\w.\-]*)/"
-)
-_EXCLUDED_SUITE_RE = re.compile(
-    r"\b(?:Microsoft(?:\s+Teams)?|Office\s+365|SharePoint|OneDrive|"
-    r"Active\s+Directory|Entra\s+ID|Intune)\b",
-    re.IGNORECASE,
-)
 
 _BOILERPLATE_TOP_KEYS = frozenset(
     {
@@ -49,18 +39,6 @@ _BOILERPLATE_TOP_KEYS = frozenset(
 )
 
 
-def sanitize_text(text: str) -> str:
-    """Enforce public-safety boundaries on rendered document text."""
-    out = text.replace("@sableharbor.com", "@sableharbor.invalid")
-    out = _PHONE_555_RE.sub(r"000-\1", out)
-    out = out.replace("555-", "000-")
-    out = _HOME_PATH_RE.sub("<workspace>/", out)
-    out = out.replace("SABLEHARBOR-" + "ORACLE", "SABLEHARBOR-ARCHIVE")
-    out = out.replace("NAILEX benchmark", "NAILEX evidence package")
-    out = _EXCLUDED_SUITE_RE.sub("[EXCLUDED-VENDOR-REF]", out)
-    return out
-
-
 def chunk_long_tokens(text: str, min_len: int = 24, chunk_size: int = 20) -> str:
     """Insert zero-width spaces into long unbroken tokens to prevent ReportLab LayoutError."""
     if len(text) < min_len:
@@ -72,9 +50,7 @@ def chunk_long_tokens(text: str, min_len: int = 24, chunk_size: int = 20) -> str
             rebuilt.append(part)
         else:
             rebuilt.append(
-                "\u200b".join(
-                    part[i : i + chunk_size] for i in range(0, len(part), chunk_size)
-                )
+                "\u200b".join(part[i : i + chunk_size] for i in range(0, len(part), chunk_size))
             )
     return "".join(rebuilt)
 
@@ -1205,9 +1181,7 @@ def _build_rail_waybill(
     if switch or coa:
         flows.append(_p("Interchange Switch & Certificate of Analysis", styles["section"]))
         sw_track = f"{switch.get('from_track', '—')} -> {switch.get('to_track', '—')}"
-        sw_time = (
-            f"{switch.get('performed_by_carrier', '—')} @ {switch.get('performed_at', '—')}"
-        )
+        sw_time = f"{switch.get('performed_by_carrier', '—')} @ {switch.get('performed_at', '—')}"
         coa_val = f"{coa.get('analyte', '—')}: {coa.get('value', coa.get('result', '—'))}"
         flows.append(
             _kv_table(
@@ -1829,8 +1803,34 @@ def _build_email_production_printout(
 
 
 # ---------------------------------------------------------------------------
-# Template 11: pdf_legal_compliance_dossier
+# Templates 11–15: Shared structured KV dossier builder
 # ---------------------------------------------------------------------------
+def _build_kv_dossier(
+    payload: dict[str, Any],
+    detail: dict[str, Any],
+    *,
+    kicker: str,
+    title: str,
+    subtitle: str,
+    section_title: str,
+    meta: list[tuple[str, Any]],
+    consumed: set[str],
+    brand: BrandSpec,
+    styles: dict[str, ParagraphStyle],
+    extra_sections: list[tuple[str, list[tuple[str, Any]]]] | None = None,
+) -> list[Flowable]:
+    flows = _header_block(kicker, title, subtitle, styles)
+    flows.append(_p(section_title, styles["section"]))
+    flows.append(_kv_table(meta, styles, brand))
+    for sec_title, sec_pairs in extra_sections or ():
+        if sec_pairs:
+            flows.append(_p(sec_title, styles["section"]))
+            flows.append(_kv_table(sec_pairs, styles, brand, two_up=False))
+    flows.extend(_exceptions_section(payload, detail, styles, brand))
+    flows.extend(_remaining_attributes(payload, detail, consumed, styles, brand))
+    return flows
+
+
 def _build_legal_compliance_dossier(
     record: SourceRecord,
     plan: RenderPlan,
@@ -1843,12 +1843,6 @@ def _build_legal_compliance_dossier(
     )
     state_str = _pick(
         detail, payload, "docket_state", "candidate_decision_status", "status", default="RECORDED"
-    )
-    flows = _header_block(
-        f"LEGAL, REGULATORY & COMPLIANCE DOSSIER • {brand.display_name.upper()}",
-        f"{record.record} — {title_act}",
-        f"System: {record.system} | State: {state_str}",
-        styles,
     )
     consumed = {
         "docket_state",
@@ -1866,62 +1860,67 @@ def _build_legal_compliance_dossier(
         "required_next_facts",
         "exceptions",
     }
-    hipaa = _pick(
-        detail,
-        payload,
-        "entity_role_and_hipaa_applicability",
-        "actual_hipaa_applicability",
-        default="—",
-    )
-    legal_cure = (
-        f"Legal: {_pick(detail, payload, 'actual_legal_approval', default='—')} | "
-        f"Cure: {_pick(detail, payload, 'actual_cure_completed', default='—')}"
-    )
-    meta = [
-        ("Docket / Matter Ref", record.record),
-        ("Docket / Decision State", state_str),
-        ("Legal / HIPAA Applicability", hipaa),
-        (
-            "Approver / Legal Counsel",
-            _pick(detail, payload, "approver_id", "actual_addressable_reviewer", default="—"),
-        ),
-        ("Legal Approval / Cure", legal_cure),
-        (
-            "Generic Waiver Effect",
-            _pick(detail, payload, "generic_waiver_effect", "local_waiver_marker", default="—"),
-        ),
-        (
-            "Relationship / Scope Limit",
-            _pick(detail, payload, "relationship_limit", "review_contact_authority", default="—"),
-        ),
-        ("Reassessment Trigger", _pick(detail, payload, "reassessment_trigger", default="—")),
+    analysis_pairs = [
+        (_format_human_label(k), v)
+        for k in (
+            "nonimplementation_rationale",
+            "reasonableness_analysis",
+            "equivalent_alternative_analysis",
+            "missing_source_locators",
+            "required_next_facts",
+        )
+        if (v := _pick(detail, payload, k)) is not None
     ]
-    flows.append(_p("Statutory Basis, Scope & Disposition", styles["section"]))
-    flows.append(_kv_table(meta, styles, brand))
+    return _build_kv_dossier(
+        payload,
+        detail,
+        kicker=f"LEGAL, REGULATORY & COMPLIANCE DOSSIER • {brand.display_name.upper()}",
+        title=f"{record.record} — {title_act}",
+        subtitle=f"System: {record.system} | State: {state_str}",
+        section_title="Statutory Basis, Scope & Disposition",
+        meta=[
+            ("Docket / Matter Ref", record.record),
+            ("Docket / Decision State", state_str),
+            (
+                "Legal / HIPAA Applicability",
+                _pick(
+                    detail,
+                    payload,
+                    "entity_role_and_hipaa_applicability",
+                    "actual_hipaa_applicability",
+                    default="—",
+                ),
+            ),
+            (
+                "Approver / Legal Counsel",
+                _pick(detail, payload, "approver_id", "actual_addressable_reviewer", default="—"),
+            ),
+            (
+                "Legal Approval / Cure",
+                (
+                    f"Legal: {_pick(detail, payload, 'actual_legal_approval', default='—')} | "
+                    f"Cure: {_pick(detail, payload, 'actual_cure_completed', default='—')}"
+                ),
+            ),
+            (
+                "Generic Waiver Effect",
+                _pick(detail, payload, "generic_waiver_effect", "local_waiver_marker", default="—"),
+            ),
+            (
+                "Relationship / Scope Limit",
+                _pick(
+                    detail, payload, "relationship_limit", "review_contact_authority", default="—"
+                ),
+            ),
+            ("Reassessment Trigger", _pick(detail, payload, "reassessment_trigger", default="—")),
+        ],
+        consumed=consumed,
+        brand=brand,
+        styles=styles,
+        extra_sections=[("Legal Analysis & Open Requirements", analysis_pairs)],
+    )
 
-    analysis_pairs = []
-    for k in (
-        "nonimplementation_rationale",
-        "reasonableness_analysis",
-        "equivalent_alternative_analysis",
-        "missing_source_locators",
-        "required_next_facts",
-    ):
-        v = _pick(detail, payload, k)
-        if v is not None:
-            analysis_pairs.append((_format_human_label(k), v))
-    if analysis_pairs:
-        flows.append(_p("Legal Analysis & Open Requirements", styles["section"]))
-        flows.append(_kv_table(analysis_pairs, styles, brand, two_up=False))
 
-    flows.extend(_exceptions_section(payload, detail, styles, brand))
-    flows.extend(_remaining_attributes(payload, detail, consumed, styles, brand))
-    return flows
-
-
-# ---------------------------------------------------------------------------
-# Template 12: pdf_privacy_data_governance
-# ---------------------------------------------------------------------------
 def _build_privacy_data_governance(
     record: SourceRecord,
     plan: RenderPlan,
@@ -1933,12 +1932,6 @@ def _build_privacy_data_governance(
         detail, payload, "custodian_person_id", "actor_person_id", default=record.system_owner
     )
     st = _pick(detail, payload, "status", "source_integrity_state", default="RECORDED")
-    flows = _header_block(
-        f"PRIVACY, DATA INTEGRITY & RETENTION RECORD • {brand.display_name.upper()}",
-        f"{record.record} — {record.system.split('.', 1)[-1].replace('_', ' ').title()}",
-        f"Custodian: {cust} | Status: {st}",
-        styles,
-    )
     consumed = {
         "accountable_record_owner",
         "approved_retention_schedule",
@@ -1953,45 +1946,50 @@ def _build_privacy_data_governance(
         "source_original_locator",
         "exceptions",
     }
-    del_hold = (
-        f"Del: {_pick(detail, payload, 'deletion_authority', default='—')} | "
-        f"Hold: {_pick(detail, payload, 'legal_hold_disposition', default='—')}"
+    return _build_kv_dossier(
+        payload,
+        detail,
+        kicker=f"PRIVACY, DATA INTEGRITY & RETENTION RECORD • {brand.display_name.upper()}",
+        title=f"{record.record} — {record.system.split('.', 1)[-1].replace('_', ' ').title()}",
+        subtitle=f"Custodian: {cust} | Status: {st}",
+        section_title="Privacy, Retention & Data Quality Governance",
+        meta=[
+            ("Record / Dataset ID", record.record),
+            (
+                "Accountable Record Owner",
+                _pick(detail, payload, "accountable_record_owner", default="—"),
+            ),
+            (
+                "Classification Authority",
+                _pick(detail, payload, "classification_authority", default="—"),
+            ),
+            (
+                "Approved Retention Schedule",
+                _pick(detail, payload, "approved_retention_schedule", default="—"),
+            ),
+            (
+                "Deletion / Hold Disposition",
+                (
+                    f"Del: {_pick(detail, payload, 'deletion_authority', default='—')} | "
+                    f"Hold: {_pick(detail, payload, 'legal_hold_disposition', default='—')}"
+                ),
+            ),
+            (
+                "Authoritative Original Used",
+                _pick(detail, payload, "retrieval_uses_authoritative_original", default="—"),
+            ),
+            ("Technical Enforcement", _pick(detail, payload, "technical_enforcement", default="—")),
+            (
+                "Source Integrity State",
+                _pick(detail, payload, "source_integrity_state", "status", default="—"),
+            ),
+        ],
+        consumed=consumed,
+        brand=brand,
+        styles=styles,
     )
-    meta = [
-        ("Record / Dataset ID", record.record),
-        (
-            "Accountable Record Owner",
-            _pick(detail, payload, "accountable_record_owner", default="—"),
-        ),
-        (
-            "Classification Authority",
-            _pick(detail, payload, "classification_authority", default="—"),
-        ),
-        (
-            "Approved Retention Schedule",
-            _pick(detail, payload, "approved_retention_schedule", default="—"),
-        ),
-        ("Deletion / Hold Disposition", del_hold),
-        (
-            "Authoritative Original Used",
-            _pick(detail, payload, "retrieval_uses_authoritative_original", default="—"),
-        ),
-        ("Technical Enforcement", _pick(detail, payload, "technical_enforcement", default="—")),
-        (
-            "Source Integrity State",
-            _pick(detail, payload, "source_integrity_state", "status", default="—"),
-        ),
-    ]
-    flows.append(_p("Privacy, Retention & Data Quality Governance", styles["section"]))
-    flows.append(_kv_table(meta, styles, brand))
-    flows.extend(_exceptions_section(payload, detail, styles, brand))
-    flows.extend(_remaining_attributes(payload, detail, consumed, styles, brand))
-    return flows
 
 
-# ---------------------------------------------------------------------------
-# Template 13: pdf_assurance_workpaper
-# ---------------------------------------------------------------------------
 def _build_assurance_workpaper(
     record: SourceRecord,
     plan: RenderPlan,
@@ -2001,12 +1999,6 @@ def _build_assurance_workpaper(
     payload, detail = _ctx(record)
     sel = _pick(detail, payload, "selected_control", "selected_service", default=record.system)
     qtr = _pick(detail, payload, "quarter", "period", default="FY2027")
-    flows = _header_block(
-        f"ASSURANCE WORKPAPER & PBC ENGAGEMENT RECORD • {brand.display_name.upper()}",
-        f"{record.record} — {sel}",
-        f"Quarter / Period: {qtr} | Status: {_pick(detail, payload, 'status', default='RECORDED')}",
-        styles,
-    )
     consumed = {
         "quarter",
         "selected_control",
@@ -2021,54 +2013,46 @@ def _build_assurance_workpaper(
         "statement",
         "exceptions",
     }
-    ctrl_svc = (
-        f"{_pick(detail, payload, 'selected_control', default='—')} / "
-        f"{_pick(detail, payload, 'selected_service', default='—')}"
+    stmt_pairs = (
+        [("Criteria", detail.get("criteria", "—")), ("Statement", detail.get("statement", "—"))]
+        if _pick(detail, payload, "statement", "criteria")
+        else []
     )
-    obj_auth = (
-        f"{_pick(detail, payload, 'evaluator_objectivity_limit', default='—')} | "
-        f"{_pick(detail, payload, 'contact_authority', default='—')}"
+    status_val = _pick(detail, payload, "status", default="RECORDED")
+    ctrl_val = _pick(detail, payload, "selected_control", default="—")
+    svc_val = _pick(detail, payload, "selected_service", default="—")
+    obj_val = _pick(detail, payload, "evaluator_objectivity_limit", default="—")
+    auth_val = _pick(detail, payload, "contact_authority", default="—")
+    return _build_kv_dossier(
+        payload,
+        detail,
+        kicker=f"ASSURANCE WORKPAPER & PBC ENGAGEMENT RECORD • {brand.display_name.upper()}",
+        title=f"{record.record} — {sel}",
+        subtitle=f"Quarter / Period: {qtr} | Status: {status_val}",
+        section_title="Engagement Scope, Objectivity & Testing Criteria",
+        meta=[
+            ("Workpaper / Criterion ID", record.record),
+            ("Selected Control / Service", f"{ctrl_val} / {svc_val}"),
+            (
+                "Performer / Actor",
+                _pick(detail, payload, "actor_person_id", "actor", default=record.system_owner),
+            ),
+            ("Quarter / Period", qtr),
+            ("Scope Limitation", _pick(detail, payload, "scope_limit", default="—")),
+            ("Objectivity / Authority", f"{obj_val} | {auth_val}"),
+            (
+                "Corp. Cert. Accepted",
+                _pick(detail, payload, "corporate_certification_accepted", default="—"),
+            ),
+            ("Omitted Known Issue", _pick(detail, payload, "omitted_known_issue", default="—")),
+        ],
+        consumed=consumed,
+        brand=brand,
+        styles=styles,
+        extra_sections=[("Testing Procedures & Conclusion Statement", stmt_pairs)],
     )
-    meta = [
-        ("Workpaper / Criterion ID", record.record),
-        ("Selected Control / Service", ctrl_svc),
-        (
-            "Performer / Actor",
-            _pick(detail, payload, "actor_person_id", "actor", default=record.system_owner),
-        ),
-        ("Quarter / Period", qtr),
-        ("Scope Limitation", _pick(detail, payload, "scope_limit", default="—")),
-        ("Objectivity / Authority", obj_auth),
-        (
-            "Corp. Cert. Accepted",
-            _pick(detail, payload, "corporate_certification_accepted", default="—"),
-        ),
-        ("Omitted Known Issue", _pick(detail, payload, "omitted_known_issue", default="—")),
-    ]
-    flows.append(_p("Engagement Scope, Objectivity & Testing Criteria", styles["section"]))
-    flows.append(_kv_table(meta, styles, brand))
-    stmt = _pick(detail, payload, "statement", "criteria")
-    if stmt:
-        flows.append(_p("Testing Procedures & Conclusion Statement", styles["section"]))
-        flows.append(
-            _kv_table(
-                [
-                    ("Criteria", detail.get("criteria", "—")),
-                    ("Statement", detail.get("statement", "—")),
-                ],
-                styles,
-                brand,
-                two_up=False,
-            )
-        )
-    flows.extend(_exceptions_section(payload, detail, styles, brand))
-    flows.extend(_remaining_attributes(payload, detail, consumed, styles, brand))
-    return flows
 
 
-# ---------------------------------------------------------------------------
-# Template 14: pdf_product_stagegate_memo
-# ---------------------------------------------------------------------------
 def _build_product_stagegate_memo(
     record: SourceRecord,
     plan: RenderPlan,
@@ -2079,12 +2063,6 @@ def _build_product_stagegate_memo(
     chg_id = _pick(detail, payload, "change_id", default=record.record)
     act = _pick(detail, payload, "action", default=record.system)
     state = _pick(detail, payload, "change_execution_state", "status", default="RECORDED")
-    flows = _header_block(
-        f"PRODUCT STAGE-GATE & ENGINEERING CONCERN MEMO • {brand.display_name.upper()}",
-        f"{chg_id} — {act}",
-        f"Service: {_pick(detail, payload, 'service_id', default='—')} | State: {state}",
-        styles,
-    )
     consumed = {
         "change_id",
         "action",
@@ -2099,42 +2077,36 @@ def _build_product_stagegate_memo(
         "commitment",
         "exceptions",
     }
-    svc_cust = (
-        f"{_pick(detail, payload, 'service_id', default='—')} / "
-        f"{_pick(detail, payload, 'customer_id', default='—')}"
+    svc_id = _pick(detail, payload, "service_id", default="—")
+    cust_id = _pick(detail, payload, "customer_id", default="—")
+    actor_id = _pick(detail, payload, "actor_person_id", default=record.system_owner)
+    auth_lim = _pick(detail, payload, "actor_authority_limit", default="—")
+    ext_duty = _pick(detail, payload, "external_notice_duty", default="—")
+    real_sent = _pick(detail, payload, "real_external_message_sent", default="—")
+    return _build_kv_dossier(
+        payload,
+        detail,
+        kicker=f"PRODUCT STAGE-GATE & ENGINEERING CONCERN MEMO • {brand.display_name.upper()}",
+        title=f"{chg_id} — {act}",
+        subtitle=f"Service: {svc_id} | State: {state}",
+        section_title="Stage-Gate Readiness & Commitment Controls",
+        meta=[
+            ("Stage-Gate / Change ID", chg_id),
+            ("Service / Customer ID", f"{svc_id} / {cust_id}"),
+            ("Actor / Authority Limit", f"{actor_id} | {auth_lim}"),
+            ("Execution State", state),
+            ("External Notice Sent", f"Duty: {ext_duty} | Real Sent: {real_sent}"),
+            (
+                "Nonstandard Promises",
+                _pick(detail, payload, "nonstandard_product_promises_approved", default="—"),
+            ),
+        ],
+        consumed=consumed,
+        brand=brand,
+        styles=styles,
     )
-    act_auth = (
-        f"{_pick(detail, payload, 'actor_person_id', default=record.system_owner)} | "
-        f"{_pick(detail, payload, 'actor_authority_limit', default='—')}"
-    )
-    notice = (
-        f"Duty: {_pick(detail, payload, 'external_notice_duty', default='—')} | "
-        f"Real Sent: {_pick(detail, payload, 'real_external_message_sent', default='—')}"
-    )
-    meta = [
-        ("Stage-Gate / Change ID", chg_id),
-        ("Service / Customer ID", svc_cust),
-        ("Actor / Authority Limit", act_auth),
-        (
-            "Execution State",
-            _pick(detail, payload, "change_execution_state", "status", default="—"),
-        ),
-        ("External Notice Sent", notice),
-        (
-            "Nonstandard Promises",
-            _pick(detail, payload, "nonstandard_product_promises_approved", default="—"),
-        ),
-    ]
-    flows.append(_p("Stage-Gate Readiness & Commitment Controls", styles["section"]))
-    flows.append(_kv_table(meta, styles, brand))
-    flows.extend(_exceptions_section(payload, detail, styles, brand))
-    flows.extend(_remaining_attributes(payload, detail, consumed, styles, brand))
-    return flows
 
 
-# ---------------------------------------------------------------------------
-# Template 15: pdf_change_ticket_report
-# ---------------------------------------------------------------------------
 def _build_change_ticket_report(
     record: SourceRecord,
     plan: RenderPlan,
@@ -2147,11 +2119,12 @@ def _build_change_ticket_report(
     )
     dev_svc = _pick(detail, payload, "device_type", "service_id", default="—")
     dec_st = _pick(detail, payload, "decision", "status", default="RECORDED")
-    flows = _header_block(
-        f"IT CHANGE, ASSET & RECOVERY OPERATION REPORT • {brand.display_name.upper()}",
-        f"{ticket_id} — {_pick(detail, payload, 'event', 'action', default=record.system)}",
-        f"Device / Service: {dev_svc} | Decision: {dec_st}",
-        styles,
+    rep_by = _pick(
+        detail,
+        payload,
+        "reported_by",
+        "actor_person_or_inert_identity_id",
+        default=record.system_owner,
     )
     consumed = {
         "report_id",
@@ -2170,35 +2143,39 @@ def _build_change_ticket_report(
         "marker_sha256",
         "exceptions",
     }
-    tag_ser = (
-        f"{_pick(detail, payload, 'asset_tag', default='—')} / "
-        f"{_pick(detail, payload, 'serial_number', default='—')}"
-    )
-    rep_by = _pick(
-        detail,
+    return _build_kv_dossier(
         payload,
-        "reported_by",
-        "actor_person_or_inert_identity_id",
-        default=record.system_owner,
+        detail,
+        kicker=f"IT CHANGE, ASSET & RECOVERY OPERATION REPORT • {brand.display_name.upper()}",
+        title=f"{ticket_id} — {_pick(detail, payload, 'event', 'action', default=record.system)}",
+        subtitle=f"Device / Service: {dev_svc} | Decision: {dec_st}",
+        section_title="Ticket Execution, Recovery & Verification",
+        meta=[
+            ("Ticket / Report ID", ticket_id),
+            (
+                "Asset Tag / Serial",
+                (
+                    f"{_pick(detail, payload, 'asset_tag', default='—')} / "
+                    f"{_pick(detail, payload, 'serial_number', default='—')}"
+                ),
+            ),
+            ("Action / Event", _pick(detail, payload, "event", "action", default=record.system)),
+            ("Decision / Status", dec_st),
+            ("Holder / Reported By", f"{_pick(detail, payload, 'holder', default='—')} | {rep_by}"),
+            (
+                "Discovered / Event At",
+                _pick(detail, payload, "discovered_at", default=record.event_at),
+            ),
+            ("Location / Scope", _pick(detail, payload, "location", "service_id", default="—")),
+            (
+                "Data / Lease State",
+                _pick(detail, payload, "data_on_device", "local_lease_state", default="—"),
+            ),
+        ],
+        consumed=consumed,
+        brand=brand,
+        styles=styles,
     )
-    meta = [
-        ("Ticket / Report ID", ticket_id),
-        ("Asset Tag / Serial", tag_ser),
-        ("Action / Event", _pick(detail, payload, "event", "action", default=record.system)),
-        ("Decision / Status", dec_st),
-        ("Holder / Reported By", f"{_pick(detail, payload, 'holder', default='—')} | {rep_by}"),
-        ("Discovered / Event At", _pick(detail, payload, "discovered_at", default=record.event_at)),
-        ("Location / Scope", _pick(detail, payload, "location", "service_id", default="—")),
-        (
-            "Data / Lease State",
-            _pick(detail, payload, "data_on_device", "local_lease_state", default="—"),
-        ),
-    ]
-    flows.append(_p("Ticket Execution, Recovery & Verification", styles["section"]))
-    flows.append(_kv_table(meta, styles, brand))
-    flows.extend(_exceptions_section(payload, detail, styles, brand))
-    flows.extend(_remaining_attributes(payload, detail, consumed, styles, brand))
-    return flows
 
 
 # ---------------------------------------------------------------------------
@@ -2374,9 +2351,7 @@ def _build_binary_object_sheet(
     styles: dict[str, ParagraphStyle],
 ) -> list[Flowable]:
     raw = (
-        record.payload
-        if isinstance(record.payload, bytes)
-        else bytes(str(record.payload), "utf-8")
+        record.payload if isinstance(record.payload, bytes) else bytes(str(record.payload), "utf-8")
     )
     digest = hashlib.sha256(raw).hexdigest()
     flows = _header_block(

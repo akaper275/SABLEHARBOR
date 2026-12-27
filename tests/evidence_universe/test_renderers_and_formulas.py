@@ -242,17 +242,14 @@ def test_xlsx_workbooks_formulas_ipe_query_and_numeric_cells(
         assert "IPE_Query" in wb.sheetnames
         ipe_ws = wb["IPE_Query"]
         ipe_text = "\n".join(
-            str(cell.value)
-            for row in ipe_ws.iter_rows()
-            for cell in row
-            if cell.value is not None
+            str(cell.value) for row in ipe_ws.iter_rows() for cell in row if cell.value is not None
         )
         assert entry["source_sha256"] in ipe_text
         assert history_id in ipe_text
 
         _assert_sum_formulas_well_formed(wb, xlsx_path.name)
 
-        formulas: list[str] = []
+        data_tab_formulas: list[str] = []
         numeric_cells: list[int | float] = []
         all_text_cells: list[str] = []
         for name in wb.sheetnames:
@@ -262,13 +259,16 @@ def test_xlsx_workbooks_formulas_ipe_query_and_numeric_cells(
                     val = cell.value
                     if isinstance(val, str):
                         if val.startswith("="):
-                            formulas.append(val)
+                            if name != "IPE_Query":
+                                data_tab_formulas.append(val)
                         else:
                             all_text_cells.append(val)
                     elif isinstance(val, int | float) and not isinstance(val, bool):
                         numeric_cells.append(val)
 
-        assert len(formulas) >= 1, f"Workbook {xlsx_path.name} lacks live Excel '=' formulas"
+        assert len(data_tab_formulas) >= 1, (
+            f"Workbook {xlsx_path.name} lacks live Excel '=' formulas on data tabs"
+        )
         if system in {
             "treasury-history.bank_reconciliation",
             "finance-history.trial_balance",
@@ -310,9 +310,7 @@ def test_xlsx_specific_formula_integrity_regressions(
         _assert_sum_formulas_well_formed(wb_card, card_xlsx.name)
         ws_rec = wb_card["Reconciliation"]
         var_cell = next(
-            row[1]
-            for row in ws_rec.iter_rows(min_col=1, max_col=2)
-            if row[0].value == "Variance"
+            row[1] for row in ws_rec.iter_rows(min_col=1, max_col=2) if row[0].value == "Variance"
         )
         assert isinstance(var_cell.value, str) and var_cell.value.startswith("=")
         assert abs(_eval_workbook_cell(wb_card, "Reconciliation", var_cell.coordinate)) < 1e-6
@@ -335,13 +333,10 @@ def test_xlsx_specific_formula_integrity_regressions(
         _assert_sum_formulas_well_formed(wb_car, car_xlsx.name)
         ws_sup = wb_car["Supporting_Lines"]
         header_row = next(
-            ri
-            for ri in range(1, ws_sup.max_row + 1)
-            if ws_sup.cell(ri, 1).value == "Pool"
+            ri for ri in range(1, ws_sup.max_row + 1) if ws_sup.cell(ri, 1).value == "Pool"
         )
         headers = [
-            str(ws_sup.cell(header_row, ci).value or "")
-            for ci in range(1, ws_sup.max_column + 1)
+            str(ws_sup.cell(header_row, ci).value or "") for ci in range(1, ws_sup.max_column + 1)
         ]
         total_row = next(
             ri
@@ -362,9 +357,7 @@ def test_xlsx_specific_formula_integrity_regressions(
             if row[0].value == "Allocation Variance"
         )
         assert isinstance(alloc_var_cell.value, str) and alloc_var_cell.value.startswith("=")
-        alloc_var = _eval_workbook_cell(
-            wb_car, "Account_Reconciliation", alloc_var_cell.coordinate
-        )
+        alloc_var = _eval_workbook_cell(wb_car, "Account_Reconciliation", alloc_var_cell.coordinate)
         assert abs(alloc_var) < 1e-6
     finally:
         wb_car.close()
@@ -385,9 +378,7 @@ def test_xlsx_specific_formula_integrity_regressions(
         _assert_sum_formulas_well_formed(wb_mb, mb_xlsx.name)
         ws_inv = wb_mb["Inventory_Counts"]
         hdr_row = next(
-            ri
-            for ri in range(1, ws_inv.max_row + 1)
-            if ws_inv.cell(ri, 1).value == "Commodity"
+            ri for ri in range(1, ws_inv.max_row + 1) if ws_inv.cell(ri, 1).value == "Commodity"
         )
         tot_row = next(
             ri
@@ -417,9 +408,7 @@ def test_xlsx_specific_formula_integrity_regressions(
         _assert_sum_formulas_well_formed(wb_ar, ar_xlsx.name)
         ws_ar = wb_ar["AR_Aging"]
         bucket_hdr_row = next(
-            ri
-            for ri in range(1, ws_ar.max_row + 1)
-            if ws_ar.cell(ri, 1).value == "Current"
+            ri for ri in range(1, ws_ar.max_row + 1) if ws_ar.cell(ri, 1).value == "Current"
         )
         bucket_data_row = bucket_hdr_row + 1
         col0_val = ws_ar.cell(bucket_data_row, 1).value
@@ -442,6 +431,44 @@ def test_xlsx_preserves_history_02_messy_exceptions_and_sanitizes_strings(
     assert spreadsheet_safe_value("+48.50") == "+48.50"
     assert spreadsheet_safe_value("-170.15") == "-170.15"
     assert spreadsheet_safe_value("+foo") == "'+foo"
+
+    # End-to-end cell-escaping verification inside a rendered XLSX workbook.
+    from dataclasses import replace
+
+    from tools.evidence_universe.renderers import render_artifact
+
+    sample_entry = find_entry(
+        source_manifest,
+        history_id="history-01",
+        system="finance-history.close_calendar",
+        record="CLOSE-CALENDAR-2027",
+        version=1,
+    )
+    sample_rec = build_source_record(sample_entry, source_manifest, provenance_index)
+    mutated_payload = dict(sample_rec.payload)
+    mutated_detail = dict(mutated_payload.get("detail") or {})
+    mutated_detail["scope"] = "=CMD|' /C calc'!A0"
+    mutated_payload["actor"] = "@SUM(A1:A2)"
+    mutated_payload["detail"] = mutated_detail
+    mutated_rec = replace(sample_rec, payload=mutated_payload)
+    plan = call_route_record(mutated_rec)[0]
+    escaped_xlsx = tmp_path / "escaped_formula_test.xlsx"
+    render_artifact(mutated_rec, plan, call_resolve_brand(mutated_rec), escaped_xlsx)
+    wb_esc = openpyxl.load_workbook(escaped_xlsx, data_only=False)
+    try:
+        vals = [
+            cell.value
+            for name in wb_esc.sheetnames
+            for row in wb_esc[name].iter_rows()
+            for cell in row
+            if isinstance(cell.value, str)
+        ]
+        assert "'=CMD|' /C calc'!A0" in vals
+        assert "'@SUM(A1:A2)" in vals
+        assert "=CMD|' /C calc'!A0" not in vals
+        assert "@SUM(A1:A2)" not in vals
+    finally:
+        wb_esc.close()
 
     for system, record_id, version, expected_token in (
         ("treasury-history.bank_reconciliation", "BREC-FTC-ARU-1000-202707", 2, "1122.55"),
@@ -501,6 +528,10 @@ def test_xlsx_preserves_history_02_messy_exceptions_and_sanitizes_strings(
         ("history-01", "collab-history.tenant_configuration", None, None),
         ("history-01", "resilience-history.dr_test_plan", None, None),
         ("history-01", "security-history.badge_request", None, None),
+        ("history-01", "security-history.badge_credential", None, None),
+        ("history-01", "security-history.visitor_registration", None, None),
+        ("history-01", "physicalsite.site_zoning", None, None),
+        ("history-01", "facilities-history.work_ticket", None, None),
         ("history-01", "sec005.local_boundary_decision", None, None),
         ("history-01", "baseline-lifecycle.identity_events", "CREATE", "DESIGN_ONLY"),
         ("history-01", "lifecycle-history.identity_events", "CREATE", "DESIGN_ONLY"),
@@ -533,9 +564,7 @@ def test_png_retina_dimensions_nonblank_and_canon_banners(
         assert strip_pixels is not None
 
         crimson_px = sum(
-            count
-            for count, (r, g, b) in strip_pixels
-            if r >= 130 and g <= 50 and b <= 50
+            count for count, (r, g, b) in strip_pixels if r >= 130 and g <= 50 and b <= 50
         )
         amber_fill_px = sum(
             count
@@ -543,9 +572,7 @@ def test_png_retina_dimensions_nonblank_and_canon_banners(
             if r >= 230 and g >= 220 and b <= 210 and r > g > b
         )
         amber_outline_px = sum(
-            count
-            for count, (r, g, b) in strip_pixels
-            if r >= 190 and 90 <= g <= 150 and b <= 30
+            count for count, (r, g, b) in strip_pixels if r >= 190 and 90 <= g <= 150 and b <= 30
         )
 
     if expected_banner == "DESIGN_ONLY":
@@ -570,12 +597,30 @@ def test_png_retina_dimensions_nonblank_and_canon_banners(
 
 
 def test_png_renderer_sources_contain_zero_excluded_vendor_strings() -> None:
-    """Ensure excluded Microslop vendor strings never appear in tools/evidence_universe."""
-    forbidden_token = ("Micro" + "slop").lower()
+    """Verify excluded vendor brand names do not appear outside sanitizer/safety rule files."""
+    excluded = ("microsoft", "office 365", "sharepoint", "onedrive", "entra id", "intune")
+    allowed_safety_files = {"_common.py", "manifest.py", "xlsx_renderer.py"}
     pkg_root = REPO_ROOT / "tools" / "evidence_universe"
     for py_file in sorted(pkg_root.rglob("*.py")):
+        if py_file.name in allowed_safety_files:
+            continue
         text = py_file.read_text(encoding="utf-8").lower()
-        assert forbidden_token not in text, f"Forbidden vendor string in {py_file}"
+        for tok in excluded:
+            assert tok not in text, f"Forbidden vendor string {tok!r} in {py_file}"
+
+
+def test_brand_resolution_respects_company_code_and_site_id(
+    source_manifest: dict[str, Any],
+    provenance_index: dict[tuple[str, str, str, int], dict[str, Any]],
+) -> None:
+    """company_code='ARU' and ARU site_id records resolve to american-resource-utility."""
+    for system, rec_id in (
+        ("hrcompliance-history.background_check", "PHR-BGC-EMP-132"),
+        ("facilities-history.work_ticket", "FWT-FSEC-P029"),
+    ):
+        entry = find_entry(source_manifest, history_id="history-01", system=system, record=rec_id)
+        rec = build_source_record(entry, source_manifest, provenance_index)
+        assert call_resolve_brand(rec).slug == "american-resource-utility"
 
 
 def test_eml_and_log_renderers_produce_rfc5322_and_structured_utc_logs(

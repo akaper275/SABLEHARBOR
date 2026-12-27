@@ -1491,6 +1491,7 @@ def _build_account_reconciliation(
             ws_rec, r_row, "401(k) Contribution Remittance Tie-Out", theme, max_col=5
         )
         fr = r_row + 1
+        policy_limit_days = int(detail.get("policy_limit_business_days", 3) or 3)
         rec_rows = [
             [
                 "Covered Gross Wages",
@@ -1518,11 +1519,11 @@ def _build_account_reconciliation(
             [
                 "Business Days After Pay Date",
                 _amt(detail.get("business_days_after_pay_date", 0)),
-                f"Policy limit: {detail.get('policy_limit_business_days', 3)}",
+                f"Policy limit: {policy_limit_days}",
             ],
             [
                 "Timeliness Check",
-                f'=IF(B{fr + 7}<=3,"TIMELY","LATE_REMITTANCE")',
+                f'=IF(B{fr + 7}<={policy_limit_days},"TIMELY","LATE_REMITTANCE")',
                 f"Funded: {detail.get('funded_on', '')}",
             ],
         ]
@@ -3135,9 +3136,7 @@ def _build_inventory_count(
                             _amt(c.get("terminal_unexplained_pct", 0)),
                         ]
                     )
-        _, fi, ni = write_table(
-            ws_inv, i_row, headers, rows, theme, numeric_cols=set(range(2, 9))
-        )
+        _, fi, ni = write_table(ws_inv, i_row, headers, rows, theme, numeric_cols=set(range(2, 9)))
         li = ni - 1
         tot = _sum_totals_row(headers, {2, 3, 4, 5, 6, 7}, fi, li)
         for c_i, v in enumerate(tot, start=1):

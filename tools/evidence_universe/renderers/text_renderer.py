@@ -3,56 +3,16 @@
 from __future__ import annotations
 
 import json
-import os
 import re
-import tempfile
 from datetime import UTC, datetime
 from email.utils import format_datetime
 from pathlib import Path
 from typing import Any
 
+from tools.evidence_universe._common import atomic_write_bytes, sanitize_text
 from tools.evidence_universe.models import BrandSpec, RenderPlan, SourceRecord
 
 _SAFE_ADDR_RE = re.compile(r"[^a-z0-9._-]+")
-_PHONE_555_RE = re.compile(r"\b555-(\d{4})\b")
-_SABLEHARBOR_COM_RE = re.compile(r"@sableharbor\.com\b", re.IGNORECASE)
-_HOME_PATH_RE = re.compile(r"(?<![\w.\-])(?:/run)?/(?:home|Users|media)/\w[\w.\-]*/")
-_WIN_USER_PATH_RE = re.compile(r"[A-Za-z]:\\{1,2}Users\\{1,2}\w[\w.\-]*\\{1,2}")
-_EXCLUDED_SUITE_RE = re.compile(
-    r"\b(?:Microsoft(?:\s+Teams)?|Office\s+365|SharePoint|OneDrive|"
-    r"Active\s+Directory|Entra\s+ID|Intune)\b",
-    re.IGNORECASE,
-)
-
-
-def sanitize_text(text: str) -> str:
-    """Apply defense-in-depth public-safety sanitization to rendered text."""
-    out = _SABLEHARBOR_COM_RE.sub("@sableharbor.invalid", text)
-    out = _PHONE_555_RE.sub(r"000-\1", out)
-    out = out.replace("555-", "000-")
-    out = _HOME_PATH_RE.sub("<workspace>/", out)
-    out = _WIN_USER_PATH_RE.sub("<workspace>/", out)
-    out = out.replace("SABLEHARBOR-" + "ORACLE", "SABLEHARBOR-ARCHIVE")
-    out = out.replace("NAILEX benchmark", "NAILEX evidence package")
-    out = _EXCLUDED_SUITE_RE.sub("[EXCLUDED-VENDOR-REF]", out)
-    return out
-
-
-def _atomic_write_bytes(output_path: Path, data: bytes) -> None:
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(
-        prefix=f".{output_path.name}.tmp.{os.getpid()}.",
-        dir=str(output_path.parent),
-    )
-    tmp_path = Path(tmp_name)
-    try:
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(data)
-        os.replace(tmp_path, output_path)
-    except BaseException:
-        if tmp_path.exists():
-            tmp_path.unlink()
-        raise
 
 
 def _parse_iso_utc(ts: str | None, fallback: str = "2027-01-01T00:00:00+00:00") -> datetime:
@@ -107,7 +67,7 @@ def render_eml(
         eml_text = _normalize_crlf(
             sanitized_rfc5322 if sanitized_rfc5322 != raw_rfc5322 else raw_rfc5322
         )
-        _atomic_write_bytes(output_path, eml_text.encode("utf-8"))
+        atomic_write_bytes(output_path, eml_text.encode("utf-8"))
         return
 
     # 2. Synthesize valid RFC 5322 headers + structured body for inbound legal / supplemental comms
@@ -241,7 +201,7 @@ def render_eml(
     full_message = _normalize_crlf(
         sanitize_text("\r\n".join(headers) + "\r\n\r\n" + "\n".join(body_lines))
     )
-    _atomic_write_bytes(output_path, full_message.encode("utf-8"))
+    atomic_write_bytes(output_path, full_message.encode("utf-8"))
 
 
 def _compact_kv(data: dict[str, Any], exclude: set[str] | None = None) -> str:
@@ -446,4 +406,4 @@ def render_log(
     ]
     sanitized_entries.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
     content = "\n".join(sanitized_headers + [""] + [item[3] for item in sanitized_entries]) + "\n"
-    _atomic_write_bytes(output_path, content.encode("utf-8"))
+    atomic_write_bytes(output_path, content.encode("utf-8"))

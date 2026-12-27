@@ -1,4 +1,4 @@
-"""Permanent regression tests authored by the Gate 2 Empirical Challenger."""
+"""Public-safety regression tests for tools/evidence_universe and tests/evidence_universe."""
 
 from __future__ import annotations
 

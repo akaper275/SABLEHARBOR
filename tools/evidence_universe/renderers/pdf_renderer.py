@@ -17,12 +17,12 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate
 
+from tools.evidence_universe._common import atomic_write_bytes, resolve_font_paths, sanitize_text
 from tools.evidence_universe.brands import COUNTERPARTY_LOGOS
 from tools.evidence_universe.models import BrandSpec, RenderPlan, SourceRecord
 from tools.evidence_universe.renderers.pdf_templates import (
     build_pdf_story,
     build_styles,
-    sanitize_text,
 )
 
 # Encode compressed PDF streams natively in binary rather than ASCII85 (~20% smaller,
@@ -45,12 +45,11 @@ def _ensure_fonts_registered() -> None:
     global _FONTS_REGISTERED
     if _FONTS_REGISTERED:
         return
-    pdfmetrics.registerFont(TTFont("NotoSans", "/usr/share/fonts/noto/NotoSans-Regular.ttf"))
-    pdfmetrics.registerFont(TTFont("NotoSans-Bold", "/usr/share/fonts/noto/NotoSans-Bold.ttf"))
-    pdfmetrics.registerFont(TTFont("NotoSans-Italic", "/usr/share/fonts/noto/NotoSans-Italic.ttf"))
-    pdfmetrics.registerFont(
-        TTFont("NotoSans-BoldItalic", "/usr/share/fonts/noto/NotoSans-BoldItalic.ttf")
-    )
+    fonts = resolve_font_paths()
+    pdfmetrics.registerFont(TTFont("NotoSans", str(fonts["sans"])))
+    pdfmetrics.registerFont(TTFont("NotoSans-Bold", str(fonts["sans_bold"])))
+    pdfmetrics.registerFont(TTFont("NotoSans-Italic", str(fonts["sans_italic"])))
+    pdfmetrics.registerFont(TTFont("NotoSans-BoldItalic", str(fonts["sans_bold_italic"])))
     pdfmetrics.registerFontFamily(
         "NotoSans",
         normal="NotoSans",
@@ -58,12 +57,8 @@ def _ensure_fonts_registered() -> None:
         italic="NotoSans-Italic",
         boldItalic="NotoSans-BoldItalic",
     )
-    pdfmetrics.registerFont(
-        TTFont("AdwaitaMono", "/usr/share/fonts/Adwaita/AdwaitaMono-Regular.ttf")
-    )
-    pdfmetrics.registerFont(
-        TTFont("AdwaitaMono-Bold", "/usr/share/fonts/Adwaita/AdwaitaMono-Bold.ttf")
-    )
+    pdfmetrics.registerFont(TTFont("AdwaitaMono", str(fonts["mono"])))
+    pdfmetrics.registerFont(TTFont("AdwaitaMono-Bold", str(fonts["mono_bold"])))
     pdfmetrics.registerFontFamily(
         "AdwaitaMono",
         normal="AdwaitaMono",
@@ -190,7 +185,7 @@ def render_pdf(
     brand: BrandSpec,
     output_path: Path,
 ) -> None:
-    """Render a SourceRecord + RenderPlan into a deterministic, canon-faithful PDF."""
+    """Render a SourceRecord + RenderPlan into a deterministic PDF."""
     _ensure_fonts_registered()
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -349,8 +344,6 @@ def render_pdf(
     )
     doc.build(
         story,
-        canvasmaker=lambda *args, **kwargs: NumberedCanvas(
-            *args, footer_utc=short_utc, **kwargs
-        ),
+        canvasmaker=lambda *args, **kwargs: NumberedCanvas(*args, footer_utc=short_utc, **kwargs),
     )
-    output_path.write_bytes(buf.getvalue())
+    atomic_write_bytes(output_path, buf.getvalue())

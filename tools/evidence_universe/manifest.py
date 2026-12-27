@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import tempfile
 from collections import Counter
@@ -20,6 +19,8 @@ from sable_harbor.exports.safety import (
     FORBIDDEN_SEMANTIC_FIELD,
     scan_generated_artifacts,
 )
+from tools.evidence_universe._common import atomic_write_bytes
+from tools.evidence_universe.brands import verify_brand_assets
 from tools.evidence_universe.intake import (
     DEFAULT_SOURCE_ROOT,
     load_source_records,
@@ -151,23 +152,10 @@ def build_manifest_dict(
 
 def write_manifest_atomic(path: Path, payload: dict[str, Any]) -> None:
     """Write deterministic JSON manifest atomically via PID-unique temp file."""
-    path.parent.mkdir(parents=True, exist_ok=True)
     encoded = (json.dumps(payload, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode(
         "utf-8"
     )
-    fd, tmp_name = tempfile.mkstemp(
-        prefix=f".{path.name}.tmp.{os.getpid()}.",
-        dir=str(path.parent),
-    )
-    tmp_path = Path(tmp_name)
-    try:
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(encoded)
-        os.replace(tmp_path, path)
-    except BaseException:
-        if tmp_path.exists():
-            tmp_path.unlink()
-        raise
+    atomic_write_bytes(path, encoded)
 
 
 def _scan_artifact_safety(artifact_path: Path, rel_label: str) -> list[str]:
@@ -201,9 +189,7 @@ def _scan_artifact_safety(artifact_path: Path, rel_label: str) -> list[str]:
         if extracted_text:
             scan_blobs.append((f"{rel_label}:text", extracted_text.encode("utf-8")))
         if metadata_values:
-            scan_blobs.append(
-                (f"{rel_label}:info", "\n".join(metadata_values).encode("utf-8"))
-            )
+            scan_blobs.append((f"{rel_label}:info", "\n".join(metadata_values).encode("utf-8")))
         structural_bytes = _PDF_STREAM_RE.sub(b"\n", raw)
         scan_blobs.append((f"{rel_label}:structure", structural_bytes))
     else:
@@ -286,6 +272,8 @@ def _verify_format_structure(artifact_path: Path, rel_label: str) -> list[str]:
                         errors.append(f"empty IPE_Query sheet in {rel_label}")
                 has_formula = False
                 for name in wb.sheetnames:
+                    if name == "IPE_Query":
+                        continue
                     ws = wb[name]
                     for row in ws.iter_rows(values_only=True):
                         for val in row:
@@ -297,7 +285,7 @@ def _verify_format_structure(artifact_path: Path, rel_label: str) -> list[str]:
                     if has_formula:
                         break
                 if not has_formula:
-                    errors.append(f"no live Excel formula (=...) found in {rel_label}")
+                    errors.append(f"no live Excel formula (=...) found on data tabs in {rel_label}")
             finally:
                 wb.close()
         except Exception as exc:
@@ -365,6 +353,10 @@ def verify_compiled_archive(
     source_root = Path(source_root)
     failures: list[str] = []
 
+    missing_brands = verify_brand_assets()
+    for rel in missing_brands:
+        failures.append(f"missing brand asset: {rel}")
+
     if not skip_source_verify:
         try:
             verify_source_delivery(source_root)
@@ -380,9 +372,12 @@ def verify_compiled_archive(
             load_payloads=False,
         )
     except Exception as exc:
+        err_msg = f"failed to load source manifest: {exc}"
+        all_failures = [*failures, err_msg]
         return {
             "ok": False,
-            "failures": [f"failed to load source manifest: {exc}"],
+            "failure_count": len(all_failures),
+            "failures": all_failures,
             "histories": {},
         }
 

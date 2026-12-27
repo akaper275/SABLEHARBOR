@@ -640,10 +640,11 @@ def route_record(
     plans = [_make_plan(fmt, template_family, ui_vendor, slot_key)]
 
     # Dual output for collab-history.produced_message: companion .pdf printout + exact RFC 5322 .eml
-    if (
-        record.system == "collab-history.produced_message"
-        and canon.state not in {"DEFICIENCY_UNESTABLISHED", "DESIGN_ONLY", "PROCUREMENT_PENDING"}
-    ):
+    if record.system == "collab-history.produced_message" and canon.state not in {
+        "DEFICIENCY_UNESTABLISHED",
+        "DESIGN_ONLY",
+        "PROCUREMENT_PENDING",
+    }:
         plans.append(_make_plan("eml", "eml_rfc5322_verbatim", None, "email_rfc5322"))
 
     return plans
