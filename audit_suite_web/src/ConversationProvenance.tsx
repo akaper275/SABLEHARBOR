@@ -1,6 +1,9 @@
 import { str, type Engagement, type Row } from "./api";
 import type { SourcePin } from "./meetingSources";
-import { retainedPinArtifacts } from "./conversationProvenance";
+import {
+  resolveCitationTarget,
+  retainedPinArtifacts,
+} from "./conversationProvenance";
 export function ConversationProvenance({
   engagement: e,
   message: m,
@@ -26,9 +29,8 @@ export function ConversationProvenance({
           <summary>
             Exact source records selected for this question ({pins.length})
           </summary>
-          <p>
-            These are the original selected versions. They do not automatically
-            follow later source changes.
+          <p className="hint">
+            Original selected versions (fixed at question time).
           </p>
           <ul>
             {pins.map((pin, i) => {
@@ -47,10 +49,8 @@ export function ConversationProvenance({
                     </button>
                   ))}
                   {!artifacts.length && (
-                    <p>
-                      No matching retained original is available in this
-                      workspace. A source citation does not itself collect
-                      evidence.
+                    <p className="hint">
+                      No matching retained original in this workspace.
                     </p>
                   )}
                 </li>
@@ -64,16 +64,31 @@ export function ConversationProvenance({
           <summary>
             Source references recorded with this reply ({citations.length})
           </summary>
-          <p>
-            References identify the source context used for this reply; they are
-            not an assessment of evidence sufficiency.
+          <p className="hint">
+            Source context identifiers (not an evidence sufficiency assessment).
           </p>
           <ul>
-            {citations.map((id) => (
-              <li key={id}>
-                <code>{id}</code>
-              </li>
-            ))}
+            {citations.map((id) => {
+              const target = resolveCitationTarget(e, id, pins);
+              return (
+                <li key={id}>
+                  {target ? (
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={() => onPreview(target.kind, target.row)}
+                    >
+                      {id} · {target.label}
+                    </button>
+                  ) : (
+                    <>
+                      <code>{id}</code>{" "}
+                      <small>(not retained in workspace)</small>
+                    </>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </details>
       )}

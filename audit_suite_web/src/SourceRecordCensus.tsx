@@ -1,19 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { artifactURL, request, str, type Engagement, type Row } from "./api";
 import { censusQuery } from "./sourceCensus";
-import { submitCensusJob, type CensusCommand } from "./backgroundWork";
+import {
+  submitCensusJob,
+  type BackgroundJob,
+  type CensusCommand,
+} from "./backgroundWork";
 export default function SourceRecordCensus({
   engagement: e,
   viewerId,
   busy,
   backgroundKinds,
   onCommand,
+  onJobSubmitted,
 }: {
   engagement: Engagement;
   viewerId: string;
   busy: boolean;
   backgroundKinds: string[];
   onCommand: (kind: string, payload: Record<string, unknown>) => void;
+  onJobSubmitted?: (job: BackgroundJob) => void;
 }) {
   const context = JSON.stringify([
     viewerId,
@@ -31,6 +37,7 @@ export default function SourceRecordCensus({
       busy={busy}
       backgroundKinds={backgroundKinds}
       onCommand={onCommand}
+      onJobSubmitted={onJobSubmitted}
     />
   );
 }
@@ -39,11 +46,13 @@ function CensusForm({
   busy,
   backgroundKinds,
   onCommand,
+  onJobSubmitted,
 }: {
   engagement: Engagement;
   busy: boolean;
   backgroundKinds: string[];
   onCommand: (kind: string, payload: Record<string, unknown>) => void;
+  onJobSubmitted?: (job: BackgroundJob) => void;
 }) {
   const [systems, setSystems] = useState<Row[]>([]),
     [system, setSystem] = useState(""),
@@ -128,6 +137,7 @@ function CensusForm({
         const job = await submitCensusJob(e.id, envelope);
         if (!alive.current) return;
         pending.current = null;
+        onJobSubmitted?.(job);
         setNotice(
           `Census submission accepted (initial status: ${job.status.toLowerCase()}). Check background work for current status and the retained collection history below for completed results. Acceptance alone does not create or approve a population.`,
         );

@@ -354,6 +354,22 @@ try {
   const archive = page.getByRole("region", {
     name: "Protected instructor source archive",
   });
+  if (await archive.count())
+    throw Error("Archive revealed before entering Instructor desk");
+  await page.getByRole("tab", { name: /Instructor desk/ }).click();
+  if (
+    await archive
+      .getByRole("button", { name: keyIndex.entries[0].id, exact: true })
+      .count()
+  )
+    throw Error("Archive fetched before explicit reveal");
+  await page
+    .getByRole("button", {
+      name: "Reveal instructor source archive",
+      exact: true,
+    })
+    .click();
+  await archive.waitFor();
   await archive
     .getByRole("button", { name: keyIndex.entries[0].id, exact: true })
     .click();
@@ -496,6 +512,13 @@ try {
     () =>
       !document.querySelector('[aria-label="Left archived original content"]'),
   );
+  await page
+    .getByRole("button", {
+      name: "Reveal instructor source archive",
+      exact: true,
+    })
+    .click();
+  await archive.waitFor();
   await archive
     .getByRole("button", { name: keyIndex.entries[0].id, exact: true })
     .click();

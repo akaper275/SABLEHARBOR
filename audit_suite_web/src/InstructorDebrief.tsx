@@ -50,7 +50,11 @@ function Composer({ e, actor }: { e: Engagement; actor: string }) {
       release_id: string;
       release_sha256: string;
     } | null>(null),
-    [retry, setRetry] = useState(false);
+    [retry, setRetry] = useState(false),
+    [issueQueries, setIssueQueries] = useState<Record<number, string>>({}),
+    [expectationQueries, setExpectationQueries] = useState<
+      Record<number, string>
+    >({});
   const pending = useRef<{
     preview_id: string;
     preview_sha256: string;
@@ -92,6 +96,8 @@ function Composer({ e, actor }: { e: Engagement; actor: string }) {
           "Debrief options changed. Reload the engagement before continuing.",
         );
       setOptions(value);
+      setIssueQueries({});
+      setExpectationQueries({});
     } catch (err) {
       if (alive.current) {
         setError((err as Error).message);
@@ -266,63 +272,146 @@ function Composer({ e, actor }: { e: Engagement; actor: string }) {
               A correction preserves its predecessor; it does not revoke or
               rewrite earlier delivery.
             </p>
-            {draft.sections.map((s, index) => (
-              <fieldset key={index}>
-                <legend>Section {index + 1}</legend>
-                <label>
-                  Section {index + 1} issues
-                  <select
-                    aria-label={`Section ${index + 1} issues`}
-                    multiple
-                    value={s.issue_ids}
-                    onChange={(ev) => {
-                      const ids = Array.from(
-                        ev.target.selectedOptions,
-                        (x) => x.value,
-                      );
-                      section(index, {
-                        issue_ids: ids,
-                        expectation_ids: s.expectation_ids.filter((id) =>
-                          options.expectations
-                            .find((x) => x.id === id)
-                            ?.issue_ids.every((i) => ids.includes(i)),
-                        ),
-                      });
-                    }}
-                  >
-                    {options.issues.map((i) => (
-                      <option key={i.id} value={i.id}>
-                        {i.title} · {i.id}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Section {index + 1} expectations
-                  <select
-                    aria-label={`Section ${index + 1} expectations`}
-                    multiple
-                    value={s.expectation_ids}
-                    onChange={(ev) =>
-                      section(index, {
-                        expectation_ids: Array.from(
-                          ev.target.selectedOptions,
-                          (x) => x.value,
-                        ),
-                      })
-                    }
-                  >
-                    {options.expectations
-                      .filter((x) =>
-                        x.issue_ids.every((id) => s.issue_ids.includes(id)),
-                      )
-                      .map((i) => (
-                        <option key={i.id} value={i.id}>
-                          {i.title} · {i.id}
-                        </option>
+            {draft.sections.map((s, index) => {
+              const issueQuery = (issueQueries[index] ?? "").trim().toLowerCase();
+              const filteredIssues = options.issues.filter((i) =>
+                `${i.title} ${i.id}`.toLowerCase().includes(issueQuery),
+              );
+              const eligibleExpectations = options.expectations.filter((x) =>
+                x.issue_ids.every((id) => s.issue_ids.includes(id)),
+              );
+              const expectationQuery = (expectationQueries[index] ?? "")
+                .trim()
+                .toLowerCase();
+              const filteredExpectations = eligibleExpectations.filter((x) =>
+                `${x.title} ${x.id}`.toLowerCase().includes(expectationQuery),
+              );
+              return (
+                <fieldset key={index}>
+                  <legend>Section {index + 1}</legend>
+                  <fieldset aria-label={`Section ${index + 1} issues`}>
+                    <legend>Section {index + 1} issues</legend>
+                    <label>
+                      Filter section {index + 1} issues
+                      <input
+                        type="search"
+                        value={issueQueries[index] ?? ""}
+                        placeholder="Search issues…"
+                        onChange={(ev) =>
+                          setIssueQueries((old) => ({
+                            ...old,
+                            [index]: ev.target.value,
+                          }))
+                        }
+                      />
+                    </label>
+                    <p className="hint" role="status">
+                      {s.issue_ids.length} selected of {options.issues.length}
+                    </p>
+                    <button
+                      type="button"
+                      disabled={s.issue_ids.length === 0}
+                      onClick={() =>
+                        section(index, {
+                          issue_ids: [],
+                          expectation_ids: [],
+                        })
+                      }
+                    >
+                      Clear selection
+                    </button>
+                    <div className="control-choices">
+                      {filteredIssues.map((i) => (
+                        <label className="check" key={i.id}>
+                          <input
+                            type="checkbox"
+                            checked={s.issue_ids.includes(i.id)}
+                            onChange={(ev) => {
+                              const ids = ev.target.checked
+                                ? [...s.issue_ids, i.id]
+                                : s.issue_ids.filter((id) => id !== i.id);
+                              section(index, {
+                                issue_ids: ids,
+                                expectation_ids: s.expectation_ids.filter(
+                                  (id) =>
+                                    options.expectations
+                                      .find((x) => x.id === id)
+                                      ?.issue_ids.every((issueId) =>
+                                        ids.includes(issueId),
+                                      ),
+                                ),
+                              });
+                            }}
+                          />
+                          <span>
+                            {i.title} · {i.id}
+                          </span>
+                        </label>
                       ))}
-                  </select>
-                </label>
+                      {filteredIssues.length === 0 && (
+                        <p className="hint">No issues match your filter.</p>
+                      )}
+                    </div>
+                  </fieldset>
+                  <fieldset aria-label={`Section ${index + 1} expectations`}>
+                    <legend>Section {index + 1} expectations</legend>
+                    <label>
+                      Filter section {index + 1} expectations
+                      <input
+                        type="search"
+                        value={expectationQueries[index] ?? ""}
+                        placeholder="Search expectations…"
+                        onChange={(ev) =>
+                          setExpectationQueries((old) => ({
+                            ...old,
+                            [index]: ev.target.value,
+                          }))
+                        }
+                      />
+                    </label>
+                    <p className="hint" role="status">
+                      {s.expectation_ids.length} selected of{" "}
+                      {eligibleExpectations.length}
+                    </p>
+                    <button
+                      type="button"
+                      disabled={s.expectation_ids.length === 0}
+                      onClick={() => section(index, { expectation_ids: [] })}
+                    >
+                      Clear selection
+                    </button>
+                    <div className="control-choices">
+                      {filteredExpectations.map((i) => (
+                        <label className="check" key={i.id}>
+                          <input
+                            type="checkbox"
+                            checked={s.expectation_ids.includes(i.id)}
+                            onChange={(ev) => {
+                              const nextIds = ev.target.checked
+                                ? [...s.expectation_ids, i.id]
+                                : s.expectation_ids.filter((id) => id !== i.id);
+                              section(index, { expectation_ids: nextIds });
+                            }}
+                          />
+                          <span>
+                            {i.title} · {i.id}
+                          </span>
+                        </label>
+                      ))}
+                      {eligibleExpectations.length === 0 ? (
+                        <p className="hint">
+                          Select one or more issues above to enable matching
+                          expectations.
+                        </p>
+                      ) : (
+                        filteredExpectations.length === 0 && (
+                          <p className="hint">
+                            No expectations match your filter.
+                          </p>
+                        )
+                      )}
+                    </div>
+                  </fieldset>
                 <label>
                   Section {index + 1} explanation
                   <textarea
@@ -532,17 +621,20 @@ function Composer({ e, actor }: { e: Engagement; actor: string }) {
                 <button
                   type="button"
                   disabled={draft.sections.length === 1}
-                  onClick={() =>
+                  onClick={() => {
+                    setIssueQueries({});
+                    setExpectationQueries({});
                     edit({
                       ...draft,
                       sections: draft.sections.filter((_, i) => i !== index),
-                    })
-                  }
+                    });
+                  }}
                 >
                   Remove section {index + 1}
                 </button>
               </fieldset>
-            ))}
+              );
+            })}
             <button
               type="button"
               disabled={draft.sections.length >= 10}

@@ -105,13 +105,25 @@ export function MeetingSourceContext({
     }
   }
   return (
-    <details className="panel">
+    <details
+      className="panel"
+      onToggle={(event) => {
+        if (event.currentTarget.open && !systems.length && !loading && !error) {
+          void loadSystems();
+        }
+      }}
+    >
       <summary>Choose exact company records for this question</summary>
-      <p>
-        Optional: select up to four records owned by this meeting participant.
-        Without a selection, the company uses its bounded automatic source
-        sample. Selection supplies source context, not a testing conclusion.
+      <p className="hint">
+        Optional: select up to four participant-owned records (or leave empty
+        for automatic bounded sampling).
       </p>
+      <details className="limits-disclosure">
+        <summary>Source selection limits</summary>
+        <p>
+          Selection supplies source context, not a testing conclusion.
+        </p>
+      </details>
       <button
         type="button"
         disabled={loading}

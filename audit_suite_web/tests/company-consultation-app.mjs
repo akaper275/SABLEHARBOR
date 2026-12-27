@@ -148,6 +148,7 @@ try {
       jobs = [],
       requests = [];
     let lose = durable,
+      submitted = false,
       finish = false;
     const job = {
       id: "JOB-CONSULT",
@@ -203,12 +204,15 @@ try {
             lose = false;
             return route.abort("failed");
           }
+          submitted = true;
           return reply(job);
         }
         return reply({
           jobs: finish
             ? [{ ...job, status: "COMPLETED", result_revision: e.revision }]
-            : [],
+            : submitted
+              ? [job]
+              : [],
         });
       }
       throw Error("Unexpected API " + req.method() + " " + path);

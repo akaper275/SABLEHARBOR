@@ -77,7 +77,7 @@ export default function Setup({
     );
   }
   return (
-    <main className="setup">
+    <div className="setup">
       <header className="setup-heading">
         <h1>New engagement</h1>
         <p>
@@ -93,7 +93,9 @@ export default function Setup({
           <button
             key={label}
             className={step === i ? "current" : ""}
-            disabled={i > step}
+            disabled={
+              i > step || (step === 1 && i > 1 && mode === "Messy" && errors.length > 0)
+            }
             onClick={() => setStep(i)}
           >
             <b>0{i + 1}</b>
@@ -464,6 +466,13 @@ export default function Setup({
                       ))}
                   </div>
                 </div>
+                {errors.length > 0 && (
+                  <ul className="error" role="alert">
+                    {errors.map((e) => (
+                      <li key={e}>{e}</li>
+                    ))}
+                  </ul>
+                )}
               </>
             )}
           </>
@@ -483,7 +492,7 @@ export default function Setup({
                 <legend>Programs and criteria</legend>
                 <div className="programs">
                   {bootstrap.programs.map((p) => (
-                    <label key={p.id}>
+                    <label className="check" key={p.id}>
                       <input
                         type="checkbox"
                         disabled={str(p.status).startsWith("BLOCKED")}
@@ -543,7 +552,7 @@ export default function Setup({
               <fieldset>
                 <legend>Organization boundaries</legend>
                 {(bootstrap.boundaries ?? []).map((b) => (
-                  <label key={b.id}>
+                  <label className="check" key={b.id}>
                     <input
                       type="checkbox"
                       checked={scope.boundaries.includes(b.id)}
@@ -648,7 +657,11 @@ export default function Setup({
             {step ? "Back" : "Cancel"}
           </button>
           {step < 2 ? (
-            <button className="primary" onClick={() => setStep((n) => n + 1)}>
+            <button
+              className="primary"
+              disabled={step === 1 && mode === "Messy" && errors.length > 0}
+              onClick={() => setStep((n) => n + 1)}
+            >
               Continue
             </button>
           ) : (
@@ -683,6 +696,6 @@ export default function Setup({
           )}
         </footer>
       </section>
-    </main>
+    </div>
   );
 }

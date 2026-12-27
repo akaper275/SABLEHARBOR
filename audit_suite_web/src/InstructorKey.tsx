@@ -88,7 +88,8 @@ function ArchiveExplorer({
     [detail, setDetail] = useState<InstructorDetail | null>(null),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(false),
-    [selected, setSelected] = useState("");
+    [selected, setSelected] = useState(""),
+    [revealed, setRevealed] = useState(false);
   const [query, setQuery] = useState(""),
     [selector, setSelector] = useState("all"),
     [option, setOption] = useState("all"),
@@ -183,6 +184,19 @@ function ArchiveExplorer({
     }
   }, [referenceLegacy, index]);
   useEffect(() => {
+    setRevealed(false);
+  }, [
+    engagement.id,
+    allowed,
+    viewerId,
+    engagement.revision,
+    JSON.stringify([
+      engagement.scope,
+      engagement.company_source_binding,
+      engagement.evidence_acquisition,
+    ]),
+  ]);
+  useEffect(() => {
     const current = ++sequence.current;
     setIndex(null);
     setDetail(null);
@@ -194,7 +208,7 @@ function ArchiveExplorer({
     setReview("all");
     setReviewFacets({ causal_validation: null, grading: null });
     setPage(0);
-    if (!allowed) {
+    if (!allowed || !revealed) {
       setLoading(false);
       return;
     }
@@ -225,6 +239,7 @@ function ArchiveExplorer({
   }, [
     engagement.id,
     allowed,
+    revealed,
     viewerId,
     engagement.revision,
     JSON.stringify([
@@ -258,6 +273,24 @@ function ArchiveExplorer({
     }
   }
   if (!allowed) return <p>Instructor access is required.</p>;
+  if (!revealed)
+    return (
+      <section
+        id="instructor-reference-library"
+        className="instructor-key"
+        aria-label="Protected instructor source archive"
+      >
+        <span className="badge">INSTRUCTOR ONLY · ANSWER ARCHIVE</span>
+        <h2>Instructor source archive</h2>
+        <p>
+          Archived authored explanations remain hidden until explicitly
+          revealed.
+        </p>
+        <button type="button" onClick={() => setRevealed(true)}>
+          Reveal instructor source archive
+        </button>
+      </section>
+    );
   if (index && index.binding.engagement_id !== engagement.id)
     return <p role="status">Loading protected context…</p>;
   const entries = index

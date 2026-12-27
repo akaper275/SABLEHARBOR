@@ -237,11 +237,13 @@ try {
     .fill("Selected debrief");
   await page.getByLabel("Learner history revision", { exact: true }).fill("1");
   await page
-    .getByLabel("Section 1 issues", { exact: true })
-    .selectOption(["I"]);
+    .getByRole("group", { name: "Section 1 issues" })
+    .getByLabel("Selected issue · I", { exact: true })
+    .check();
   await page
-    .getByLabel("Section 1 expectations", { exact: true })
-    .selectOption(["X"]);
+    .getByRole("group", { name: "Section 1 expectations" })
+    .getByLabel("Selected procedure · X", { exact: true })
+    .check();
   await page
     .getByLabel("Section 1 explanation", { exact: true })
     .fill("Authored bounded explanation");

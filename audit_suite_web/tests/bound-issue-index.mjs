@@ -71,6 +71,11 @@ try {
     await page.goto("file://" + join(out, "index.html"));
     const index = page.getByRole("region", { name: "Authored issue index" });
     const list = index.getByRole("list", { name: "Matching authored issues" });
+    assert.equal(await index.count(), 0);
+    assert.equal(await page.evaluate(() => window.calls.length), 0);
+    await page
+      .getByRole("button", { name: "Reveal bound answer key", exact: true })
+      .click();
     await index.waitFor();
     assert.equal(await list.getByRole("button").count(), 20);
     const dimensions = await index.evaluate((el) => ({
@@ -201,6 +206,9 @@ try {
       fullPage: false,
     });
     await page.evaluate(() => window.draw(3, true, "OTHER-INSTRUCTOR"));
+    await page
+      .getByRole("button", { name: "Reveal bound answer key", exact: true })
+      .click();
     await index.getByText("Issue page 1 of 4", { exact: true }).waitFor();
     assert.equal(await search.inputValue(), "");
     assert.equal(

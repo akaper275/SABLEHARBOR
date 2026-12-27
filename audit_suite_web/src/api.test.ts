@@ -38,6 +38,20 @@ describe("authenticated service boundary", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("not JSON")));
     await expect(request("/api/test")).rejects.toThrow("unreadable");
   });
+  it("forwards AbortSignal to fetch and surfaces abort errors", async () => {
+    const controller = new AbortController();
+    const fetcher = vi.fn().mockImplementation(
+      (_url: unknown, opts: RequestInit | undefined) => {
+        expect(opts?.signal).toBe(controller.signal);
+        return Promise.reject(new DOMException("Aborted", "AbortError"));
+      },
+    );
+    vi.stubGlobal("fetch", fetcher);
+    controller.abort();
+    await expect(
+      request("/api/test", "POST", {}, { signal: controller.signal }),
+    ).rejects.toMatchObject({ name: "AbortError" });
+  });
   it("encodes artifact path segments", () =>
     expect(artifactURL("a/b", "c?d")).toBe(
       "/api/engagements/a%2Fb/artifacts/c%3Fd/download",

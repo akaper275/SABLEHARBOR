@@ -22,13 +22,17 @@ export function Empty({
     </div>
   );
 }
+export type TableColumn = {
+  key: string;
+  label: string;
+  render?: (row: Row, sequence: string[]) => ReactNode;
+  searchValue?: (row: Row) => string;
+  sortValue?: (row: Row) => string;
+  sortable?: boolean;
+};
 type TableProps = {
   rows: Row[];
-  columns: {
-    key: string;
-    label: string;
-    render?: (row: Row, sequence: string[]) => ReactNode;
-  }[];
+  columns: TableColumn[];
   onOpen?: (row: Row, sequence: string[]) => void;
   memoryKey?: string;
 };
@@ -45,8 +49,11 @@ function RecordTable({ rows, columns, onOpen, memoryKey }: TableProps) {
   const [query, setQuery] = useState(initial.query),
     [page, setPage] = useState(initial.page),
     [sort, setSort] = useState(
-      columns.some((c) => c.key === initial.sort) ? initial.sort : "",
-    );
+      columns.some((c) => c.key === initial.sort && c.sortable !== false)
+        ? initial.sort
+        : "",
+    ),
+    [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [restored, setRestored] = useState<{
     page: number;
     sort: string;
@@ -56,7 +63,12 @@ function RecordTable({ rows, columns, onOpen, memoryKey }: TableProps) {
     return memory.subscribe(memoryKey, (value) => {
       setQuery(value.query);
       setPage(value.page);
-      setSort(columns.some((c) => c.key === value.sort) ? value.sort : "");
+      setSort(
+        columns.some((c) => c.key === value.sort && c.sortable !== false)
+          ? value.sort
+          : "",
+      );
+      setSortDir("asc");
       setRestored({ page: value.page, sort: value.sort });
     });
   }, [memory, memoryKey, columns]);
@@ -64,17 +76,38 @@ function RecordTable({ rows, columns, onOpen, memoryKey }: TableProps) {
     setRestored(null);
     if (memory && memoryKey) memory.dismissRestoration(memoryKey);
   }
+  const normalizedQuery = query.toLowerCase();
+  const sortCol = sort
+    ? columns.find((c) => c.key === sort && c.sortable !== false)
+    : undefined;
   const filtered = rows
-    .filter((r) =>
-      columns.some((c) =>
-        str(r[c.key]).toLowerCase().includes(query.toLowerCase()),
-      ),
+    .filter(
+      (r) =>
+        !normalizedQuery ||
+        columns.some((c) => {
+          const text = c.searchValue
+            ? c.searchValue(r)
+            : c.sortable === false
+              ? ""
+              : str(r[c.key]);
+          return text.toLowerCase().includes(normalizedQuery);
+        }),
     )
-    .sort((a, b) =>
-      sort
-        ? str(a[sort]).localeCompare(str(b[sort]), undefined, { numeric: true })
-        : 0,
-    );
+    .sort((a, b) => {
+      if (!sortCol) return 0;
+      const valA = sortCol.sortValue
+        ? sortCol.sortValue(a)
+        : sortCol.searchValue
+          ? sortCol.searchValue(a)
+          : str(a[sortCol.key]);
+      const valB = sortCol.sortValue
+        ? sortCol.sortValue(b)
+        : sortCol.searchValue
+          ? sortCol.searchValue(b)
+          : str(b[sortCol.key]);
+      const cmp = valA.localeCompare(valB, undefined, { numeric: true });
+      return sortDir === "asc" ? cmp : -cmp;
+    });
   const pages = Math.max(1, Math.ceil(filtered.length / 25));
   const sequence = filtered.map((row) => row.id);
   const currentPage = Math.min(page, pages - 1);
@@ -117,20 +150,49 @@ function RecordTable({ rows, columns, onOpen, memoryKey }: TableProps) {
         <table>
           <thead>
             <tr>
-              {columns.map((c) => (
-                <th key={c.key}>
-                  <button
-                    onClick={() => {
-                      dismissRestoreNotice();
-                      setSort(c.key);
-                      setPage(0);
-                    }}
-                    aria-label={`Sort by ${c.label}`}
+              {columns.map((c) => {
+                const canSort = c.sortable !== false;
+                const isSorted = canSort && sort === c.key;
+                return (
+                  <th
+                    key={c.key}
+                    aria-sort={
+                      !canSort
+                        ? undefined
+                        : isSorted
+                          ? sortDir === "asc"
+                            ? "ascending"
+                            : "descending"
+                          : "none"
+                    }
                   >
-                    {c.label} {sort === c.key ? "↓" : ""}
-                  </button>
-                </th>
-              ))}
+                    {canSort ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          dismissRestoreNotice();
+                          if (sort !== c.key) {
+                            setSort(c.key);
+                            setSortDir("asc");
+                          } else if (sortDir === "asc") {
+                            setSortDir("desc");
+                          } else {
+                            setSort("");
+                            setSortDir("asc");
+                          }
+                          setPage(0);
+                        }}
+                        aria-label={`Sort by ${c.label}`}
+                      >
+                        {c.label}{" "}
+                        {isSorted ? (sortDir === "asc" ? "↑" : "↓") : ""}
+                      </button>
+                    ) : (
+                      <span>{c.label}</span>
+                    )}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
@@ -374,6 +436,7 @@ export function ActionForm({
   );
   const sourceBlocked = sourceContextStale || sourceNeedsReview;
   const [draftError, setDraftError] = useState("");
+  const [closeFailed, setCloseFailed] = useState(false);
   const [baseKey, setBaseKey] = useState(
     restored.status !== "EMPTY" ? restored.draft.key : draft?.key,
   );
@@ -425,19 +488,28 @@ export function ActionForm({
       draft.store.save(target, next);
       durable.schedule(next, target);
       setDraftError("");
+      setCloseFailed(false);
     } catch (error) {
       setDraftError((error as Error).message);
     }
   }
   function close() {
-    if (sourceBlocked || durable.blocked) {
+    if (!draft || sourceBlocked || durable.blocked) {
       onClose();
       return;
     }
-    if (!draftError)
-      void durable.flush().then((ok) => {
-        if (ok) onClose();
-      });
+    if (draftError || !durable.ready) {
+      setCloseFailed(true);
+      return;
+    }
+    void durable.flush().then((ok) => {
+      if (ok) {
+        setCloseFailed(false);
+        onClose();
+      } else {
+        setCloseFailed(true);
+      }
+    });
   }
   async function submit() {
     if (stale || sourceBlocked || durable.blocked || draftError || !(await durable.flush())) return;
@@ -463,24 +535,21 @@ export function ActionForm({
         >
           {action.description && <p className="muted">{action.description}</p>}
           {draft && (
-            <p role="status">
-              {draft.remote ? (
-                <>
-                  {durable.status} Personal draft text is stored separately from
-                  submitted audit records. Current-context saved drafts can be
-                  recovered after reload. Changed source or acquisition
-                  context requires fresh source review before old links can be
-                  used; a stale saved copy must be explicitly discarded.
-                </>
-              ) : (
-                <>
-                  Draft retained only in this open workroom. Closing this form
-                  keeps it in memory; reloading, signing out or changing
-                  workroom context clears it. This service does not support
-                  saved personal drafts.
-                </>
-              )}
-            </p>
+            <>
+              <p role="status">
+                {draft.remote
+                  ? `${durable.status} Saved separately from submitted audit records.`
+                  : "In-memory draft only (clears on reload or context change)."}
+              </p>
+              <details className="limits-disclosure">
+                <summary>Draft storage &amp; context rules</summary>
+                <p>
+                  {draft.remote
+                    ? "Current-context saved drafts can be recovered after reload. Changed source or acquisition context requires fresh source review before old links can be used; a stale saved copy must be explicitly discarded."
+                    : "Closing this form keeps it in memory; reloading, signing out or changing workroom context clears it. This service does not support saved personal drafts."}
+                </p>
+              </details>
+            </>
           )}
           {submitError && (
             <p role="alert" className="error">
@@ -489,7 +558,13 @@ export function ActionForm({
           )}
           {draft && durable.error && <p role="alert">{durable.error}</p>}
           {draft && !durable.ready && (
-            <button type="button" onClick={() => void durable.retry()}>
+            <button
+              type="button"
+              onClick={() => {
+                setCloseFailed(false);
+                void durable.retry();
+              }}
+            >
               Retry loading personal draft
             </button>
           )}
@@ -513,14 +588,81 @@ export function ActionForm({
               )}
               {!["STALE", "STALE_SOURCE"].includes(durable.remote.status) && (
                 <>
-                  <button type="button" onClick={durable.useRemote}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCloseFailed(false);
+                      durable.useRemote();
+                    }}
+                  >
                     Replace this form with the saved draft
                   </button>
-                  <button type="button" onClick={durable.keepLocal}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCloseFailed(false);
+                      durable.keepLocal();
+                    }}
+                  >
                     Keep this form; replace the inspected saved draft
                   </button>
                 </>
               )}
+            </div>
+          )}
+          {closeFailed && (
+            <div className="recovery-bar" role="alert">
+              <p>
+                {draftError
+                  ? `Closing paused because the local draft could not be saved: ${draftError}`
+                  : !durable.ready
+                    ? "Closing paused because the personal draft failed to load from the service."
+                    : "Closing paused because the personal draft could not be synced to the service."}
+              </p>
+              <div className="actions">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!draft) {
+                      setCloseFailed(false);
+                      onClose();
+                      return;
+                    }
+                    if (!durable.ready) {
+                      setCloseFailed(false);
+                      await durable.retry();
+                      return;
+                    }
+                    if (draftError) {
+                      try {
+                        const target = stale && baseKey ? baseKey : draft.key;
+                        draft.store.save(target, value);
+                        durable.schedule(value, target);
+                        setDraftError("");
+                      } catch (error) {
+                        setDraftError((error as Error).message);
+                        return;
+                      }
+                    }
+                    const ok = await durable.flush();
+                    if (ok) {
+                      setCloseFailed(false);
+                      onClose();
+                    }
+                  }}
+                >
+                  Retry save &amp; close
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCloseFailed(false);
+                    onClose();
+                  }}
+                >
+                  Close anyway
+                </button>
+              </div>
             </div>
           )}
           {draftError && (
@@ -629,6 +771,7 @@ export function ActionForm({
                 setStale(false);
                 setSourceNeedsReview(false);
                 setDraftError("");
+                setCloseFailed(false);
                 if (sourceContextStale) onClose();
               }}
             >
@@ -749,6 +892,58 @@ export function ActionForm({
     </Modal>
   );
 }
+export function DigestPin({ label, value }: { label: string; value: string }) {
+  const [copied, setCopied] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const preview =
+    value.length > 28 ? `${value.slice(0, 12)}…${value.slice(-8)}` : value;
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 1800);
+    return () => clearTimeout(t);
+  }, [copied]);
+  return (
+    <span className="digest-pin">
+      <code title={value}>{expanded ? value : preview}</code>
+      {value.length > 28 && (
+        <button
+          type="button"
+          className="text-link"
+          aria-expanded={expanded}
+          aria-label={`${expanded ? "Collapse" : "Show full"} ${label}`}
+          onClick={() => setExpanded((v) => !v)}
+        >
+          {expanded ? "Hide" : "Full"}
+        </button>
+      )}
+      <button
+        type="button"
+        className="text-link"
+        aria-label={`Copy ${label}`}
+        onClick={() => {
+          void navigator.clipboard?.writeText(value).then(
+            () => setCopied(true),
+            () => undefined,
+          );
+        }}
+      >
+        {copied ? "Copied" : "Copy"}
+      </button>
+    </span>
+  );
+}
+
+function isProvenanceEntry(key: string, value: unknown): boolean {
+  if (
+    /(?:sha256|digest|hash|_workspace_|command_id|recorded_at|updated_at|created_at|actor|prepared_by|source_epoch|raw_bytes|size_bytes)$/i.test(
+      key,
+    )
+  ) {
+    return true;
+  }
+  return typeof value === "string" && /^[a-f0-9]{64}$/i.test(value);
+}
+
 export function Detail({
   row,
   title,
@@ -760,23 +955,51 @@ export function Detail({
   onClose: () => void;
   children?: ReactNode;
 }) {
+  const entries = Object.entries(row).filter(
+    ([, v]) =>
+      typeof v !== "object" ||
+      (Array.isArray(v) && v.every((x) => typeof x !== "object")),
+  );
+  const summaryEntries = entries.filter(
+    ([key, value]) => !isProvenanceEntry(key, value),
+  );
+  const provenanceEntries = entries.filter(([key, value]) =>
+    isProvenanceEntry(key, value),
+  );
   return (
     <Modal title={title} onClose={onClose}>
-      <dl className="details">
-        {Object.entries(row)
-          .filter(
-            ([, v]) =>
-              typeof v !== "object" ||
-              (Array.isArray(v) && v.every((x) => typeof x !== "object")),
-          )
-          .map(([key, value]) => (
+      {summaryEntries.length > 0 && (
+        <dl className="details">
+          {summaryEntries.map(([key, value]) => (
             <div key={key}>
               <dt>{human(key)}</dt>
               <dd>{str(value)}</dd>
             </div>
           ))}
-      </dl>
+        </dl>
+      )}
       {children}
+      {provenanceEntries.length > 0 && (
+        <details className="provenance-footer">
+          <summary>Provenance, digests &amp; record metadata</summary>
+          <dl className="details">
+            {provenanceEntries.map(([key, value]) => (
+              <div key={key}>
+                <dt>{human(key)}</dt>
+                <dd>
+                  {typeof value === "string" &&
+                  (/^[a-f0-9]{64}$/i.test(value) ||
+                    /(?:sha256|digest|hash)$/i.test(key)) ? (
+                    <DigestPin label={human(key)} value={value} />
+                  ) : (
+                    str(value)
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
     </Modal>
   );
 }

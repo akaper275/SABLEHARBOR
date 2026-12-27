@@ -265,7 +265,7 @@ try {
   assert.equal(await controlsSearch.inputValue(), "Access");
 
   const proceduresTable = page
-    .locator("main.workspace > .record-table")
+    .locator(".workspace > .record-table")
     .first();
   await proceduresTable
     .getByRole("searchbox", { name: "Search records" })
@@ -286,7 +286,7 @@ try {
   await page.keyboard.press("Escape");
   assert.equal(
     await page
-      .locator("main.workspace > .record-table")
+      .locator(".workspace > .record-table")
       .first()
       .getByRole("searchbox", { name: "Search records" })
       .inputValue(),

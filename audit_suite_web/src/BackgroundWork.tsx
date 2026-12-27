@@ -1,8 +1,14 @@
 import { QueuedConsultation } from "./ConsultationProvenance";
 import { useEffect, useRef, useState } from "react";
-import { ApiError, request } from "./api";
+import { ApiError, request, str } from "./api";
 import type { Engagement } from "./api";
-import { jobAction, jobsPath } from "./backgroundWork";
+import {
+  jobAction,
+  jobInputButtonLabel,
+  jobInspectLabel,
+  jobKindLabel,
+  jobsPath,
+} from "./backgroundWork";
 import type { BackgroundJob, BackgroundInput } from "./backgroundWork";
 
 export function BackgroundWork(props: {
@@ -10,6 +16,8 @@ export function BackgroundWork(props: {
   viewerId: string;
   onInspect: (kind?: string) => void;
   onCompleted: () => void;
+  pollTrigger?: number;
+  onJobsChange?: (jobs: BackgroundJob[]) => void;
 }) {
   const context = JSON.stringify([
     props.viewerId,
@@ -25,11 +33,15 @@ function WorkList({
   engagement,
   onInspect,
   onCompleted,
+  pollTrigger,
+  onJobsChange,
 }: {
   engagement: Engagement;
   viewerId: string;
   onInspect: (kind?: string) => void;
   onCompleted: () => void;
+  pollTrigger?: number;
+  onJobsChange?: (jobs: BackgroundJob[]) => void;
 }) {
   const [jobs, setJobs] = useState<BackgroundJob[]>([]);
   const [error, setError] = useState("");
@@ -43,19 +55,27 @@ function WorkList({
   const completed = useRef(new Set<string>());
   const callback = useRef(onCompleted);
   callback.current = onCompleted;
+  const jobsCallback = useRef(onJobsChange);
+  jobsCallback.current = onJobsChange;
+  const prevTrigger = useRef(pollTrigger);
   const allowed = engagement.permissions?.some(
     (p) => p === "learn" || p === "instruct",
   );
   useEffect(() => {
     alive.current = true;
-    if (!allowed)
+    if (!allowed) {
+      jobsCallback.current?.([]);
       return () => {
         alive.current = false;
       };
+    }
     let stopped = false;
     let running = false;
-    let generation = 0, refreshPending = false;
-    const panel = section.current?.closest("details.background-work-panel") as HTMLDetailsElement | null;
+    let generation = 0,
+      refreshPending = false;
+    const panel = section.current?.closest(
+      "details.background-work-panel",
+    ) as HTMLDetailsElement | null;
     let timer: ReturnType<typeof setTimeout>;
     const poll = async () => {
       if (stopped || running) return;
@@ -67,7 +87,10 @@ function WorkList({
         );
         if (stopped || observedGeneration !== generation) return;
         setJobs(data.jobs);
-        active.current = data.jobs.some((job) => job.status === "PENDING" || job.status === "RUNNING");
+        jobsCallback.current?.(data.jobs);
+        active.current = data.jobs.some(
+          (job) => job.status === "PENDING" || job.status === "RUNNING",
+        );
         setError("");
         for (const job of data.jobs)
           if (job.status === "COMPLETED" && !completed.current.has(job.id)) {
@@ -82,6 +105,7 @@ function WorkList({
           [401, 403, 404].includes(e.status)
         ) {
           setJobs([]);
+          jobsCallback.current?.([]);
           setInputs({});
           setInspected({});
         }
@@ -94,7 +118,8 @@ function WorkList({
         if (!stopped && refreshPending) {
           refreshPending = false;
           void poll();
-        } else if (!stopped && (!panel || panel.open || active.current)) timer = setTimeout(poll, 2500);
+        } else if (!stopped && (!panel || panel.open || active.current))
+          timer = setTimeout(poll, 2500);
       }
     };
     const toggle = () => {
@@ -116,8 +141,20 @@ function WorkList({
       clearTimeout(timer);
       panel?.removeEventListener("toggle", toggle);
       refresh.current = () => {};
+      jobsCallback.current?.([]);
     };
   }, [engagement.id, allowed]);
+  useEffect(() => {
+    if (
+      allowed &&
+      pollTrigger !== undefined &&
+      pollTrigger > (prevTrigger.current ?? 0)
+    ) {
+      active.current = true;
+      refresh.current();
+    }
+    prevTrigger.current = pollTrigger;
+  }, [pollTrigger, allowed]);
   if (!allowed) return null;
   async function inspectInput(job: BackgroundJob) {
     setError("");
@@ -145,10 +182,12 @@ function WorkList({
         action === "retry" ? { observed_job_revision: job.job_revision } : {},
       );
       if (alive.current) {
-        active.current = [value, ...jobs.filter((job) => job.id !== value.id)].some(
+        const nextJobs = jobs.map((j) => (j.id === value.id ? value : j));
+        active.current = nextJobs.some(
           (job) => job.status === "PENDING" || job.status === "RUNNING",
         );
-        setJobs((old) => old.map((j) => (j.id === value.id ? value : j)));
+        setJobs(nextJobs);
+        jobsCallback.current?.(nextJobs);
         refresh.current();
       }
     } catch (e) {
@@ -171,25 +210,18 @@ function WorkList({
       <ul>
         {jobs.map((job) => (
           <li key={job.id}>
-            <strong>{job.status}</strong> ·{" "}
-            {job.kind === "company.census.collect"
-              ? "Source-record census"
-              : "Meeting reply"}{" "}
-            · {job.id} · Original engagement revision {job.expected_revision} ·
-            Attempts {job.attempts}
+            <strong>{job.status}</strong> · {jobKindLabel(job.kind)} · {job.id}{" "}
+            · Original engagement revision {job.expected_revision} · Attempts{" "}
+            {job.attempts}
             {job.result_revision !== null && (
               <span> · Result revision {job.result_revision}</span>
             )}
             {job.error_message && <p>{job.error_message}</p>}
             <button onClick={() => onInspect(job.kind)}>
-              {job.kind === "company.census.collect"
-                ? "Inspect populations and current engagement"
-                : "Inspect meetings and current engagement"}
+              {jobInspectLabel(job.kind)}
             </button>
             <button onClick={() => void inspectInput(job)}>
-              {job.kind === "company.census.collect"
-                ? "Inspect queued census query"
-                : "Inspect queued question"}
+              {jobInputButtonLabel(job.kind)}
             </button>
             {inputs[job.id] && (
               <div>
@@ -211,6 +243,39 @@ function WorkList({
                       This query is the original queued input; retries do not
                       replace it with current form values.
                     </p>
+                  </div>
+                ) : inputs[job.id].kind === "review.experimental" ? (
+                  <div>
+                    <p>
+                      Experimental AI review · Command{" "}
+                      {inputs[job.id].command_id} · Original revision{" "}
+                      {inputs[job.id].expected_revision}
+                    </p>
+                    <p>
+                      Workpapers:{" "}
+                      {inputs[job.id].payload.workpaper_ids?.join(", ") || "—"}
+                    </p>
+                    {inputs[job.id].payload.input_digest && (
+                      <p>
+                        Input digest{" "}
+                        <code>{str(inputs[job.id].payload.input_digest)}</code>
+                      </p>
+                    )}
+                  </div>
+                ) : inputs[job.id].kind === "scenario.custom.author" ||
+                  inputs[job.id].kind === "scenario.custom.edit" ? (
+                  <div>
+                    <p>
+                      {jobKindLabel(inputs[job.id].kind)} ·{" "}
+                      {str(inputs[job.id].payload.selector_id)} /{" "}
+                      {str(inputs[job.id].payload.option_id)} · Control{" "}
+                      {str(inputs[job.id].payload.control_id)} · Command{" "}
+                      {inputs[job.id].command_id} · Original revision{" "}
+                      {inputs[job.id].expected_revision}
+                    </p>
+                    {inputs[job.id].payload.text && (
+                      <blockquote>{inputs[job.id].payload.text}</blockquote>
+                    )}
                   </div>
                 ) : (
                   <>

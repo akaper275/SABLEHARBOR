@@ -770,6 +770,17 @@ try {
   const instructor = page.getByRole("region", {
     name: "Protected instructor source archive",
   });
+  if (await instructor.count())
+    throw Error("Protected archive auto-revealed on Auditor workpapers");
+  await page.getByRole("tab", { name: /Instructor desk/ }).click();
+  if (instructorRequests !== 0)
+    throw Error("Protected archive fetched before explicit reveal");
+  await page
+    .getByRole("button", {
+      name: "Reveal instructor source archive",
+      exact: true,
+    })
+    .click();
   await instructor
     .getByRole("button", { name: keyEntry.id, exact: true })
     .click();
@@ -1154,6 +1165,10 @@ try {
   // Newer shared version deliberately has no task link; the protected DTO keeps v1 only.
   e.workpapers.push({id:'WP-TASK-LINKED',title:'Neutral authored procedure work',versions:[{id:'TASK-WPV1',version:1,task_ids:['T-01'],evidence_ids:[],text:'Historical explicitly linked version'},{id:'TASK-WPV2',version:2,task_ids:[],evidence_ids:[],text:'Newer unlinked version must not substitute'}]});
   await page.goto(`${baseURL}/?engagement=${e.id}&view=review`);
+  if (await page.getByRole('region', {name: 'Authored issue index'}).count()) throw Error('Bound key auto-revealed on Auditor workpapers');
+  await page.getByRole('tab',{name:/Instructor desk/}).click();
+  if (boundRouteCalls !== 0) throw Error('Bound key fetched before explicit reveal');
+  await page.getByRole('button',{name:'Reveal bound answer key',exact:true}).click();
   await page.getByRole('list', {name: 'Matching authored issues'})
     .getByRole('button')
     .filter({has: page.getByText('I1', {exact: true})})
@@ -1204,7 +1219,10 @@ try {
   await comparison.getByRole('alert').waitFor();
   if(await comparison.getByText(/recorded commands by the audited actor/).count())throw Error('Changed manifest retained comparison');
   delete boundFixture.snapshot.sources[0].registry_sha256;
-  await page.goto(`${baseURL}/?engagement=${e.id}&view=review`);await page.getByRole('alert').filter({hasText:'Protected source routing pins are incomplete.'}).waitFor();
+  await page.goto(`${baseURL}/?engagement=${e.id}&view=review`);
+  await page.getByRole('tab',{name:/Instructor desk/}).click();
+  await page.getByRole('button',{name:'Reveal bound answer key',exact:true}).click();
+  await page.getByRole('alert').filter({hasText:'Protected source routing pins are incomplete.'}).waitFor();
   if(await page.getByRole('button',{name:'BOUND-S1 · NATIVE_RECORD · v3',exact:true}).count())throw Error('Incomplete portfolio route exposed bound source');
   boundFixture.snapshot.sources[0].registry_sha256='2'.repeat(64);
   e.permissions=['learn'];const protectedCalls=boundRouteCalls;

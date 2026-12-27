@@ -247,8 +247,20 @@ try {
     window.mode = "ARCHIVE";
     window.render();
   });
+  assert.equal(
+    calls.some((c) => c.path.endsWith("/instructor-key")),
+    false,
+  );
+  await page
+    .getByRole("button", {
+      name: "Reveal instructor source archive",
+      exact: true,
+    })
+    .click();
   await page.getByText("Saved Key views", { exact: true }).click();
-  await page.getByLabel("Search source ID or review gap").fill("SEL.O100");
+  await page
+    .getByLabel("Search archive IDs, hashes or literal authored terms")
+    .fill("SEL.O100");
   await page
     .getByLabel("Saved Key view name", { exact: true })
     .fill("Archive search");
@@ -256,7 +268,9 @@ try {
     .getByRole("button", { name: "Save current Key view", exact: true })
     .click();
   await page.getByRole("heading", { name: "Archive search" }).waitFor();
-  await page.getByLabel("Search source ID or review gap").fill("SEL.O200");
+  await page
+    .getByLabel("Search archive IDs, hashes or literal authored terms")
+    .fill("SEL.O200");
   await page
     .getByLabel(
       "Allow explicit restore to replace my current unsaved Key filters and name",
@@ -269,7 +283,9 @@ try {
     .getByText("Exact saved filters restored.", { exact: false })
     .waitFor();
   assert.equal(
-    await page.getByLabel("Search source ID or review gap").inputValue(),
+    await page
+      .getByLabel("Search archive IDs, hashes or literal authored terms")
+      .inputValue(),
     "SEL.O100",
   );
   assert(
@@ -285,7 +301,9 @@ try {
     .click();
   await page.getByText("Saved Key view deleted;", { exact: false }).waitFor();
   assert.equal(
-    await page.getByLabel("Search source ID or review gap").inputValue(),
+    await page
+      .getByLabel("Search archive IDs, hashes or literal authored terms")
+      .inputValue(),
     "SEL.O100",
   );
   const count = calls.length;

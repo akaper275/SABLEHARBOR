@@ -91,6 +91,7 @@ export async function request<T>(
   path: string,
   method = "GET",
   body?: unknown,
+  options?: { signal?: AbortSignal },
 ): Promise<T> {
   const isForm = body instanceof FormData;
   const workspace =
@@ -100,6 +101,7 @@ export async function request<T>(
   const response = await fetch(path, {
     method,
     credentials: "same-origin",
+    signal: options?.signal,
     headers: {
       ...(workspace ? { "X-Workspace-View": "summary-v1" } : {}),
       ...(method === "GET" ? {} : { "X-CSRF-Token": csrf }),
