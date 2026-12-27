@@ -26,6 +26,45 @@ tr:nth-child(even),code,pre{background:#161b22}small{color:#8b949e}}
 """
 
 
+def extract_header(path: Path) -> dict:
+    text = path.read_text()
+    picture = re.search(r"<picture\b[^>]*>([\s\S]*?)</picture>", text)
+    if picture:
+        block = picture[1]
+        dark = re.search(
+            r'<source\s+[^>]*media="\(prefers-color-scheme:\s*dark\)"[^>]*srcset="([^"]+)"',
+            block,
+        ) or re.search(
+            r'<source\s+[^>]*srcset="([^"]+)"[^>]*media="\(prefers-color-scheme:\s*dark\)"',
+            block,
+        )
+        light = re.search(r'<img\s+[^>]*src="([^"]+)"', block)
+        if not dark or not light:
+            raise AssertionError(
+                f"Incomplete theme-paired header: {path.relative_to(ROOT)}"
+            )
+        light_asset = (path.parent / light[1]).resolve()
+        dark_asset = (path.parent / dark[1]).resolve()
+        return {
+            "light": {
+                "asset": str(light_asset.relative_to(ROOT)),
+                "sha256": hashlib.sha256(light_asset.read_bytes()).hexdigest(),
+            },
+            "dark": {
+                "asset": str(dark_asset.relative_to(ROOT)),
+                "sha256": hashlib.sha256(dark_asset.read_bytes()).hexdigest(),
+            },
+        }
+    match = re.search(r'<img\s+[^>]*src="([^"]+)"', text)
+    if not match:
+        raise AssertionError(f"Missing header: {path.relative_to(ROOT)}")
+    asset = (path.parent / match[1]).resolve()
+    return {
+        "asset": str(asset.relative_to(ROOT)),
+        "sha256": hashlib.sha256(asset.read_bytes()).hexdigest(),
+    }
+
+
 def run(output, executable=None):
     output.mkdir(parents=True, exist_ok=True)
     navigation = audit()
@@ -40,16 +79,9 @@ def run(output, executable=None):
         ]
     )
     pages = [path for path in pages if path.name != "README.md"]
-    actual_headers = {}
-    for path in pages:
-        match = re.search(r'<img\s+[^>]*src="([^"]+)"', path.read_text())
-        if not match:
-            raise AssertionError(f"Missing header: {path.relative_to(ROOT)}")
-        asset = (path.parent / match[1]).resolve()
-        actual_headers[str(path.relative_to(ROOT))] = {
-            "asset": str(asset.relative_to(ROOT)),
-            "sha256": hashlib.sha256(asset.read_bytes()).hexdigest(),
-        }
+    actual_headers = {
+        str(path.relative_to(ROOT)): extract_header(path) for path in pages
+    }
     assert actual_headers == manifest, (
         "Header inventory/hash drift requires explicit artwork review"
     )
@@ -81,7 +113,10 @@ def run(output, executable=None):
                             wait_until="networkidle",
                         )
                         assert response and response.ok, relative
-                        problems = page.evaluate("""() => {
+                        expected = manifest[relative]
+                        theme_paired = "light" in expected and "dark" in expected
+                        expected_asset = expected[theme]["asset"] if theme_paired else expected["asset"]
+                        problems = page.evaluate("""({expectedAsset, themePaired}) => {
                           const failures=[];
                           const images=[...document.querySelectorAll('main img')];
                           if (!images.length) failures.push('missing header');
@@ -101,16 +136,39 @@ def run(output, executable=None):
                               failures.push('wide table cannot scroll');
                           }
                           if(images[0]?.naturalWidth) {
+                            const currentPath = new URL(images[0].currentSrc || images[0].src).pathname.replace(/^\\//, '');
+                            if (currentPath !== expectedAsset) {
+                              failures.push(`unexpected header asset: ${currentPath} !== ${expectedAsset}`);
+                            }
+                            if (!themePaired) {
+                              const raw=document.createElement('canvas');raw.width=240;raw.height=75;
+                              const rawCtx=raw.getContext('2d');rawCtx.drawImage(images[0],0,0,240,75);
+                              const rawData=rawCtx.getImageData(0,0,240,75).data;
+                              let transparent=0;
+                              for(let i=0;i<rawData.length;i+=4){if(rawData[i+3]<250)transparent++;}
+                              if(transparent>240*75*.01) failures.push('header is transparent and theme-dependent');
+                            }
                             const c=document.createElement('canvas');c.width=240;c.height=75;
-                            const ctx=c.getContext('2d');ctx.drawImage(images[0],0,0,240,75);
+                            const ctx=c.getContext('2d');
+                            const bg=getComputedStyle(document.querySelector('main')).backgroundColor || '#ffffff';
+                            ctx.fillStyle=bg;
+                            ctx.fillRect(0,0,240,75);
+                            const bgPx=ctx.getImageData(0,0,1,1).data;
+                            const bgLuma=(0.2126*bgPx[0]+0.7152*bgPx[1]+0.0722*bgPx[2])/255;
+                            ctx.drawImage(images[0],0,0,240,75);
                             const data=ctx.getImageData(0,0,240,75).data;
-                            let transparent=0;const colors=new Set();
-                            for(let i=0;i<data.length;i+=4){if(data[i+3]<250)transparent++;colors.add(`${data[i]>>4},${data[i+1]>>4},${data[i+2]>>4}`);}
-                            if(transparent>240*75*.01) failures.push('header is transparent and theme-dependent');
+                            const colors=new Set();
+                            let contrasted=0;
+                            for(let i=0;i<data.length;i+=4){
+                              colors.add(`${data[i]>>4},${data[i+1]>>4},${data[i+2]>>4}`);
+                              const luma=(0.2126*data[i]+0.7152*data[i+1]+0.0722*data[i+2])/255;
+                              if(Math.abs(luma-bgLuma)>0.25) contrasted++;
+                            }
                             if(colors.size<8) failures.push('header is blank or a flat color');
+                            if(contrasted<240*75*.01) failures.push('header lacks visible contrast on page background');
                           }
                           return failures;
-                        }""")
+                        }""", {"expectedAsset": expected_asset, "themePaired": theme_paired})
                         page.screenshot(path=str(output / f"{name}.png"))
                         results.append(
                             {

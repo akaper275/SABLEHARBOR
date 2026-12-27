@@ -21,7 +21,7 @@ The exercises identify their records and periods. Keep those together when choos
 
 ## Use the audit workspace
 
-The delivered local workspace has separate CLEAN and MESSY company branches. On the configured workstation, run `sableharbor-workspace start`, wait for `READY`, then open CLEAN at `http://127.0.0.1:8782` or MESSY at `http://127.0.0.1:8783`. The [local guide](../audit-suite/LOCAL_WORKSPACE.md) describes access and the preserved histories. A public checkout needs the separately supplied private company sources and operator setup in the [application README](../../audit_suite_web/README.md).
+The local audit workspace runs separate CLEAN and MESSY company branches from the company records in this checkout. From the repository root on Linux, build and initialize the workrooms with `make bootstrap`, `make audit-workspace-web`, and `make audit-workspace-setup`, then run `make audit-workspace-start`, wait for `READY`, and open CLEAN at `http://127.0.0.1:8782` or MESSY at `http://127.0.0.1:8783`. The [local guide](../audit-suite/LOCAL_WORKSPACE.md) describes credentials, make targets, and both histories. Generated scenarios, instructor answer libraries, local inference, and voice require the separately supplied private corpus and operator setup in the [application README](../../audit_suite_web/README.md).
 
 Begin with the engagement scope and controls. Create an evidence request, issue it to the relevant owner, then browse the authorized company source records and collect the available original. Use the retained version when inspecting or downloading evidence. From there, select a population and samples, record your procedure, discuss questions with the responsible contact and prepare your findings and workpapers.
 

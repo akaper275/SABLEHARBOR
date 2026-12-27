@@ -79,15 +79,9 @@ export default function Setup({
   return (
     <main className="setup">
       <header className="setup-heading">
-        <p className="eyebrow">New engagement</p>
-        <h1>
-          Set the terms.
-          <br />
-          Then follow the evidence.
-        </h1>
+        <h1>New engagement</h1>
         <p>
-          A fictional company. A complete engagement. Your methodology and
-          judgment.
+          Select the audit discipline, scenario mode, and engagement scope.
         </p>
       </header>
       <nav className="steps" aria-label="Setup progress">

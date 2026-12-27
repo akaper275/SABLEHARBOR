@@ -2,7 +2,10 @@
 
 [Wiki home](../Home.md) · [Businesses](README.md) · [All files](../Files.md)
 
-<img src="../../../assets/brand/logos/project-cradle__reverse-horizontal.png" alt="Project Cradle logo" width="360">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../../assets/brand/logos/project-cradle__reverse-horizontal.png">
+  <img src="../../../assets/brand/logos/project-cradle__primary-horizontal.png" alt="Project Cradle logo" width="360">
+</picture>
 
 Cradle recovers rare-earth materials from designated industrial side streams and mine water for specialist downstream sale. Its work connects external host deployments with the separate Bedford development, refurbishment, analytical and upgrading facility.
 

@@ -8,9 +8,9 @@
 }
 .original-comparison-columns > section {
   min-width: 0;
-  border: 1px solid var(--border, #aab4bb);
+  border: 1px solid var(--border);
   padding: 1rem;
-  border-radius: 0.5rem;
+  border-radius: 3px;
 }
 .original-comparison select {
   width: 100%;
@@ -28,7 +28,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   padding: 0.75rem;
-  background: var(--panel, #f2f4f6);
+  background: var(--panel);
 }
 .original-comparison a {
   display: inline-block;

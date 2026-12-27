@@ -19,7 +19,7 @@ MARKDOWN = MarkdownIt("commonmark", {"html": True}).enable("table")
 class Page(HTMLParser):
     def __init__(self, source):
         super().__init__()
-        self.links, self.images, self.headings, self.anchors = [], [], [], set()
+        self.links, self.images, self.sources, self.headings, self.anchors = [], [], [], [], set()
         self.visible_links, self.details = [], []
         self.link_visible = True
         self.heading = None
@@ -39,6 +39,8 @@ class Page(HTMLParser):
         if tag == "a" and "href" in attrs:
             self.link = [attrs["href"], ""]
             self.link_visible = all(self.details)
+        if tag == "source" and "srcset" in attrs:
+            self.sources.append(attrs)
         if tag == "img":
             self.images.append(attrs)
             if self.link is not None:
@@ -108,9 +110,17 @@ def audit(root=ROOT):
         for target, label in parsed.links:
             if label.strip().lower() in ("", "here", "click here", "read more", "more"):
                 errors.append(f"{name}: undescriptive link: {target}")
-        destinations = [target for target, _ in parsed.links] + [
-            img.get("src", "") for img in parsed.images
+        source_destinations = [
+            part.strip().split(None, 1)[0]
+            for source in parsed.sources
+            for part in source.get("srcset", "").split(",")
+            if part.strip()
         ]
+        destinations = (
+            [target for target, _ in parsed.links]
+            + [img.get("src", "") for img in parsed.images]
+            + source_destinations
+        )
         for value in destinations:
             url = urlsplit(value)
             if url.scheme or url.netloc:

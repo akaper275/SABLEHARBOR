@@ -2,7 +2,7 @@
 
 - **State:** HISTORICAL RESEARCH / not controlling canon
 - **Scenario:** Sable Harbor fictional enterprise infrastructure planning
-- **Repository baseline cited by both studies:** [`2b52933132e028bf5d9c9a8c151bb45cb0f19597`](https://github.com/SquirmyWormy275/SABLEHARBOR/commit/2b52933132e028bf5d9c9a8c151bb45cb0f19597), 11 September 2026
+- **Repository baseline cited by both studies:** [`2b52933132e028bf5d9c9a8c151bb45cb0f19597`](https://github.com/akaper275/SABLEHARBOR/commit/2b52933132e028bf5d9c9a8c151bb45cb0f19597), 11 September 2026
 - **Local download copies observed:** 19 October 2026; file-system time is not an authorship or approval date
 - **Imported:** 23 October 2026
 

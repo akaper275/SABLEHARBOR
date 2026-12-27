@@ -1,6 +1,6 @@
 # Audit workspace
 
-[Audit practice guide](../docs/wiki/Audit.md) · [Delivered local workspace](../docs/audit-suite/LOCAL_WORKSPACE.md) · [All files](https://github.com/SquirmyWormy275/SABLEHARBOR/wiki/Files)
+[Audit practice guide](../docs/wiki/Audit.md) · [Delivered local workspace](../docs/audit-suite/LOCAL_WORKSPACE.md) · [All files](https://github.com/akaper275/SABLEHARBOR/wiki/Files)
 
 The audit workspace lets learners work through an engagement: define scope, request company records, collect originals, select samples, discuss questions with company contacts and prepare findings and workpapers. Instructors configure the case and review the work through their authorized role. The delivered local installation has separate CLEAN and MESSY company branches; its [workspace guide](../docs/audit-suite/LOCAL_WORKSPACE.md) describes how to start and use them. An ordinary checkout can run its own CLEAN and MESSY pair from the Git company records with `make audit-workspace-setup` and `make audit-workspace-start`, as that guide explains.
 
@@ -12,7 +12,7 @@ The separate [November company-file delivery](../docs/audit-suite/demo-2026-11/S
 
 Document inspection and review extraction require Linux with working unprivileged Bubblewrap (`bwrap`) namespaces and a writable temporary directory. The worker has no mounted private state or network access, and runs with memory, CPU, output and wall-time limits. If isolation is unavailable, files remain quarantined or require human review; the service does not fall back to parsing them in its own process. Install Bubblewrap through the host's package manager before running the local suite.
 
-Run `npm ci`, `npm test`, and `npm run build` in this directory. `npm run dev` binds only `127.0.0.1` and proxies `/api` to `127.0.0.1:8780`. Deploy the generated `dist/` behind the same authenticated origin as the service; this package does not deploy anything. Node 22.12+ is required by Vite 7. Node 26.7 was used for validation.
+Run `npm ci`, `npm test`, and `npm run build` in this directory. `npm run dev` binds only `127.0.0.1` and proxies `/api` to `127.0.0.1:8780`. Deploy the generated `dist/` behind the same authenticated origin as the service; this package does not deploy anything. Node 22.12+ is required by Vite 8. Node 26.7 was used for validation.
 
 ## Service and browser behavior
 
@@ -24,7 +24,7 @@ The ten navigation sections cover scope/kickoff, controls/tasks, PBC/evidence, m
 
 ## Browser and service verification
 
-`tests/browser.mjs` uses explicitly synthetic public fixtures to check all ten layouts, desktop/narrow overflow, configuration and dialog keyboard behavior. It is **not backend acceptance testing**. From this directory, run `npx playwright install chromium`, then `npm run test:browser`. It uses Playwright's managed Chromium by default; set `CHROMIUM_EXECUTABLE` to an existing browser path if needed (for example, `/usr/bin/chromium` on Linux). The harness starts and stops a loopback-only Vite process. Screenshots and receipts go to ignored `enterprise/generated/audit-suite/build/visuals`. If this machine's `/tmp` quota is exhausted, set `TMPDIR` to a private short workspace-owned path; do not delete another session's files.
+`tests/browser.mjs` uses explicitly synthetic public fixtures to check all ten layouts, desktop/narrow overflow, configuration and dialog keyboard behavior. It is **not backend acceptance testing**. From this directory, run `npx playwright install chromium`, then `npm run test:browser`. It uses Playwright's managed Chromium by default; set `CHROMIUM_EXECUTABLE` to an existing browser path if needed (for example, `/usr/bin/chromium` on Linux). The harness starts and stops a loopback-only Vite process. Screenshots and receipts go to ignored `enterprise/generated/audit-suite/build/visuals`.
 
 [Frontend CI](../.github/workflows/audit-workspace-web.yml) runs the existing unit tests, TypeScript/build checks and synthetic browser suite when this application or its workflow changes. Browser screenshots and receipts are retained as artifacts, including after a failed check. These checks use public synthetic layout fixtures and do not provision private company state, credentials, inference or backend acceptance evidence.
 

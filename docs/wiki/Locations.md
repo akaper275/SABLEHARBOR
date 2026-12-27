@@ -38,6 +38,15 @@ The owned Northern Nevada data-center project is at acquired-land and preconstru
 
 The [facility index](../../geospatial/maps/facilities/ARTIFACT_INDEX.md) links the individual site, building and floor drawings. The [geographic guide](../../geospatial/README.md) provides the GeoPackage, QGIS project and map collections. Open the [interactive atlas](../../geospatial/maps/index.html) locally in a browser; GitHub displays its source rather than running it.
 
+### Illustrated overview maps
+
+These illustrated views summarize site geography and facility layout alongside the controlled UTM maps and floor plans. They are illustrative companions, not cadastral surveys or as-built drawings.
+
+- **Regional overviews:** [US operations footprint](../../geospatial/maps/illustrated/us-operations-footprint.png) · [Wyoming BS&T corridor overview](../../geospatial/maps/illustrated/wyoming-bst-corridor-overview.png)
+- **Red Wash mine (Sweetwater County, v2):** [Site overview](../../assets/brand/maps/sweetwater-v2/red_wash_sweetwater__site_overview.png) · [Underground plan](../../assets/brand/maps/sweetwater-v2/red_wash_sweetwater__underground_plan.png)
+- **Campus site maps:** [Sacramento visitor map](../../geospatial/facilities/visitor/v08/artifacts/visitor-map-v08.png) · [The Fort (Willow)](../../geospatial/facilities/illustrated/the-fort-willow-site-map.png) · [Bedford (Cradle)](../../geospatial/facilities/illustrated/bedford-cradle-site-map.png) · [Taylor Yard transload (ARU / BS&T)](../../geospatial/facilities/illustrated/taylor-yard-transload-site-map.png)
+- **Owned data center (preconstruction concept, v2):** [Northern Nevada site concept](../../enterprise/runtime/visuals/v2/03-site-concept-illustrated.png) · [Engineering concept plates (v2 manifest)](../../enterprise/runtime/visuals/v2/manifest.json)
+
 Some older chart and map editions predate the current location decisions. A known city or operating site should not be read as unknown merely because a street address, historical lease date or standalone office was never specified. The [location notes and decision history](Records-and-Decisions.md#locations) identify those distinctions, including the difference between Red Wash's established mine location and Pale Sun's separately unrecorded office.
 
 The [September 5 geographic foundation and addendum](../../geospatial/history/foundation-addendum-2026-09-05/README.md)

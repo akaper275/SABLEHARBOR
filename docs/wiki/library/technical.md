@@ -505,7 +505,7 @@ Browse the documents below, grouped by folder. Earlier editions remain available
 - [Whole-company environment delivery](../../../environments/enterprise/DELIVERY.md) — MD
 - [Evaluation and release evidence](../../../environments/enterprise/EVALUATION.md) — MD
 - [InvoiceReview-v0 contract](../../../environments/enterprise/INVOICE_CONTRACT.md) — MD
-- [SABLE HARBOR agent environments](../../../environments/enterprise/README.md) — MD
+- [`sable-harbor-env` (v0.5.0)](../../../environments/enterprise/README.md) — MD
 - [CompanyWorkflow-v1 task cards](../../../environments/enterprise/TASKS.md) — MD
 - [Operating and strategic decisions in one episode](../../../environments/enterprise/UNIFIED_COMPANY.md) — MD
 - [Operate the seven-business company world](../../../environments/enterprise/WHOLE_COMPANY.md) — MD
@@ -513,7 +513,7 @@ Browse the documents below, grouped by folder. Earlier editions remain available
 ## `environments/enterprise/benchmarks`
 
 - [Learned policies close the period and still lose on output and delayed cash](../../../environments/enterprise/benchmarks/CITABLE_NOTE.md) — MD
-- [Sable Harbor — public constraint results (v0.3.1 operational / v0.4.0 TPA)](../../../environments/enterprise/benchmarks/RESULTS_TABLE.md) — MD
+- [Sable Harbor — public constraint results (v0.5.0 + retained v0.3.1 / v0.4.0)](../../../environments/enterprise/benchmarks/RESULTS_TABLE.md) — MD
 - [Capability matrix: measured strengths and remaining gaps](../../../environments/enterprise/benchmarks/capability-matrix.md) — MD
 - [Liquidity and delayed obligation survival](../../../environments/enterprise/benchmarks/liquidity-delayed-obligation.md) — MD
 - [Multi-business operating output under constraints](../../../environments/enterprise/benchmarks/multi-business-operating-output.md) — MD
@@ -549,6 +549,10 @@ Browse the documents below, grouped by folder. Earlier editions remain available
 ## `tools/documents`
 
 - [Controlled-publication builds](../../../tools/documents/README.md) — MD
+
+## `tools/evidence_universe`
+
+- [Sable Harbor Evidence Universe Compiler](../../../tools/evidence_universe/README.md) — MD
 
 ## `tools/legal_gaps`
 

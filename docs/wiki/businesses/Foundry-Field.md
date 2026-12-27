@@ -2,7 +2,10 @@
 
 [Wiki home](../Home.md) · [Businesses](README.md) · [All files](../Files.md)
 
-<img src="../../../assets/brand/logos/foundry-field__reverse-horizontal.png" alt="Foundry Field logo" width="360">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../../assets/brand/logos/foundry-field__reverse-horizontal.png">
+  <img src="../../../assets/brand/logos/foundry-field__primary-horizontal.png" alt="Foundry Field logo" width="360">
+</picture>
 
 Foundry Field is software for production tracking, maintenance, reconciliations and operating exceptions. Foundry supplies the underlying representation of records, relationships, provenance and authority. Foundry Field packages that capability for customer operating work.
 

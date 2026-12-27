@@ -27,7 +27,7 @@ MARKDOWN = MarkdownIt("commonmark", {"html": True}).enable("table")
 # syntax is rejected by parsing the result and checking for unresolved local links.
 INLINE = re.compile(r'(\]\()(<[^>\n]+>|[^\s()]+)(?=\s*(?:["\'][^\n]*["\']\s*)?\))')
 REFERENCE = re.compile(r"^( {0,3}\[[^\]\n]+\]:\s*)(<[^>\n]+>|\S+)", re.M)
-ATTRIBUTE = re.compile(r'\b(href|src)\s*=\s*(["\'])(.*?)\2', re.I)
+ATTRIBUTE = re.compile(r'\b(href|src|srcset)\s*=\s*(["\'])(.*?)\2', re.I)
 CODE = re.compile(
     r"(^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\2\s*$|`+[^`\n]*`+)", re.M
 )
@@ -100,6 +100,17 @@ class Exporter:
                 path = f"{base}/{kind}/{self.revision}/{relative}"
         return urlunsplit((*urlsplit(path)[:3], parsed.query, parsed.fragment))
 
+    def rewrite_srcset(self, source: Path, value: str) -> str:
+        rewritten = []
+        for candidate in value.split(","):
+            stripped = candidate.strip()
+            if not stripped:
+                continue
+            parts = stripped.split(None, 1)
+            url = self.target(source, parts[0], image=True)
+            rewritten.append(f"{url} {parts[1]}" if len(parts) > 1 else url)
+        return ", ".join(rewritten)
+
     def rewrite(self, source: Path, original: str | None = None) -> str:
         original = source.read_text() if original is None else original
         image_targets = set()
@@ -117,15 +128,19 @@ class Exporter:
             value = self.target(source, value, image=image)
             return match[1] + (f"<{value}>" if bracketed else value)
 
+        def attribute(match):
+            name, quote_char, value = match[1], match[2], match[3]
+            lower = name.lower()
+            if lower == "srcset":
+                rewritten = self.rewrite_srcset(source, value)
+            else:
+                rewritten = self.target(source, value, lower == "src")
+            return f"{name}={quote_char}{rewritten}{quote_char}"
+
         def prose(value):
             value = INLINE.sub(destination, value)
             value = REFERENCE.sub(destination, value)
-            return ATTRIBUTE.sub(
-                lambda m: (
-                    f"{m[1]}={m[2]}{self.target(source, m[3], m[1].lower() == 'src')}{m[2]}"
-                ),
-                value,
-            )
+            return ATTRIBUTE.sub(attribute, value)
 
         chunks, offset = [], 0
         for match in CODE.finditer(original):
@@ -137,9 +152,19 @@ class Exporter:
         # Markdown syntax, including references, nested links and raw HTML.
         rendered = MARKDOWN.render(result)
         for match in ATTRIBUTE.finditer(rendered):
-            parsed = urlsplit(html.unescape(match[3]))
-            if parsed.path and not parsed.scheme and not parsed.netloc:
-                raise ValueError(f"Unconverted link in {source}: {match[3]}")
+            values = (
+                [
+                    part.strip().split(None, 1)[0]
+                    for part in match[3].split(",")
+                    if part.strip()
+                ]
+                if match[1].lower() == "srcset"
+                else [match[3]]
+            )
+            for raw_value in values:
+                parsed = urlsplit(html.unescape(raw_value))
+                if parsed.path and not parsed.scheme and not parsed.netloc:
+                    raise ValueError(f"Unconverted link in {source}: {raw_value}")
         return result
 
     @staticmethod
@@ -314,7 +339,14 @@ class Exporter:
                 return match[1] + (f"<{value}>" if bracketed else value)
             value = INLINE.sub(link, value)
             value = REFERENCE.sub(link, value)
-            return ATTRIBUTE.sub(lambda m: f"{m[1]}={m[2]}{destination(m[3])}{m[2]}", value)
+            return ATTRIBUTE.sub(
+                lambda m: (
+                    m[0]
+                    if m[1].lower() == "srcset"
+                    else f"{m[1]}={m[2]}{destination(m[3])}{m[2]}"
+                ),
+                value,
+            )
 
         result, aliases = {}, {}
         for filename, body in content.items():

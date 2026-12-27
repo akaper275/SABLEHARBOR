@@ -6,7 +6,7 @@ receive a new version for any correction.
 
 ## 0.4.0-review.3 — current approved implementation and designs
 
-[Download the complete review edition](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/sable-harbor-legal-review-v0.4.0-review.3).
+[Download the complete review edition](https://github.com/akaper275/SABLEHARBOR/releases/tag/sable-harbor-legal-review-v0.4.0-review.3).
 Extract the ZIP and open `START_HERE.html`, or start with the [five case briefs](case-briefs/README.md)
 in GitHub. [Owner acceptance](case-briefs/ACCEPTANCE.md) pins 13 exact designs;
 proposed legal and fictional billing terms retain their draft status.
@@ -40,7 +40,7 @@ records added afterward do not alter this package's committed source or bytes.
 
 ## 0.4.0-review.2 — retained portability draft
 
-[Download the review edition](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/untagged-55aebf70fb862276ab45).
+[Download the review edition](https://github.com/akaper275/SABLEHARBOR/releases/tag/untagged-55aebf70fb862276ab45).
 Extract the ZIP and open `START_HERE.html`. [Five case briefs](case-briefs/README.md)
 also provide a repository-native starting point. [Exact-file owner approval](case-briefs/ACCEPTANCE.md)
 covers implementation and the 13 new designs; proposed legal and fictional billing
@@ -76,7 +76,7 @@ own provenance in generated manifests; they do not overwrite this release.
 
 ### Retained first v0.4 build
 
-[The v0.4.0-review.1 draft](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/untagged-a9e08fe0d1b06d542808)
+[The v0.4.0-review.1 draft](https://github.com/akaper275/SABLEHARBOR/releases/tag/untagged-a9e08fe0d1b06d542808)
 remains unchanged as build history, superseded by the portable review.2 package.
 Source: `5b716cf0d7915c1d6b2130b809c62e560188c037`; 377 manifested files;
 ZIP SHA-256 `44163dbab28e336b07b7dbfdca3b08684586a4439c0b2bc1cf9bfe37ec159fec`.
@@ -85,7 +85,7 @@ retain their contemporaneous review status; current acceptance scope is recorded
 
 ## 0.3.0-review.1 — practical-work addendum, downloadable draft
 
-[Download the draft release](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/untagged-7613517b0b0ef5d5ab19).
+[Download the draft release](https://github.com/akaper275/SABLEHARBOR/releases/tag/untagged-7613517b0b0ef5d5ab19).
 Repository draft-release access and GitHub sign-in are required. Extract the complete
 ZIP and open `START_HERE.html`. [The practical-work guide](PRACTICAL_WORK.md) also
 opens directly in GitHub. This edition remains held in PR #158 for exact-file review.
@@ -129,9 +129,9 @@ The current implementation builds all 17 instruments, the consolidated decision
 sheet, contract-to-accounting links and four public practice packets into one
 portable review bundle. Open `START_HERE.html` after extraction.
 
-[Download the draft release](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/untagged-f401537a3e72d61c316d).
+[Download the draft release](https://github.com/akaper275/SABLEHARBOR/releases/tag/untagged-f401537a3e72d61c316d).
 GitHub authentication with repository draft-release access is required. This is
-held for exact-file review in [PR #158](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/158), not merged or accepted canon.
+held for exact-file review in [PR #158](https://github.com/akaper275/SABLEHARBOR/pull/158), not merged or accepted canon.
 
 - Tag: `sable-harbor-legal-review-v0.2.0-review.1`.
 - Source: `c39974070ccdae1205e71fa1b0f86eb7b3b6d000`; integrated main: `19e92a08438dbc3e03dc18862750bf38577a602a`.

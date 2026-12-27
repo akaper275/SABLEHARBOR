@@ -1,75 +1,153 @@
 {
   "docs/wiki/Home.md": {
-    "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
-    "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    "light": {
+      "asset": "assets/brand/logos/sable-harbor__primary-horizontal.png",
+      "sha256": "a5673c57c909fee3dcce155c9ee636589f8a21c8e217de9ff541abfcf6264b4a"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
+      "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    }
   },
   "docs/wiki/businesses/Advisory.md": {
-    "asset": "assets/brand/logos/advisory__reverse-horizontal.png",
-    "sha256": "e45a54553e44c7f08b3963e2487c167097fa80f9868d1759de69624e02b24c63"
+    "light": {
+      "asset": "assets/brand/logos/advisory__primary-horizontal.png",
+      "sha256": "e6e72e17021479f66e543ff408b19d70d91a5b0d7c1085ab2c81b4996da20ae2"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/advisory__reverse-horizontal.png",
+      "sha256": "e45a54553e44c7f08b3963e2487c167097fa80f9868d1759de69624e02b24c63"
+    }
   },
   "docs/wiki/businesses/American-Resource-Utility.md": {
     "asset": "assets/brand/industrial_sources/aru/aru_primary_centered_chat_asset.png",
     "sha256": "5892792a95e7fbc2a16171fea38b96d2aee5becf0603b68687f0d48e1bd9fc46"
   },
   "docs/wiki/businesses/Atlas-Meridian.md": {
-    "asset": "assets/brand/logos/atlas-meridian__reverse-horizontal.png",
-    "sha256": "fe342ce3c8a9316c1f0ae73de2bee778993ac6ceadffaf03c1b8928ae8a360bc"
+    "light": {
+      "asset": "assets/brand/logos/atlas-meridian__primary-horizontal.png",
+      "sha256": "363704eb3369e495576b838bef4520309cd226423ee3a835f67811d60ccddb40"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/atlas-meridian__reverse-horizontal.png",
+      "sha256": "fe342ce3c8a9316c1f0ae73de2bee778993ac6ceadffaf03c1b8928ae8a360bc"
+    }
   },
   "docs/wiki/businesses/Cradle.md": {
-    "asset": "assets/brand/logos/project-cradle__reverse-horizontal.png",
-    "sha256": "f2b9543360866c921b2cf47ca6bcca5cab835e9198098fd28cb0d43ee7fcb460"
+    "light": {
+      "asset": "assets/brand/logos/project-cradle__primary-horizontal.png",
+      "sha256": "7d2573b557f1caf4952e59d5c7d59db2da6c3280c418df6400cfac359af1c421"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/project-cradle__reverse-horizontal.png",
+      "sha256": "f2b9543360866c921b2cf47ca6bcca5cab835e9198098fd28cb0d43ee7fcb460"
+    }
   },
   "docs/wiki/businesses/Foundry-Field.md": {
-    "asset": "assets/brand/logos/foundry-field__reverse-horizontal.png",
-    "sha256": "35f9e9d89030c432c50e3d57752e09111ff76b0bc9bccfc0a32ac5c357195631"
+    "light": {
+      "asset": "assets/brand/logos/foundry-field__primary-horizontal.png",
+      "sha256": "6951f43589fa1e4f3653ca472710a67c99c33b847723f339acd2a53cdf018aad"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/foundry-field__reverse-horizontal.png",
+      "sha256": "35f9e9d89030c432c50e3d57752e09111ff76b0bc9bccfc0a32ac5c357195631"
+    }
   },
   "docs/wiki/businesses/Pale-Sun-Red-Wash.md": {
     "asset": "assets/brand/logos/pale_sun__canonical.png",
     "sha256": "eedcabfca73460e8ff5ad72864c9f669ba2375097b05daa2912f30c9ff35c025"
   },
   "docs/wiki/businesses/Willow.md": {
-    "asset": "assets/brand/logos/willow__reverse-horizontal.png",
-    "sha256": "0a99e9dced004db4e47958fd19e40e45fc7d85e94634a45f1583a186503fa4b1"
+    "light": {
+      "asset": "assets/brand/logos/willow__primary-horizontal.png",
+      "sha256": "ad50cc9649dda9944d5e4550cb827e270d240db352eff41b734de806e8236199"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/willow__reverse-horizontal.png",
+      "sha256": "0a99e9dced004db4e47958fd19e40e45fc7d85e94634a45f1583a186503fa4b1"
+    }
   },
   "docs/wiki/departments/alexandria.md": {
     "asset": "assets/brand/logos/j2__primary-horizontal.png",
     "sha256": "9ee44d72f7cf52474d10ab37662c4690e56a01b6d621a52d26ec22bbd0a7a1e2"
   },
   "docs/wiki/departments/board.md": {
-    "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
-    "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    "light": {
+      "asset": "assets/brand/logos/sable-harbor__primary-horizontal.png",
+      "sha256": "a5673c57c909fee3dcce155c9ee636589f8a21c8e217de9ff541abfcf6264b4a"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
+      "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    }
   },
   "docs/wiki/departments/contact.md": {
     "asset": "assets/brand/logos/j2__primary-horizontal.png",
     "sha256": "9ee44d72f7cf52474d10ab37662c4690e56a01b6d621a52d26ec22bbd0a7a1e2"
   },
   "docs/wiki/departments/corporate-secretary.md": {
-    "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
-    "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    "light": {
+      "asset": "assets/brand/logos/sable-harbor__primary-horizontal.png",
+      "sha256": "a5673c57c909fee3dcce155c9ee636589f8a21c8e217de9ff541abfcf6264b4a"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
+      "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    }
   },
   "docs/wiki/departments/education.md": {
     "asset": "assets/brand/logos/j2__primary-horizontal.png",
     "sha256": "9ee44d72f7cf52474d10ab37662c4690e56a01b6d621a52d26ec22bbd0a7a1e2"
   },
   "docs/wiki/departments/ess.md": {
-    "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
-    "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    "light": {
+      "asset": "assets/brand/logos/sable-harbor__primary-horizontal.png",
+      "sha256": "a5673c57c909fee3dcce155c9ee636589f8a21c8e217de9ff541abfcf6264b4a"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
+      "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    }
   },
   "docs/wiki/departments/executive.md": {
-    "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
-    "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    "light": {
+      "asset": "assets/brand/logos/sable-harbor__primary-horizontal.png",
+      "sha256": "a5673c57c909fee3dcce155c9ee636589f8a21c8e217de9ff541abfcf6264b4a"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
+      "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    }
   },
   "docs/wiki/departments/facilities.md": {
-    "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
-    "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    "light": {
+      "asset": "assets/brand/logos/sable-harbor__primary-horizontal.png",
+      "sha256": "a5673c57c909fee3dcce155c9ee636589f8a21c8e217de9ff541abfcf6264b4a"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
+      "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    }
   },
   "docs/wiki/departments/finance.md": {
-    "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
-    "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    "light": {
+      "asset": "assets/brand/logos/sable-harbor__primary-horizontal.png",
+      "sha256": "a5673c57c909fee3dcce155c9ee636589f8a21c8e217de9ff541abfcf6264b4a"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
+      "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    }
   },
   "docs/wiki/departments/internal-audit.md": {
-    "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
-    "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    "light": {
+      "asset": "assets/brand/logos/sable-harbor__primary-horizontal.png",
+      "sha256": "a5673c57c909fee3dcce155c9ee636589f8a21c8e217de9ff541abfcf6264b4a"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
+      "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    }
   },
   "docs/wiki/departments/j2-headquarters.md": {
     "asset": "assets/brand/logos/j2__primary-horizontal.png",
@@ -88,39 +166,87 @@
     "sha256": "9ee44d72f7cf52474d10ab37662c4690e56a01b6d621a52d26ec22bbd0a7a1e2"
   },
   "docs/wiki/departments/legal.md": {
-    "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
-    "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    "light": {
+      "asset": "assets/brand/logos/sable-harbor__primary-horizontal.png",
+      "sha256": "a5673c57c909fee3dcce155c9ee636589f8a21c8e217de9ff541abfcf6264b4a"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
+      "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    }
   },
   "docs/wiki/departments/orientation.md": {
     "asset": "assets/brand/logos/j2__primary-horizontal.png",
     "sha256": "9ee44d72f7cf52474d10ab37662c4690e56a01b6d621a52d26ec22bbd0a7a1e2"
   },
   "docs/wiki/departments/people-culture.md": {
-    "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
-    "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    "light": {
+      "asset": "assets/brand/logos/sable-harbor__primary-horizontal.png",
+      "sha256": "a5673c57c909fee3dcce155c9ee636589f8a21c8e217de9ff541abfcf6264b4a"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
+      "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    }
   },
   "docs/wiki/departments/procurement.md": {
-    "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
-    "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    "light": {
+      "asset": "assets/brand/logos/sable-harbor__primary-horizontal.png",
+      "sha256": "a5673c57c909fee3dcce155c9ee636589f8a21c8e217de9ff541abfcf6264b4a"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
+      "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    }
   },
   "docs/wiki/departments/quality-standards.md": {
-    "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
-    "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    "light": {
+      "asset": "assets/brand/logos/sable-harbor__primary-horizontal.png",
+      "sha256": "a5673c57c909fee3dcce155c9ee636589f8a21c8e217de9ff541abfcf6264b4a"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
+      "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    }
   },
   "docs/wiki/departments/risk-compliance.md": {
-    "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
-    "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    "light": {
+      "asset": "assets/brand/logos/sable-harbor__primary-horizontal.png",
+      "sha256": "a5673c57c909fee3dcce155c9ee636589f8a21c8e217de9ff541abfcf6264b4a"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
+      "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    }
   },
   "docs/wiki/departments/safety-environment.md": {
-    "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
-    "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    "light": {
+      "asset": "assets/brand/logos/sable-harbor__primary-horizontal.png",
+      "sha256": "a5673c57c909fee3dcce155c9ee636589f8a21c8e217de9ff541abfcf6264b4a"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
+      "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    }
   },
   "docs/wiki/departments/security.md": {
-    "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
-    "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    "light": {
+      "asset": "assets/brand/logos/sable-harbor__primary-horizontal.png",
+      "sha256": "a5673c57c909fee3dcce155c9ee636589f8a21c8e217de9ff541abfcf6264b4a"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
+      "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    }
   },
   "docs/wiki/departments/technology.md": {
-    "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
-    "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    "light": {
+      "asset": "assets/brand/logos/sable-harbor__primary-horizontal.png",
+      "sha256": "a5673c57c909fee3dcce155c9ee636589f8a21c8e217de9ff541abfcf6264b4a"
+    },
+    "dark": {
+      "asset": "assets/brand/logos/sable-harbor__reverse-horizontal.png",
+      "sha256": "562e0d37539f88e154a6e5924755ac0ea700dcbfa6e1fe493ef0b8d0eb5c6c31"
+    }
   }
 }

@@ -5,7 +5,10 @@
 [Liquidity and delayed obligations](../../environments/enterprise/benchmarks/liquidity-delayed-obligation.md) ·
 [Multi-business operating output](../../environments/enterprise/benchmarks/multi-business-operating-output.md)
 
-<img src="../../assets/brand/logos/sable-harbor__reverse-horizontal.png" alt="Sable Harbor" width="360">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../assets/brand/logos/sable-harbor__reverse-horizontal.png">
+  <img src="../../assets/brand/logos/sable-harbor__primary-horizontal.png" alt="Sable Harbor" width="360">
+</picture>
 
 Welcome to Sable Harbor. This fictional company develops industrial software,
 operates resource businesses and provides professional services. Follow a

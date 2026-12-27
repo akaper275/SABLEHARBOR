@@ -27,9 +27,10 @@ Git-ignored `var/audit-workspace` directory (set `SABLEHARBOR_WORKSPACE_ROOT` to
 use another private directory):
 
 - CLEAN imports company [history 01](company-records/history-01/) (branch
-  `HARBOR-OPERATIONS-A`, 8,174 versions in 875 systems). MESSY imports
-  [history 02](company-records/history-02/) (branch `HARBOR-OPERATIONS-B`, 8,281
-  versions in 909 systems). Each keeps the native company, branch, system,
+  `HARBOR-OPERATIONS-A`, 8,294 versions in 883 systems). MESSY imports
+  [history 02](company-records/history-02/) (branch `HARBOR-OPERATIONS-B`, 8,395
+  versions in 917 systems; 16,689 source versions in total across the two
+  separate histories). Each keeps the native company, branch, system,
   record, version, owner, business-event and availability times and provenance
   in its own company store.
 - Each mode has its own engagement history and one SOC 2 Type 2 engagement for
