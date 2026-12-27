@@ -1,6 +1,9 @@
 # People & Culture
 
-<img src="../../../assets/brand/logos/sable-harbor__reverse-horizontal.png" alt="Sable Harbor approved identity" width="360">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../../assets/brand/logos/sable-harbor__reverse-horizontal.png">
+  <img src="../../../assets/brand/logos/sable-harbor__primary-horizontal.png" alt="Sable Harbor approved identity" width="360">
+</picture>
 
 [Wiki home](../Home.md) · [Departments](README.md) · [All files](../Files.md)
 

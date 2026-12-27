@@ -38,7 +38,7 @@ The existing facility atlas opens at `geospatial/maps/index.html`. The preserved
 
 ## Rebuild and qualify
 
-Use a clean checkout with full Git history. Install the locked root dependencies with `make bootstrap`. Retrieve the immutable predecessor package from [evidence release 1.1.0](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/closeout-evidence-v1.1.0). The builder requires its exact SHA-256, `70723d888c6e9eccf9cc9fac87da4fd37e241468a2aefdf0fc097d7325c379d5`; a different archive is rejected.
+Use a clean checkout with full Git history. Install the locked root dependencies with `make bootstrap`. Retrieve the immutable predecessor package from [evidence release 1.1.0](https://github.com/akaper275/SABLEHARBOR/releases/tag/closeout-evidence-v1.1.0). The builder requires its exact SHA-256, `70723d888c6e9eccf9cc9fac87da4fd37e241468a2aefdf0fc097d7325c379d5`; a different archive is rejected.
 
 ```bash
 uv run --with-requirements geospatial/requirements.txt python -m geospatial.closeout.package \

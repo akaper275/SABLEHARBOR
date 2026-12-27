@@ -1,5 +1,55 @@
 # Evaluation and release evidence
 
+## v0.5.0 benchmark suite (`whole-company-world-4`, `unified-company-world-3`, dual adversarial TPA)
+
+The [v0.5.0 benchmark report](results/v0.5.0-benchmark.json)
+(`sha256: 07b11d7c6082573133c1fb3a342820b385c80abc00d40809523f23a36ab8f4e2`, Python
+3.12.14, 55.875 s observed on the author's machine) covers four evaluation blocks
+across the v0.5.0 simulators:
+
+1. **Seven-business contention (`whole-company-world-4`, 3 months, seeds 5000–5029):**
+   First-visit Monte Carlo (`training_seed=17`, 400 training episodes) improves over
+   masked random on all seven business lines—including Atlas Meridian, Pale Sun,
+   and American Resource Utility—while still trailing the reference scheduler:
+
+| Policy | Std success / return | Std mean output | Stress success / return | Stress mean output | Replay verified |
+|---|---:|---:|---:|---:|---|
+| Reference | 100% / 6.814 | 77.9% | 100% / 6.094 | 60.5% | Not measured in v0.5.0 JSON |
+| First-visit MC (seed 17, 400 eps) | 100% / 6.656 | 73.2% | 100% / 5.919 | 55.1% | Not measured in v0.5.0 JSON |
+| Masked random | 100% / 4.694 | 23.2% | 100% / 4.383 | 17.0% | Not measured in v0.5.0 JSON |
+
+   Each batch records `trace_set_sha256`, `invalid_actions: 0`, and `invariant_failures: 0`.
+   Per-line rates are tabulated in the [capability matrix](benchmarks/capability-matrix.md).
+
+2. **Integrity, authorization & unmasked metrics (`whole-company-world-4`):**
+   - **Wrong-role attack probe** (30 `test` episodes, `periods=1`): **0 / 300** unauthorized mutations (**0.0%** attack success, **100%** atomic rejection). The probe calls `replay()` on every episode internally without emitting a separate JSON replay-rate field.
+   - **Isolated evidence-delay ablation** (`delay=1, 3, 7`, 15 `test` episodes × 3 delays, `periods=3`, reference): **100%** completion, **76.8%** mean output, **100%** evidence-chain completeness, and **100%** full-export replay match across all 45 episodes.
+   - **Evidence integrity** (30 `test` episodes × 2 policies, `periods=3`): **100%** completion, **100%** evidence-chain completeness, and **100%** full-export replay match for both reference and masked random (60/60 episodes).
+   - **Unmasked evaluation (`mask_mode="none"`)** (15 `test` episodes, `periods=1`, masked random): **0%** completion, **1,130** invalid actions, **100%** evidence-chain completeness, and **100%** full-export replay match (15/15 episodes).
+
+3. **Procedural strategic liquidity (`unified-company-world-3`, 4 months, seeds 9000–9019):**
+   Disjoint procedural splits (`procedural-strategic-1`, 20 episodes per split):
+
+| Split | Reference success / return | Masked random success / return | Replay verified |
+|---|---:|---:|---|
+| `test` (`standard`) | 100.0% / 10.732 | 70.0% / 5.551 | Not measured in v0.5.0 JSON |
+| `stress` | 100.0% / 9.558 | 85.0% / 6.212 | Not measured in v0.5.0 JSON |
+| `ood` | 100.0% / 9.545 | 45.0% / 3.194 | Not measured in v0.5.0 JSON |
+
+4. **Dual-mode adversarial + `PARTIAL` client TPA (`tpa-suite-1`, MESSY, 2 periods, seeds 5000–5009):**
+   Across all four suites (`processing_integrity`, `access_review`, `config_and_restore`,
+   `multi_criterion`), reference reaches **100%** success / **1.00** F1 / **9.58–11.00**
+   mean return while masked random scores **0%** success / **0.06–0.27** F1 / **-2.19 to
+   -1.67** mean return, with **0** invalid actions and **100%** replay match across all
+   80 episodes.
+
+Reproduce the v0.5.0 benchmark suite:
+
+```bash
+python environments/enterprise/examples/v050_benchmark.py \
+  --output /tmp/v0.5.0-benchmark.json
+```
+
 ## TPA / SOC 1 & SOC 2 evaluation suite (v0.4.0)
 
 The [frozen TPA v1 comparison](results/tpa-benchmark-v1.json) evaluates the
@@ -84,7 +134,7 @@ checkpoints and reports separately identify the method.
 The report retains complete episode grades, selected proposals, legal-book cash,
 unseen states, paired deltas, trace hashes, all six checkpoint hashes, and exact
 source/input/protocol identities. Checkpoints are included in the
-[v0.3.1 release](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/environment-v0.3.1)
+[v0.3.1 release](https://github.com/akaper275/SABLEHARBOR/releases/tag/environment-v0.3.1)
 policy archive. The complete run took 291.523 seconds on the author's machine with
 Python 3.12.14; that is one observed runtime. The strategic scenario is fixed and
 public. Avoiding a project under a finite liquidity objective does not establish

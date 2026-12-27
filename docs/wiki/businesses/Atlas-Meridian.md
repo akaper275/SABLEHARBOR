@@ -2,7 +2,10 @@
 
 [Wiki home](../Home.md) · [Businesses](README.md) · [All files](../Files.md)
 
-<img src="../../../assets/brand/logos/atlas-meridian__reverse-horizontal.png" alt="Atlas Meridian logo" width="360">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../../assets/brand/logos/atlas-meridian__reverse-horizontal.png">
+  <img src="../../../assets/brand/logos/atlas-meridian__primary-horizontal.png" alt="Atlas Meridian logo" width="360">
+</picture>
 
 Atlas Meridian is software for investigating operating data, reviewing evidence and managing client work. It provides client workspaces and supports Advisory delivery while retaining a dedicated product organization and separately contracted licenses.
 

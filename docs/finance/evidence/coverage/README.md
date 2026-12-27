@@ -2,7 +2,7 @@
 
 This work covers the complete declared **base-scenario 2027** populations in five finance packages, with **base-2026 acquisition/tax** kept separate. It does not claim every scenario and future year has a new human document. The immutable source is business-operations-v1.0.0 at `57cfa1b1c483ccf1f8b15d82c4cbdadbeef8063e`; the ZIP hash is pinned in [SCOPE.json](SCOPE.json).
 
-[RELEASE_INVENTORY.json](RELEASE_INVENTORY.json) inventories every CSV member, full population count, columns, scenario/year coverage and hash across the parent and all seven unit exports. Comparison/business-v1 and scoped unit copies are explicitly nonadditive. The original archive remains downloadable from the [release](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/business-operations-v1.0.0); it is not duplicated into Git.
+[RELEASE_INVENTORY.json](RELEASE_INVENTORY.json) inventories every CSV member, full population count, columns, scenario/year coverage and hash across the parent and all seven unit exports. Comparison/business-v1 and scoped unit copies are explicitly nonadditive. The original archive remains downloadable from the [release](https://github.com/akaper275/SABLEHARBOR/releases/tag/business-operations-v1.0.0); it is not duplicated into Git.
 
 | Family | Reader entry | Scope and limitation |
 |---|---|---|

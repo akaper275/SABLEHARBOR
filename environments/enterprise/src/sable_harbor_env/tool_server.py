@@ -7,16 +7,12 @@ detection, and exact underlying replay established by /v1-/v4.
 
 from __future__ import annotations
 
-import hmac
-import json
-import secrets
 from typing import Any, Literal
 
 from fastapi import Depends, HTTPException
 from pydantic import Field
 
-from .company_server import Strict
-from .engine import digest
+from ._server_store import EpisodeStore, Strict
 from .tool_env import SUPPORTED_DOMAINS, TOOL_ENV_VERSION, EnterpriseToolEnv
 
 
@@ -55,46 +51,27 @@ def _rebuild_tool_env(record: dict[str, Any]) -> EnterpriseToolEnv:
     env = EnterpriseToolEnv(domain=record["domain"], **record["config"])
     for item in record.get("transcript", []):
         env.call_tool(item["tool"], item["arguments"])
+    env.verify_underlying_replay()
     return env
 
 
 def install_tool_api(app, connect, manager, bearer, max_episodes):
-    with connect() as db:
-        db.executescript("""
-            CREATE TABLE IF NOT EXISTS tool_episodes (
-                id TEXT PRIMARY KEY,
-                token_hash TEXT NOT NULL,
-                record TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS tool_requests (
-                episode_id TEXT NOT NULL,
-                request_id TEXT NOT NULL,
-                body TEXT NOT NULL,
-                response TEXT NOT NULL,
-                PRIMARY KEY(episode_id, request_id)
-            );
-        """)
+    store = EpisodeStore(
+        namespace="v5",
+        episodes_table="tool_episodes",
+        requests_table="tool_requests",
+        replay_fn=_rebuild_tool_env,
+        max_episodes=max_episodes,
+        cache=getattr(app.state, "episode_cache", None),
+        head_key="sha256",
+        head_of=lambda env, exported: (
+            exported["sha256"] if exported is not None else env.export()["sha256"]
+        ),
+        unavailable_detail="tool episode unavailable",
+        quota_detail="tool episode quota reached",
+    )
+    store.init_tables(connect)
     agent_auth = Depends(bearer)
-    cache = getattr(app.state, "episode_cache", None)
-
-    def get(
-        db, episode_id: str, token: str | None = None, *, verify_replay: bool = False
-    ) -> EnterpriseToolEnv:
-        row = db.execute("SELECT * FROM tool_episodes WHERE id=?", (episode_id,)).fetchone()
-        if row is None or (
-            token is not None and not hmac.compare_digest(row["token_hash"], digest(token))
-        ):
-            raise HTTPException(404, "tool episode unavailable")
-        record = json.loads(row["record"])
-        if cache is not None and not verify_replay:
-            cached = cache.get("v5", episode_id, record.get("sha256"))
-            if cached is not None:
-                return cached
-        env = _rebuild_tool_env(record)
-        env.verify_underlying_replay()
-        if cache is not None:
-            cache.put("v5", episode_id, env.export()["sha256"], env)
-        return env
 
     @app.get("/v5/catalog", dependencies=[Depends(manager)])
     def tool_catalog():
@@ -126,18 +103,9 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
             )
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
-        episode_id, token = secrets.token_hex(16), secrets.token_urlsafe(32)
-        exported = env.export()
         with connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            if db.execute("SELECT count(*) FROM tool_episodes").fetchone()[0] >= max_episodes:
-                raise HTTPException(429, "tool episode quota reached")
-            db.execute(
-                "INSERT INTO tool_episodes VALUES (?,?,?)",
-                (episode_id, digest(token), json.dumps(exported)),
-            )
-            if cache is not None:
-                cache.put("v5", episode_id, exported["sha256"], env)
+            episode_id, token, _ = store.insert(db, env)
         return {
             "episode_id": episode_id,
             "agent_token": token,
@@ -149,7 +117,7 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
     @app.get("/v5/tool-episodes/{episode_id}")
     def tool_observe(episode_id: str, token=agent_auth):
         with connect() as db:
-            env = get(db, episode_id, token)
+            env = store.get(db, episode_id, token)
         return {
             "step": env.tool_calls,
             "terminated": env.terminated,
@@ -162,36 +130,21 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
         encoded = body.model_dump_json()
         with connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            env = get(db, episode_id, token)
-            prior = db.execute(
-                "SELECT * FROM tool_requests WHERE episode_id=? AND request_id=?",
-                (episode_id, body.request_id),
-            ).fetchone()
-            if prior:
-                if prior["body"] != encoded:
-                    raise HTTPException(409, "request id conflict")
-                return json.loads(prior["response"])
+            env = store.get(db, episode_id, token)
+            prior = store.check_request(db, episode_id, body.request_id, encoded)
+            if prior is not None:
+                return prior
             if body.expected_step != env.tool_calls:
                 raise HTTPException(409, "stale tool episode step")
             res = env.call_tool(body.tool_name, body.arguments)
             res["call_step"] = env.tool_calls
-            exported = env.export()
-            db.execute(
-                "UPDATE tool_episodes SET record=? WHERE id=?",
-                (json.dumps(exported), episode_id),
-            )
-            db.execute(
-                "INSERT INTO tool_requests VALUES (?,?,?,?)",
-                (episode_id, body.request_id, encoded, json.dumps(res)),
-            )
-            if cache is not None:
-                cache.put("v5", episode_id, exported["sha256"], env)
+            store.commit_step(db, episode_id, env, body.request_id, encoded, res)
         return res
 
     @app.get("/v5/manage/tool-episodes/{episode_id}", dependencies=[Depends(manager)])
     def tool_export(episode_id: str):
         with connect() as db:
-            env = get(db, episode_id, verify_replay=True)
+            env = store.get(db, episode_id, verify_replay=True)
         return env.export()
 
     @app.post(
@@ -202,7 +155,7 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
     def tool_fork(episode_id: str, body: ToolForkBody):
         with connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            parent = get(db, episode_id, verify_replay=True)
+            parent = store.get(db, episode_id, verify_replay=True)
             parent_record = parent.export()
             transcript = parent_record["transcript"]
             if body.step > len(transcript):
@@ -210,16 +163,7 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
             child = EnterpriseToolEnv(domain=parent_record["domain"], **parent_record["config"])
             for item in transcript[: body.step]:
                 child.call_tool(item["tool"], item["arguments"])
-            if db.execute("SELECT count(*) FROM tool_episodes").fetchone()[0] >= max_episodes:
-                raise HTTPException(429, "tool episode quota reached")
-            child_id, token = secrets.token_hex(16), secrets.token_urlsafe(32)
-            exported = child.export()
-            db.execute(
-                "INSERT INTO tool_episodes VALUES (?,?,?)",
-                (child_id, digest(token), json.dumps(exported)),
-            )
-            if cache is not None:
-                cache.put("v5", child_id, exported["sha256"], child)
+            child_id, token, _ = store.insert(db, child)
         return {
             "episode_id": child_id,
             "agent_token": token,

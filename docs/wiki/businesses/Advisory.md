@@ -2,7 +2,10 @@
 
 [Wiki home](../Home.md) · [Businesses](README.md) · [All files](../Files.md)
 
-<img src="../../../assets/brand/logos/advisory__reverse-horizontal.png" alt="Sable Harbor Advisory logo" width="360">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../../assets/brand/logos/advisory__reverse-horizontal.png">
+  <img src="../../../assets/brand/logos/advisory__primary-horizontal.png" alt="Sable Harbor Advisory logo" width="360">
+</picture>
 
 Sable Harbor Advisory investigates business problems, builds client intelligence capabilities and improves operations. Intelligence Advisory, Intelligence Capability and Operational Excellence draw from one common professional bench. Work is organized into client matters with defined acceptance, review and transfer obligations.
 

@@ -1,7 +1,7 @@
 """MCP (Model Context Protocol) bridge over ``EnterpriseToolEnv``.
 
-Provides a zero-dependency JSON-RPC session handler (``MCPToolSession``) plus
-an optional stdio MCP server CLI (``sable-mcp``) when ``[mcp]`` is installed.
+Provides a stdlib-framed JSON-RPC session handler (``MCPToolSession``) plus
+a stdio MCP server CLI (``sable-mcp``) without requiring the optional ``mcp`` SDK.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from .tool_env import SUPPORTED_DOMAINS, TOOL_ENV_VERSION, EnterpriseToolEnv
 
 
 class MCPToolSession:
-    """Protocol-level MCP tool dispatcher with zero third-party dependencies."""
+    """Protocol-level MCP tool dispatcher using stdlib JSON-RPC framing."""
 
     def __init__(self, env: EnterpriseToolEnv):
         self.env = env

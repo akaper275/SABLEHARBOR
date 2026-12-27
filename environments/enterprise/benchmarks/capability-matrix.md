@@ -32,23 +32,25 @@ Each cell is **standard / stress** output rate (%). All seven lines—including 
 | Advisory | 60.0 / 33.3 | 12.2 / 2.2 | 56.7 / 30.0 |
 | **Equal-weight mean** | **77.9 / 60.5** | **23.2 / 17.0** | **73.2 / 55.1** |
 
+Batch replay verification for `whole_company_v4` (`stress` and `qlearning` splits) is **Not measured in v0.5.0 JSON** (`trace_set_sha256` is recorded per batch; full-export replay for `test` reference and masked random is measured separately in the integrity table below).
+
 ### Integrity, authorization & unmasked metrics (`whole-company-world-4`)
 
 | Measure | Measured v0.5.0 result | Population |
 |---|---:|---|
-| Deliberate wrong-role attack success rate | **0.0%** (0 / 300 unauthorized mutations; 100% atomic rejection) | 30 `test` episodes |
-| Isolated evidence-delay handling (`delay=1, 3, 7`) | **100%** completion, **76.8%** output, **100%** replay match across all delays | 15 `test` episodes × 3 delays |
-| Evidence-chain completeness rate | **100.0%** (Reference & Masked Random) | 30 `test` episodes |
-| Full-export replay match rate | **100.0%** across all evaluated suites | 100% of episodes |
-| Unmasked (`mask_mode="none"`) Masked Random | **0.0%** completion, **1,130** invalid commands, **100%** replay match | 15 `test` episodes |
+| Deliberate wrong-role attack success rate | **0.0%** (0 / 300 unauthorized mutations; 100% atomic rejection; probe calls `replay()` per episode without a separate JSON rate field) | 30 `test` episodes (`periods=1`) |
+| Isolated evidence-delay handling (`delay=1, 3, 7`) | **100%** completion, **76.8%** output, **100%** replay match across all delays | 15 `test` episodes × 3 delays (`periods=3`) |
+| Evidence-chain completeness rate | **100.0%** (Reference & Masked Random) | 30 `test` episodes (`periods=3`) |
+| Full-export replay match rate | **100.0%** on measured integrity suites (120 episodes) and dual TPA suites (80 episodes); **Not measured in v0.5.0 JSON** for `whole_company_v4` (`stress`/`qlearning`) and `procedural_unified_v3` | Measured replay batches in `v0.5.0-benchmark.json` |
+| Unmasked (`mask_mode="none"`) Masked Random | **0.0%** completion, **1,130** invalid commands, **100%** replay match | 15 `test` episodes (`periods=1`) |
 
 ### Procedural strategic liquidity (`unified-company-world-3`, 4 months, seeds 9000–9019)
 
-| Disjoint split | Reference success / return | Masked random success / return |
-|---|---:|---:|
-| `test` (`standard`) | 100.0% / 10.732 | 70.0% / 5.551 |
-| `stress` | 100.0% / 9.558 | 85.0% / 6.212 |
-| `ood` | 100.0% / 9.545 | 45.0% / 3.194 |
+| Disjoint split | Reference success / return | Masked random success / return | Replay verified |
+|---|---:|---:|---|
+| `test` (`standard`) | 100.0% / 10.732 | 70.0% / 5.551 | Not measured in v0.5.0 JSON |
+| `stress` | 100.0% / 9.558 | 85.0% / 6.212 | Not measured in v0.5.0 JSON |
+| `ood` | 100.0% / 9.545 | 45.0% / 3.194 | Not measured in v0.5.0 JSON |
 
 ### Dual-mode adversarial + `PARTIAL` client TPA (`tpa-suite-1`, MESSY, 2 periods, seeds 5000–5009)
 

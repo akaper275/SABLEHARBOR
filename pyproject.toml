@@ -42,6 +42,12 @@ audit-suite = [
     "python-multipart>=0.0.20,<1",
     "uvicorn>=0.30,<1",
 ]
+evidence-universe = [
+    "openpyxl>=3.1,<4",
+    "pillow>=10,<14",
+    "pypdfium2>=4,<6",
+    "reportlab>=4,<6",
+]
 
 [project.scripts]
 shfin = "sable_harbor.cli:app"
@@ -62,7 +68,7 @@ markers = ["private_replay: historical integration requiring preserved private r
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-include = ["src/**/*.py", "tests/**/*.py", "enterprise/audit_suite/**/*.py", "tools/audit_suite/**/*.py"]
+include = ["src/**/*.py", "tests/**/*.py", "enterprise/audit_suite/**/*.py", "tools/audit_suite/**/*.py", "tools/evidence_universe/**/*.py"]
 # The archived experiment is an exact historical original, verified by its own
 # source manifest. Style tools apply to its verifier, not the preserved bytes.
 extend-exclude = [

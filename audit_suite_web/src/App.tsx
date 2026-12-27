@@ -219,12 +219,7 @@ function Login({ onSuccess }: { onSuccess: () => void }) {
         src="/brand/sable-harbor__primary-horizontal.svg"
         alt="Sable Harbor"
       />
-      <p className="eyebrow">Audit training suite</p>
-      <h1>
-        Your engagement
-        <br />
-        starts here.
-      </h1>
+      <h1>Audit workspace sign-in</h1>
       <p>Sign in with the local access credential provided by your operator.</p>
       <form
         onSubmit={async (e) => {
@@ -1764,10 +1759,7 @@ export default function App() {
               <main className="workspace">
                 <div className="page-heading">
                   <div>
-                    <p className="eyebrow">
-                      Sable Harbor / Engagement register
-                    </p>
-                    <h1>Work begins with a question.</h1>
+                    <h1>Engagement register</h1>
                     <p>Resume an engagement or establish a new scope.</p>
                   </div>
                   {canTrain && (
@@ -1800,19 +1792,22 @@ export default function App() {
               <main className="workspace">
                 <div className="page-heading">
                   <div>
-                    <p className="eyebrow">
-                      {e.title} / {e.discipline}
-                    </p>
                     <h1>{sections.find((s) => s[0] === section)?.[1]}</h1>
-                    <p>
-                      {section === "controls"
-                        ? "Track the work performed. Record conclusions separately."
-                        : section === "pbc"
-                          ? "Requests, original files and every round of support."
-                          : section === "review"
-                            ? "Assemble your work. Preserve the complete review trail."
-                            : "A connected record of your engagement."}
-                    </p>
+                    {section === "controls" && (
+                      <p>
+                        Track the work performed. Record conclusions separately.
+                      </p>
+                    )}
+                    {section === "pbc" && (
+                      <p>
+                        Requests, original files and every round of support.
+                      </p>
+                    )}
+                    {section === "review" && (
+                      <p>
+                        Assemble your work. Preserve the complete review trail.
+                      </p>
+                    )}
                   </div>
                   <Badge>{human(e.phase)}</Badge>
                 </div>
@@ -3046,10 +3041,7 @@ export default function App() {
                       )}
                     <div className="review-intro">
                       <div>
-                        <p className="eyebrow">
-                          Portable, version-bound review
-                        </p>
-                        <h2>Your work belongs with its evidence.</h2>
+                        <h2>Offline review packages</h2>
                         <p>
                           Keep firm-native files and their versions. Export a
                           complete offline package for a human reviewer.
@@ -4411,7 +4403,8 @@ function Timeline({ rows, current }: { rows: Row[]; current: string }) {
   const year = valid ? date.getUTCFullYear() : 2026,
     month = valid ? date.getUTCMonth() : 0;
   const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate(),
-    offset = new Date(Date.UTC(year, month, 1)).getUTCDay();
+    offset = new Date(Date.UTC(year, month, 1)).getUTCDay(),
+    trailing = (7 - ((offset + days) % 7)) % 7;
   return (
     <>
       <div className="calendar-grid" aria-label="Engagement calendar">
@@ -4438,6 +4431,9 @@ function Timeline({ rows, current }: { rows: Row[]; current: string }) {
             </div>
           );
         })}
+        {Array.from({ length: trailing }, (_, i) => (
+          <div className="outside" key={`trailing${i}`} />
+        ))}
       </div>
       <Table
         memoryKey="calendar"

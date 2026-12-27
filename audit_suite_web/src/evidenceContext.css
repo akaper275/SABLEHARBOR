@@ -1,6 +1,6 @@
 .evidence-context {
-  border: 1px solid var(--line, #c7d2dc);
-  border-radius: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
   padding: 1rem;
   min-width: 0;
 }

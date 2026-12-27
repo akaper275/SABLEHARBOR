@@ -1,5 +1,11 @@
 # SABLE HARBOR
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logos/sable-harbor__reverse-horizontal.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/brand/logos/sable-harbor__primary-horizontal.png">
+  <img src="assets/brand/logos/sable-harbor__primary-horizontal.png" alt="Sable Harbor" width="360">
+</picture>
+
 Sable Harbor is a deterministic, replay-verified enterprise simulator for training and evaluating RL and LLM agents, built on top of a synthetic seven-business company archive.
 
 Agents operate under role restrictions, dated evidence, integer-cent double-entry books, and independent graders. Every episode produces a SHA-256 hash-chained trace you can replay from scratch or fork at any step. No GPU or external API is required to run locally.
@@ -13,17 +19,17 @@ Agents operate under role restrictions, dated evidence, integer-cent double-entr
 ### Install
 
 ```bash
-# Recommended: includes Pydantic for TPA, Unified, Tool-Use, and MCP
-pip install 'sable-harbor-env[strategic]'
-
-# Core only (zero dependencies: sable-company and sable-world)
+# Core package (requires pydantic>=2.0): runs all 7 CLIs, EnterpriseToolEnv, and stdio MCP
 pip install sable-harbor-env
+
+# Optional extras as needed: [gym], [server], [marl], [mcp], [rl]
+pip install 'sable-harbor-env[gym,server]'
 ```
 
 Or install from a local checkout:
 
 ```bash
-pip install './environments/enterprise[gym,strategic,server]'
+pip install './environments/enterprise[gym,server]'
 ```
 
 ### Run and replay an episode
@@ -49,10 +55,10 @@ result = env.call_tool("request_evidence", {"control_id": "PI-RECON-001", "perio
 assert env.verify_underlying_replay()
 ```
 
-- **Gymnasium (`[gym]`; add `[strategic]` for `UnifiedCompany-v3`):** `from sable_harbor_env.registry import register_gym_envs; register_gym_envs()` → `gym.make("SableHarbor/WholeCompany-v4")` or `gym.make("SableHarbor/UnifiedCompany-v3")`
+- **Gymnasium (`[gym]`):** `from sable_harbor_env.registry import register_gym_envs; register_gym_envs()` → `gym.make("SableHarbor/WholeCompany-v4")`, `gym.make("SableHarbor/UnifiedCompany-v3")`, or `gym.make("SableHarbor/TPAExamination-v2")`
 - **Multi-agent (MARL; add `[marl]` for PettingZoo AEC):** `RolePartitionedWholeCompanyEnv` (5 role-scoped seats, SoD enforcement)
 - **HTTP server (`/v1`–`/v5`, `[server]`):** `sable-env serve --state /tmp/sable-state --port 8790`
-- **MCP server (stdio, `[strategic]`):** `sable-mcp --domain tpa_examination --suite processing_integrity --variant MESSY`
+- **MCP server (stdio; included in core install, optional `[mcp]` SDK extra):** `sable-mcp --domain tpa_examination --suite processing_integrity --variant MESSY`
 
 See [environments/enterprise/README.md](environments/enterprise/README.md) for full contracts, CLI flags, and baseline training scripts.
 
@@ -74,17 +80,23 @@ The private control plane (Alexandria) lives in a separate repository; see [envi
 
 ---
 
+<a id="explore-the-synthetic-company"></a>
+
 ## Explore the company archive
 
 Alongside the simulator, this repo contains the fictional company's source-linked record library (operating models, accounting workpapers, legal agreements, org charts, facility maps, and separate CLEAN/MESSY audit histories). Browse it directly on GitHub without installing anything.
 
+<a id="find-what-interests-you"></a>
+
 | Area | Start here |
 |---|---|
-| **Archive home & wiki** | [Wiki home](docs/wiki/Home.md) · [Businesses & people](docs/wiki/businesses/README.md) · [Source decisions](docs/wiki/Records-and-Decisions.md) |
+| **Archive home & wiki** | [Wiki home](docs/wiki/Home.md) · [All files](https://github.com/akaper275/SABLEHARBOR/wiki/Files) · [Businesses & people](docs/wiki/businesses/README.md) · [Source decisions](docs/wiki/Records-and-Decisions.md) |
 | **Audit & accounting** | [Audit guide](docs/wiki/Audit.md) · [CLEAN/MESSY intake](docs/audit-suite/CLEAN_MESSY_INTAKE.md) · [Company source library](docs/audit-suite/company-records/README.md) |
 | **Exercises & legal** | [Exercise index](docs/reader/exercises/README.md) · [Legal & transactions](docs/reader/transactions/README.md) · [Finance guide](docs/finance/READER_EXERCISES.md) |
-| **Maps & facilities** | [Locations](docs/wiki/Locations.md) · [Maps and floor plans](geospatial/maps/facilities/ARTIFACT_INDEX.md) · [Facility atlas PDF](geospatial/maps/SABLE_HARBOR_Facility_Atlas_v0.2.0.pdf) |
+| **Maps & facilities** | [Locations](docs/wiki/Locations.md) · [Maps and floor plans](geospatial/maps/facilities/ARTIFACT_INDEX.md) · [Facility atlas PDF](geospatial/maps/SABLE_HARBOR_Facility_Atlas_v0.2.0.pdf) · [US footprint overview](geospatial/maps/illustrated/us-operations-footprint.png) |
 | **Models & data** | [Company models](enterprise/README.md) · [Industrial cases](industrial/README.md) · [Blackridge](blackridge/README.md) · [Database guide](db/README.md) |
+
+[<img src="geospatial/facilities/visitor/v08/artifacts/visitor-map-v08.png" alt="Sacramento campus visitor map" width="760">](geospatial/facilities/visitor/v08/artifacts/visitor-map-v08.png)
 
 ---
 

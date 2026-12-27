@@ -32,7 +32,9 @@ value, not a survey. Current synthetic drill collars use NAD83 / UTM zone 12N
 (EPSG:26912). Resource, mine and facility geometry remain synthetic engineering data.
 
 [Current site schematic](../industrial/visuals/red_wash_site.svg) ·
-[Current underground schematic](../industrial/visuals/red_wash_underground.svg)
+[Current underground schematic](../industrial/visuals/red_wash_underground.svg) ·
+[Sweetwater illustrated site overview (v2)](../assets/brand/maps/sweetwater-v2/red_wash_sweetwater__site_overview.png) ·
+[Sweetwater illustrated underground plan (v2)](../assets/brand/maps/sweetwater-v2/red_wash_sweetwater__underground_plan.png)
 
 The approved [Pale Sun logo](../assets/brand/logos/pale_sun__canonical.png) and
 [Red Wash logo](../assets/brand/logos/red_wash__canonical.png) remain byte-identical.

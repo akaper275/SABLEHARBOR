@@ -10,11 +10,15 @@ Standalone table. No composite score. All numbers from retained public JSON.
 
 | Suite | Environment | Reference | Masked random | Learned (400-ep MC) | Replay verified |
 |---|---|---|---|---|---|
-| 7-line contention (std / stress output) | `whole-company-world-4` | 77.9% / 60.5% | 23.2% / 17.0% | 73.2% / 55.1% | 100% |
-| Wrong-role attack probe (300 attacks) | `whole-company-world-4` | 0.0% unauthorized mutations (100% rejected) | — | — | 100% |
-| Unmasked evaluation (`mask_mode="none"`) | `whole-company-world-4` | — | 0% success (1,130 invalid) | — | 100% |
-| Procedural liquidity (`test` / `stress` / `ood`) | `unified-company-world-3` | 100% / 100% / 100% | 70% / 85% / 45% | — | 100% |
-| Dual adversarial + `PARTIAL` TPA (4 suites, MESSY) | `tpa-suite-1` | 100% / 1.00 F1 | 0% / 0.06–0.27 F1 | — | 100% |
+| 7-line contention (std / stress output, 3 periods) | `whole-company-world-4` | 77.9% / 60.5% | 23.2% / 17.0% | 73.2% / 55.1% | Not measured in v0.5.0 JSON |
+| Evidence integrity (30 `test` eps, 3 periods) | `whole-company-world-4` | 100% completion / 100% chain | 100% completion / 100% chain | — | 100% (60/60) |
+| Evidence delay ablation (delays 1/3/7, 15 `test` eps × 3, 3 periods) | `whole-company-world-4` | 100% completion / 76.8% output | — | — | 100% (45/45) |
+| Wrong-role attack probe (300 attacks, 30 `test` eps, `periods=1`) | `whole-company-world-4` | 0.0% unauthorized mutations (100% rejected) | — | — | Not reported in JSON (probe calls `replay()` per episode) |
+| Unmasked evaluation (`mask_mode="none"`, 15 `test` eps, `periods=1`) | `whole-company-world-4` | — | 0% success (1,130 invalid) | — | 100% (15/15) |
+| Procedural liquidity (`test` / `stress` / `ood`, 20 eps/split, 4 periods) | `unified-company-world-3` | 100% / 100% / 100% | 70% / 85% / 45% | — | Not measured in v0.5.0 JSON |
+| Dual adversarial + `PARTIAL` TPA (4 suites, MESSY, 2 periods) | `tpa-suite-1` | 100% / 1.00 F1 | 0% / 0.06–0.27 F1 | — | 100% (80/80) |
+
+Note: `whole_company_v4` (`test` / `stress` splits, including `qlearning`) records `trace_set_sha256` without running a batch `replay()` pass; full-export replay for `whole-company-world-4` `test` reference and masked random is measured in the separate `evidence_integrity_*` batches above.
 
 Reproduce `v0.5.0`: `python environments/enterprise/examples/v050_benchmark.py --output /tmp/v0.5.0-benchmark.json`
 
@@ -62,7 +66,7 @@ All 160 episodes report 0 invalid commands under masks and 100% full-trace repla
 ## Reproduce (one command each)
 
 From the repository root in a Python 3.11+ virtual environment, run
-`python -m pip install './environments/enterprise[strategic]'` once for all three benchmarks.
+`python -m pip install './environments/enterprise'` once for all benchmarks (`[strategic]` remains accepted as a backwards-compatible alias).
 
 ```bash
 # Operating + integrity

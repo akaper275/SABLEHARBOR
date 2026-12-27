@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+<defs>
+</defs>
+<rect width="1400" height="900" fill="#faf9f5"/>
+<rect x="24" y="24" width="1352" height="852" fill="none" stroke="#172e40" stroke-width="1.3"/>
+<rect x="28" y="28" width="1344" height="844" fill="none" stroke="#ccd5dc" stroke-width="0.8"/>
+<text x="48" y="54" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="10.5" font-weight="bold" fill="#1b716d" letter-spacing="1.2">SABLE HARBOR  ·  RUNTIME ESTATE CONCEPT</text>
+<text x="1352" y="54" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="10.5" fill="#55636e" text-anchor="end">PLATE 05 / 12  ·  2026-09-11</text>
+<text x="48" y="88" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="25" font-weight="bold" fill="#172e40">Utility and expansion design requirements</text>
+<text x="48" y="109" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e">SYNTHETIC DESIGN / PROCUREMENT PENDING  ·  NOT AS-BUILT OR COMMISSIONED</text>
+<line x1="48" y1="122" x2="1352" y2="122" stroke="#172e40" stroke-width="1.4"/>
+<line x1="48" y1="125" x2="220" y2="125" stroke="#b68436" stroke-width="2.5"/>
+<text x="64.0" y="166.0" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="11.0" fill="#1b716d" text-anchor="start" font-weight="bold" letter-spacing="0.9">POWER &amp; CRITICAL PLANT PROGRESSION</text>
+<line x1="64.0" y1="174.0" x2="1336.0" y2="174.0" stroke="#ccd5dc" stroke-width="1.00"/>
+<text x="64.0" y="488.0" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="11.0" fill="#2b465c" text-anchor="start" font-weight="bold" letter-spacing="0.9">NETWORK DIVERSITY &amp; EXPANSION GOVERNANCE</text>
+<line x1="64.0" y1="496.0" x2="1336.0" y2="496.0" stroke="#ccd5dc" stroke-width="1.00"/>
+<rect x="64.0" y="194.0" width="392.0" height="232.0" fill="#ffffff" stroke="#ccd5dc" stroke-width="1.30" rx="4.0"/>
+<rect x="64.0" y="194.0" width="392.0" height="4.5" fill="#172e40" stroke="none" stroke-width="0.00" rx="2.0"/>
+<rect x="80.0" y="208.0" width="99.6" height="20.0" fill="#edf2f5" stroke="none" stroke-width="0.00" rx="3.0"/>
+<text x="89.0" y="221.8" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#172e40" text-anchor="start" font-weight="bold" letter-spacing="0.6">01 · UTILITY</text>
+<text x="80.0" y="248.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15.0" fill="#172e40" text-anchor="start" font-weight="bold">Utility Pathway</text>
+<text x="80.0" y="270.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">1 MW practical target / 2 MW optional</text>
+<text x="80.0" y="290.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">Single upstream service boundary</text>
+<text x="80.0" y="310.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">Will-serve letter not yet obtained</text>
+<line x1="460.0" y1="310.0" x2="492.0" y2="310.0" stroke="#b68436" stroke-width="2.40"/>
+<polygon points="498.0,310.0 490.2,313.5 490.2,306.5" fill="#b68436"/>
+<rect x="504.0" y="194.0" width="392.0" height="232.0" fill="#ffffff" stroke="#ccd5dc" stroke-width="1.30" rx="4.0"/>
+<rect x="504.0" y="194.0" width="392.0" height="4.5" fill="#1b716d" stroke="none" stroke-width="0.00" rx="2.0"/>
+<rect x="520.0" y="208.0" width="88.0" height="20.0" fill="#e7f1f0" stroke="none" stroke-width="0.00" rx="3.0"/>
+<text x="529.0" y="221.8" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#1b716d" text-anchor="start" font-weight="bold" letter-spacing="0.6">02 · PLANT</text>
+<text x="520.0" y="248.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15.0" fill="#172e40" text-anchor="start" font-weight="bold">Modular Critical Plant</text>
+<text x="520.0" y="270.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">250 kW initial IT / 500 kW expanded</text>
+<text x="520.0" y="290.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">2N UPS paths + N+1 generators</text>
+<text x="520.0" y="310.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">0 kW ordered or commissioned</text>
+<line x1="900.0" y1="310.0" x2="932.0" y2="310.0" stroke="#b68436" stroke-width="2.40"/>
+<polygon points="938.0,310.0 930.2,313.5 930.2,306.5" fill="#b68436"/>
+<rect x="944.0" y="194.0" width="392.0" height="232.0" fill="#ffffff" stroke="#ccd5dc" stroke-width="1.30" rx="4.0"/>
+<rect x="944.0" y="194.0" width="392.0" height="4.5" fill="#b68436" stroke="none" stroke-width="0.00" rx="2.0"/>
+<rect x="960.0" y="208.0" width="133.6" height="20.0" fill="#f6efe1" stroke="none" stroke-width="0.00" rx="3.0"/>
+<text x="969.0" y="221.8" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#b68436" text-anchor="start" font-weight="bold" letter-spacing="0.6">03 · DISTRIBUTION</text>
+<text x="960.0" y="248.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15.0" fill="#172e40" text-anchor="start" font-weight="bold">A/B Power Distribution</text>
+<text x="960.0" y="270.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">Each path carries full accepted load</text>
+<text x="960.0" y="290.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">Does not double usable IT capacity</text>
+<text x="960.0" y="310.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">Upstream single-utility risk review open</text>
+<rect x="64.0" y="516.0" width="392.0" height="232.0" fill="#ffffff" stroke="#ccd5dc" stroke-width="1.30" rx="4.0"/>
+<rect x="64.0" y="516.0" width="392.0" height="4.5" fill="#1b716d" stroke="none" stroke-width="0.00" rx="2.0"/>
+<rect x="80.0" y="530.0" width="99.6" height="20.0" fill="#e7f1f0" stroke="none" stroke-width="0.00" rx="3.0"/>
+<text x="89.0" y="543.8" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#1b716d" text-anchor="start" font-weight="bold" letter-spacing="0.6">04 · FIBER A</text>
+<text x="80.0" y="570.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15.0" fill="#172e40" text-anchor="start" font-weight="bold">Fiber Route A (NW)</text>
+<text x="80.0" y="592.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">Physically separate north-west conduit</text>
+<text x="80.0" y="612.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">Terminates directly in Network Room A</text>
+<text x="80.0" y="632.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">Carrier procurement not executed</text>
+<rect x="504.0" y="516.0" width="392.0" height="232.0" fill="#ffffff" stroke="#ccd5dc" stroke-width="1.30" rx="4.0"/>
+<rect x="504.0" y="516.0" width="392.0" height="4.5" fill="#1b716d" stroke="none" stroke-width="0.00" rx="2.0"/>
+<rect x="520.0" y="530.0" width="99.6" height="20.0" fill="#e7f1f0" stroke="none" stroke-width="0.00" rx="3.0"/>
+<text x="529.0" y="543.8" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#1b716d" text-anchor="start" font-weight="bold" letter-spacing="0.6">05 · FIBER B</text>
+<text x="520.0" y="570.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15.0" fill="#172e40" text-anchor="start" font-weight="bold">Fiber Route B (SE)</text>
+<text x="520.0" y="592.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">Physically separate south-east conduit</text>
+<text x="520.0" y="612.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">Terminates directly in Network Room B</text>
+<text x="520.0" y="632.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">Last-mile independence unverified</text>
+<rect x="944.0" y="516.0" width="392.0" height="232.0" fill="#ffffff" stroke="#ccd5dc" stroke-width="1.30" rx="4.0"/>
+<rect x="944.0" y="516.0" width="392.0" height="4.5" fill="#a8323e" stroke="none" stroke-width="0.00" rx="2.0"/>
+<rect x="960.0" y="530.0" width="88.0" height="20.0" fill="#f7e8ea" stroke="none" stroke-width="0.00" rx="3.0"/>
+<text x="969.0" y="543.8" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#a8323e" text-anchor="start" font-weight="bold" letter-spacing="0.6">06 · GATE</text>
+<text x="960.0" y="570.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15.0" fill="#172e40" text-anchor="start" font-weight="bold">Expansion Decision Gate</text>
+<text x="960.0" y="592.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">Requires verified demand &amp; funding</text>
+<text x="960.0" y="612.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">Requires permits and utility approval</text>
+<text x="960.0" y="632.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#55636e" text-anchor="start">No calendar auto-acceptance</text>
+<line x1="48" y1="816" x2="1352" y2="816" stroke="#ccd5dc" stroke-width="1.0"/>
+<text x="48" y="837" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#172e40">Concept only; no engineering approval, assigned provider space or constructed facility.</text>
+<text x="48" y="857" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#55636e">Source: runtime_sites / runtime_capital_plan 2026-09-11  ·  Generated by enterprise/runtime/render_v2.py</text>
+<text x="1352" y="857" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#55636e" text-anchor="end">CLASSIFICATION: SYNTHETIC_CONCEPT_NOT_AS_BUILT</text>
+</svg>

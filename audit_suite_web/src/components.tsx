@@ -108,7 +108,10 @@ function RecordTable({ rows, columns, onOpen, memoryKey }: TableProps) {
             placeholder="Identifier, owner or description"
           />
         </label>
-        <span>{filtered.length.toLocaleString()} records</span>
+        <span>
+          {filtered.length.toLocaleString()}{" "}
+          {filtered.length === 1 ? "record" : "records"}
+        </span>
       </div>
       <div className="table-scroll">
         <table>
@@ -139,7 +142,7 @@ function RecordTable({ rows, columns, onOpen, memoryKey }: TableProps) {
                     <td key={c.key}>
                       {c.render ? (
                         c.render(row, sequence)
-                      ) : i === 0 && onOpen ? (
+                      ) : i === 0 && onOpen && str(row[c.key]) !== "—" ? (
                         <button
                           className="text-link"
                           onClick={() =>

@@ -1,26 +1,29 @@
 # `sable-harbor-env` (v0.5.0)
 
-Zero-dependency Python simulator for enterprise RL, multi-agent RL (MARL), and tool-use LLM evaluation (RLVR). Every episode enforces role locks, bitemporal evidence availability, double-entry integer-cent accounting invariants, and exact SHA-256 replay.
+Deterministic Python simulator for enterprise RL, multi-agent RL (MARL), and tool-use LLM evaluation (RLVR). Every episode enforces role locks, bitemporal evidence availability, double-entry integer-cent accounting invariants, and exact SHA-256 replay.
 
 ---
 
 ## Install
 
+Core package depends only on `pydantic>=2.0,<3` and runs all 7 CLIs (`sable-env`, `sable-company`, `sable-world`, `sable-strategic`, `sable-unified`, `sable-tpa`, `sable-mcp`) plus `EnterpriseToolEnv` out of the box.
+
 ```bash
-# Core simulator & all CLIs (zero required dependencies)
+# Core simulator, EnterpriseToolEnv, and all 7 CLIs (requires pydantic>=2.0)
 pip install sable-harbor-env
 
 # Optional extras as needed
-pip install 'sable-harbor-env[gym,strategic,server]'   # Gymnasium, unified strategy, FastAPI runtime
-pip install 'sable-harbor-env[marl]'                   # PettingZoo AEC wrapper
-pip install 'sable-harbor-env[mcp]'                    # MCP server extra
-pip install 'sable-harbor-env[rl]'                     # MaskablePPO (sb3-contrib + PyTorch) baseline
+pip install 'sable-harbor-env[gym,server]'   # Gymnasium + NumPy adapters, FastAPI + uvicorn HTTP runtime
+pip install 'sable-harbor-env[marl]'         # PettingZoo AEC wrapper
+pip install 'sable-harbor-env[mcp]'          # Optional third-party mcp SDK extra
+pip install 'sable-harbor-env[rl]'           # MaskablePPO (sb3-contrib + PyTorch) baseline
+# Note: `[strategic]` is retained as a backwards-compatible alias (pydantic is in core dependencies).
 ```
 
 From a local clone of `SABLEHARBOR`:
 
 ```bash
-pip install './environments/enterprise[gym,strategic,server]'
+pip install './environments/enterprise[gym,server]'
 ```
 
 ---

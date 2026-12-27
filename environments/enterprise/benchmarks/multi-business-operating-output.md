@@ -122,7 +122,7 @@ need an explanation. There is no external leaderboard.
 ## Version and limits
 
 The [result file](../results/whole-company-v2.json) was first published in commit
-[`fdfb2fc4`](https://github.com/SquirmyWormy275/SABLEHARBOR/commit/fdfb2fc40c70844f0bda72faf7d02295ad7fe0d5).
+[`fdfb2fc4`](https://github.com/akaper275/SABLEHARBOR/commit/fdfb2fc40c70844f0bda72faf7d02295ad7fe0d5).
 It records Python 3.12.14 and exact engine/learner hashes, but no execution-time
 Git HEAD. Those hashes also match release `environment-v0.3.1` source
 `22214356c9bfc051c4cf6dfa1a8797ac31f2f8ff`:

@@ -728,17 +728,17 @@ def rail_sheet(engineering=False):
             q = transform(tx, g)
             ax.plot(q.x, q.y, ".", color=MUTED, ms=3, zorder=10)
     labels = [
-        ("Wamsutter", ops["geography"]["wamsutter_junction_lon_lat"]),
-        ("Taylor", ops["geography"]["taylor_lon_lat"]),
-        ("Red Wash", ops["geography"]["red_wash_lon_lat"]),
+        ("Wamsutter interchange", ops["geography"]["wamsutter_junction_lon_lat"], (-12, -16)),
+        ("Taylor", ops["geography"]["taylor_lon_lat"], (7, 8)),
+        ("Red Wash", ops["geography"]["red_wash_lon_lat"], (7, 8)),
     ]
-    for name, xy in labels:
+    for name, xy, offset in labels:
         q = tx(*xy)
         ax.plot(*q, marker="*" if name == "Red Wash" else "o", color=TEAL, ms=8, zorder=12)
         ax.annotate(
             name,
             q,
-            xytext=(7, 8),
+            xytext=offset,
             textcoords="offset points",
             fontsize=9,
             bbox=dict(fc=PAPER, ec="none", alpha=0.9, pad=2),
@@ -971,7 +971,7 @@ def main():
     regional(
         "SH-MAP-BST-001_wamsutter-interchange-study",
         "Wamsutter interchange study",
-        "Real railroad context for a accepted fictional interface; real UP geometry remains reference only.",
+        "Real railroad context for an accepted fictional interface; real UP geometry remains reference only.",
         "wamsutter",
         [-108.14, 41.62, -107.86, 41.74],
         26913,

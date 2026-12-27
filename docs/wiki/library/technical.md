@@ -550,6 +550,10 @@ Browse the documents below, grouped by folder. Earlier editions remain available
 
 - [Controlled-publication builds](../../../tools/documents/README.md) — MD
 
+## `tools/evidence_universe`
+
+- [Sable Harbor Evidence Universe Compiler](../../../tools/evidence_universe/README.md) — MD
+
 ## `tools/legal_gaps`
 
 - [Gap instrument publications](../../../tools/legal_gaps/README.md) — MD

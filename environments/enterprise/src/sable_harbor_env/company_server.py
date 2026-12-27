@@ -1,20 +1,14 @@
 """Remote company episodes and bounded deterministic worker batches."""
 
-import json
-import secrets
 import threading
 from typing import Literal
 
 from fastapi import Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
+from ._server_store import EpisodeStore, Strict
 from .company import COMPANY_VERSION, OPS, ROLES, TASKS, CompanyEpisode, replay_company
 from .company_learning import evaluate_company, train_company, validate_checkpoint
-from .engine import digest
-
-
-class Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
 
 
 class CompanyCreate(Strict):
@@ -49,38 +43,20 @@ class EvaluateBatch(Strict):
 
 
 def install_company_api(app, connect, manager, bearer, max_episodes):
-    with connect() as db:
-        db.executescript("""
-            CREATE TABLE IF NOT EXISTS company_episodes (
-                id TEXT PRIMARY KEY, token_hash TEXT NOT NULL,
-                role TEXT NOT NULL, record TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS company_requests (
-                episode_id TEXT NOT NULL, request_id TEXT NOT NULL, body TEXT NOT NULL,
-                response TEXT NOT NULL, PRIMARY KEY(episode_id,request_id));
-        """)
+    store = EpisodeStore(
+        namespace="v2",
+        episodes_table="company_episodes",
+        requests_table="company_requests",
+        replay_fn=replay_company,
+        max_episodes=max_episodes,
+        cache=getattr(app.state, "episode_cache", None),
+        unavailable_detail="company episode unavailable",
+        quota_detail="company episode quota reached",
+        extra_columns=("role",),
+    )
+    store.init_tables(connect)
     work = threading.Lock()
     agent_auth = Depends(bearer)
-    cache = getattr(app.state, "episode_cache", None)
-
-    def get(db, episode_id, token=None, *, verify_replay=False):
-        row = db.execute("SELECT * FROM company_episodes WHERE id=?", (episode_id,)).fetchone()
-        import hmac
-
-        if (
-            row is None
-            or token is not None
-            and not hmac.compare_digest(row["token_hash"], digest(token))
-        ):
-            raise HTTPException(404, "company episode unavailable")
-        record = json.loads(row["record"])
-        if cache is not None and not verify_replay:
-            cached = cache.get("v2", episode_id, record.get("head"))
-            if cached is not None:
-                return cached, row["role"]
-        world = replay_company(record)
-        if cache is not None:
-            cache.put("v2", episode_id, world.head, world)
-        return world, row["role"]
 
     @app.get("/v2/catalog", dependencies=[Depends(manager)])
     def catalog():
@@ -99,17 +75,9 @@ def install_company_api(app, connect, manager, bearer, max_episodes):
             world = CompanyEpisode(body.seed, body.split, body.task, edition=body.edition)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
-        episode_id, token = secrets.token_hex(16), secrets.token_urlsafe(32)
         with connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            if db.execute("SELECT count(*) FROM company_episodes").fetchone()[0] >= max_episodes:
-                raise HTTPException(429, "company episode quota reached")
-            db.execute(
-                "INSERT INTO company_episodes VALUES (?,?,?,?)",
-                (episode_id, digest(token), body.role, json.dumps(world.export())),
-            )
-            if cache is not None:
-                cache.put("v2", episode_id, world.head, world)
+            episode_id, token, _ = store.insert(db, world, extra_values=(body.role,))
         return {
             "episode_id": episode_id,
             "agent_token": token,
@@ -120,53 +88,37 @@ def install_company_api(app, connect, manager, bearer, max_episodes):
     @app.get("/v2/episodes/{episode_id}")
     def observe(episode_id: str, token=agent_auth):
         with connect() as db:
-            world, role = get(db, episode_id, token)
+            world, row = store.get_with_row(db, episode_id, token)
         return {
-            "observation": world.observation(role),
+            "observation": world.observation(row["role"]),
             "step": world.tick,
             "terminated": world.terminated,
         }
 
     @app.post("/v2/episodes/{episode_id}/step")
     def step(episode_id: str, body: CompanyStep, token=agent_auth):
+        encoded = body.model_dump_json()
         with connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            world, role = get(db, episode_id, token)
-            prior = db.execute(
-                "SELECT * FROM company_requests WHERE episode_id=? AND request_id=?",
-                (episode_id, body.request_id),
-            ).fetchone()
-            encoded = body.model_dump_json()
-            if prior:
-                if prior["body"] != encoded:
-                    raise HTTPException(409, "request id conflict")
-                return json.loads(prior["response"])
+            world, row = store.get_with_row(db, episode_id, token)
+            prior = store.check_request(db, episode_id, body.request_id, encoded)
+            if prior is not None:
+                return prior
             if world.tick != body.expected_step:
                 raise HTTPException(409, "stale company step")
             try:
-                result = world.step(body.action, role)
+                result = world.step(body.action, row["role"])
             except ValueError as exc:
-                if cache is not None:
-                    cache.invalidate("v2", episode_id)
+                store.invalidate(episode_id)
                 raise HTTPException(409, str(exc)) from exc
             result["step"] = world.tick
-            exported = world.export()
-            db.execute(
-                "UPDATE company_episodes SET record=? WHERE id=?",
-                (json.dumps(exported), episode_id),
-            )
-            db.execute(
-                "INSERT INTO company_requests VALUES (?,?,?,?)",
-                (episode_id, body.request_id, encoded, json.dumps(result)),
-            )
-            if cache is not None:
-                cache.put("v2", episode_id, world.head, world)
+            store.commit_step(db, episode_id, world, body.request_id, encoded, result)
         return result
 
     @app.get("/v2/manage/episodes/{episode_id}", dependencies=[Depends(manager)])
     def export(episode_id: str):
         with connect() as db:
-            world, _ = get(db, episode_id, verify_replay=True)
+            world = store.get(db, episode_id, verify_replay=True)
         return world.export()
 
     @app.post("/v2/train", dependencies=[Depends(manager)])

@@ -2,7 +2,10 @@
 
 [Wiki home](../Home.md) · [Businesses](README.md) · [All files](../Files.md)
 
-<img src="../../../assets/brand/logos/willow__reverse-horizontal.png" alt="Willow logo" width="360">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../../assets/brand/logos/willow__reverse-horizontal.png">
+  <img src="../../../assets/brand/logos/willow__primary-horizontal.png" alt="Willow logo" width="360">
+</picture>
 
 Willow builds and tests industrial prototypes, sensors, software and experimental processes at the Pittsburgh-area Fort. Its outputs include experiments, failed-test records, prototypes and qualified transfers to operating owners.
 

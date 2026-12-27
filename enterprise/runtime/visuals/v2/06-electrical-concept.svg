@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+<defs>
+</defs>
+<rect width="1400" height="900" fill="#faf9f5"/>
+<rect x="24" y="24" width="1352" height="852" fill="none" stroke="#172e40" stroke-width="1.3"/>
+<rect x="28" y="28" width="1344" height="844" fill="none" stroke="#ccd5dc" stroke-width="0.8"/>
+<text x="48" y="54" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="10.5" font-weight="bold" fill="#1b716d" letter-spacing="1.2">SABLE HARBOR  ·  RUNTIME ESTATE CONCEPT</text>
+<text x="1352" y="54" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="10.5" fill="#55636e" text-anchor="end">PLATE 06 / 12  ·  2026-09-11</text>
+<text x="48" y="88" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="25" font-weight="bold" fill="#172e40">Owned plant: rated electrical concept</text>
+<text x="48" y="109" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e">SYNTHETIC DESIGN / PROCUREMENT PENDING  ·  NOT AS-BUILT OR COMMISSIONED</text>
+<line x1="48" y1="122" x2="1352" y2="122" stroke="#172e40" stroke-width="1.4"/>
+<line x1="48" y1="125" x2="220" y2="125" stroke="#b68436" stroke-width="2.5"/>
+<rect x="64.0" y="156.0" width="356.0" height="132.0" fill="#ffffff" stroke="#ccd5dc" stroke-width="1.30" rx="4.0"/>
+<rect x="64.0" y="156.0" width="356.0" height="4.5" fill="#b68436" stroke="none" stroke-width="0.00" rx="2.0"/>
+<rect x="80.0" y="170.0" width="106.4" height="20.0" fill="#f6efe1" stroke="none" stroke-width="0.00" rx="3.0"/>
+<text x="89.0" y="183.8" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#8a6121" text-anchor="start" font-weight="bold" letter-spacing="0.6">EMERGENCY GEN</text>
+<text x="80.0" y="210.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14.0" fill="#172e40" text-anchor="start" font-weight="bold">2 × 600 kW Generators</text>
+<text x="80.0" y="232.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">N+1 surviving generation: 600 kW</text>
+<text x="80.0" y="251.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">Breaker rating: 1200 A (902.11 A calc)</text>
+<text x="80.0" y="270.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">Emergency backup distribution only</text>
+<rect x="472.0" y="156.0" width="396.0" height="132.0" fill="#ffffff" stroke="#ccd5dc" stroke-width="1.30" rx="4.0"/>
+<rect x="472.0" y="156.0" width="396.0" height="4.5" fill="#172e40" stroke="none" stroke-width="0.00" rx="2.0"/>
+<rect x="488.0" y="170.0" width="113.2" height="20.0" fill="#edf2f5" stroke="none" stroke-width="0.00" rx="3.0"/>
+<text x="497.0" y="183.8" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#172e40" text-anchor="start" font-weight="bold" letter-spacing="0.6">UTILITY NORMAL</text>
+<text x="488.0" y="210.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14.0" fill="#172e40" text-anchor="start" font-weight="bold">Shared Utility Service: 1000 kW</text>
+<text x="488.0" y="232.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">480 V 3-phase / 1600 A concept switchgear</text>
+<text x="488.0" y="251.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">Design service current: 1266.12 A</text>
+<text x="488.0" y="270.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">Single upstream utility boundary (no dual-utility claim)</text>
+<rect x="920.0" y="156.0" width="416.0" height="132.0" fill="#ffffff" stroke="#ccd5dc" stroke-width="1.30" rx="4.0"/>
+<rect x="920.0" y="156.0" width="416.0" height="4.5" fill="#1b716d" stroke="none" stroke-width="0.00" rx="2.0"/>
+<rect x="936.0" y="170.0" width="120.0" height="20.0" fill="#e7f1f0" stroke="none" stroke-width="0.00" rx="3.0"/>
+<text x="945.0" y="183.8" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#1b716d" text-anchor="start" font-weight="bold" letter-spacing="0.6">FACILITY DEMAND</text>
+<text x="936.0" y="210.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14.0" fill="#172e40" text-anchor="start" font-weight="bold">Peak Facility Input: 396.67 kW</text>
+<text x="936.0" y="232.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">IT + UPS heat: 260.0 kW  ·  Cooling: 86.67 kW</text>
+<text x="936.0" y="251.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">Battery recharge: 30 kW  ·  Other peak: 20 kW</text>
+<text x="936.0" y="270.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">Headroom vs 1000 kW service: 603.3 kW</text>
+<line x1="670.0" y1="288.0" x2="670.0" y2="318.0" stroke="#b68436" stroke-width="2.40"/>
+<line x1="670.0" y1="318.0" x2="340.0" y2="318.0" stroke="#b68436" stroke-width="2.40"/>
+<line x1="340.0" y1="318.0" x2="340.0" y2="350.0" stroke="#b68436" stroke-width="2.40"/>
+<polygon points="340.0,356.0 336.5,348.2 343.5,348.2" fill="#b68436"/>
+<line x1="670.0" y1="318.0" x2="850.0" y2="318.0" stroke="#b68436" stroke-width="2.40"/>
+<line x1="850.0" y1="318.0" x2="850.0" y2="350.0" stroke="#b68436" stroke-width="2.40"/>
+<polygon points="850.0,356.0 846.5,348.2 853.5,348.2" fill="#b68436"/>
+<line x1="242.0" y1="288.0" x2="242.0" y2="294.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="242.0" y1="298.0" x2="242.0" y2="304.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="242.0" y1="308.0" x2="242.0" y2="314.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="242.0" y1="318.0" x2="242.0" y2="324.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="242.0" y1="328.0" x2="242.0" y2="334.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="242.0" y1="336.0" x2="248.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="252.0" y1="336.0" x2="258.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="262.0" y1="336.0" x2="268.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="272.0" y1="336.0" x2="278.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="282.0" y1="336.0" x2="288.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="290.0" y1="336.0" x2="290.0" y2="342.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="290.0" y1="346.0" x2="290.0" y2="350.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<polygon points="290.0,356.0 286.5,348.2 293.5,348.2" fill="#b68436"/>
+<line x1="290.0" y1="336.0" x2="296.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="300.0" y1="336.0" x2="306.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="310.0" y1="336.0" x2="316.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="320.0" y1="336.0" x2="326.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="330.0" y1="336.0" x2="336.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="340.0" y1="336.0" x2="346.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="350.0" y1="336.0" x2="356.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="360.0" y1="336.0" x2="366.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="370.0" y1="336.0" x2="376.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="380.0" y1="336.0" x2="386.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="390.0" y1="336.0" x2="396.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="400.0" y1="336.0" x2="406.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="410.0" y1="336.0" x2="416.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="420.0" y1="336.0" x2="426.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="430.0" y1="336.0" x2="436.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="440.0" y1="336.0" x2="446.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="450.0" y1="336.0" x2="456.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="460.0" y1="336.0" x2="466.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="470.0" y1="336.0" x2="476.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="480.0" y1="336.0" x2="486.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="490.0" y1="336.0" x2="496.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="500.0" y1="336.0" x2="506.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="510.0" y1="336.0" x2="516.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="520.0" y1="336.0" x2="526.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="530.0" y1="336.0" x2="536.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="540.0" y1="336.0" x2="546.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="550.0" y1="336.0" x2="556.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="560.0" y1="336.0" x2="566.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="570.0" y1="336.0" x2="576.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="580.0" y1="336.0" x2="586.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="590.0" y1="336.0" x2="596.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="600.0" y1="336.0" x2="606.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="610.0" y1="336.0" x2="616.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="620.0" y1="336.0" x2="626.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="630.0" y1="336.0" x2="636.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="640.0" y1="336.0" x2="646.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="650.0" y1="336.0" x2="656.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="660.0" y1="336.0" x2="666.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="670.0" y1="336.0" x2="676.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="680.0" y1="336.0" x2="686.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="690.0" y1="336.0" x2="696.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="700.0" y1="336.0" x2="706.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="710.0" y1="336.0" x2="716.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="720.0" y1="336.0" x2="726.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="730.0" y1="336.0" x2="736.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="740.0" y1="336.0" x2="746.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="750.0" y1="336.0" x2="756.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="760.0" y1="336.0" x2="766.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="770.0" y1="336.0" x2="776.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="780.0" y1="336.0" x2="786.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="790.0" y1="336.0" x2="796.0" y2="336.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="800.0" y1="336.0" x2="800.0" y2="342.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<line x1="800.0" y1="346.0" x2="800.0" y2="350.0" stroke="#b68436" stroke-width="2.00" stroke-linecap="butt"/>
+<polygon points="800.0,356.0 796.5,348.2 803.5,348.2" fill="#b68436"/>
+<rect x="140.0" y="358.0" width="360.0" height="122.0" fill="#ffffff" stroke="#ccd5dc" stroke-width="1.30" rx="4.0"/>
+<rect x="140.0" y="358.0" width="360.0" height="4.5" fill="#1b716d" stroke="none" stroke-width="0.00" rx="2.0"/>
+<rect x="156.0" y="372.0" width="120.0" height="20.0" fill="#e7f1f0" stroke="none" stroke-width="0.00" rx="3.0"/>
+<text x="165.0" y="385.8" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#1b716d" text-anchor="start" font-weight="bold" letter-spacing="0.6">PATH A CRITICAL</text>
+<text x="156.0" y="412.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14.0" fill="#172e40" text-anchor="start" font-weight="bold">ATS / UPS Path A</text>
+<text x="156.0" y="434.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">1 × 350 kW modules (350 kW surviving)</text>
+<text x="156.0" y="453.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">Feeder: 600 A (443.14 A calc)</text>
+<line x1="320.0" y1="480.0" x2="320.0" y2="514.0" stroke="#1b716d" stroke-width="2.40"/>
+<polygon points="320.0,520.0 316.5,512.2 323.5,512.2" fill="#1b716d"/>
+<rect x="140.0" y="522.0" width="360.0" height="118.0" fill="#ffffff" stroke="#ccd5dc" stroke-width="1.30" rx="4.0"/>
+<rect x="140.0" y="522.0" width="360.0" height="4.5" fill="#2b465c" stroke="none" stroke-width="0.00" rx="2.0"/>
+<rect x="156.0" y="536.0" width="88.0" height="20.0" fill="#edf2f5" stroke="none" stroke-width="0.00" rx="3.0"/>
+<text x="165.0" y="549.8" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#2b465c" text-anchor="start" font-weight="bold" letter-spacing="0.6">FEED A</text>
+<text x="156.0" y="576.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14.0" fill="#172e40" text-anchor="start" font-weight="bold">Customer Rack PDU A</text>
+<text x="156.0" y="598.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">208 V / 63 A (17.25 kW single feed)</text>
+<text x="156.0" y="617.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">Each feed carries full rack load under A/B failover</text>
+<rect x="650.0" y="358.0" width="360.0" height="122.0" fill="#ffffff" stroke="#ccd5dc" stroke-width="1.30" rx="4.0"/>
+<rect x="650.0" y="358.0" width="360.0" height="4.5" fill="#1b716d" stroke="none" stroke-width="0.00" rx="2.0"/>
+<rect x="666.0" y="372.0" width="120.0" height="20.0" fill="#e7f1f0" stroke="none" stroke-width="0.00" rx="3.0"/>
+<text x="675.0" y="385.8" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#1b716d" text-anchor="start" font-weight="bold" letter-spacing="0.6">PATH B CRITICAL</text>
+<text x="666.0" y="412.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14.0" fill="#172e40" text-anchor="start" font-weight="bold">ATS / UPS Path B</text>
+<text x="666.0" y="434.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">1 × 350 kW modules (350 kW surviving)</text>
+<text x="666.0" y="453.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">Feeder: 600 A (443.14 A calc)</text>
+<line x1="830.0" y1="480.0" x2="830.0" y2="514.0" stroke="#1b716d" stroke-width="2.40"/>
+<polygon points="830.0,520.0 826.5,512.2 833.5,512.2" fill="#1b716d"/>
+<rect x="650.0" y="522.0" width="360.0" height="118.0" fill="#ffffff" stroke="#ccd5dc" stroke-width="1.30" rx="4.0"/>
+<rect x="650.0" y="522.0" width="360.0" height="4.5" fill="#2b465c" stroke="none" stroke-width="0.00" rx="2.0"/>
+<rect x="666.0" y="536.0" width="88.0" height="20.0" fill="#edf2f5" stroke="none" stroke-width="0.00" rx="3.0"/>
+<text x="675.0" y="549.8" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#2b465c" text-anchor="start" font-weight="bold" letter-spacing="0.6">FEED B</text>
+<text x="666.0" y="576.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14.0" fill="#172e40" text-anchor="start" font-weight="bold">Customer Rack PDU B</text>
+<text x="666.0" y="598.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">208 V / 63 A (17.25 kW single feed)</text>
+<text x="666.0" y="617.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">Each feed carries full rack load under A/B failover</text>
+<line x1="320.0" y1="640.0" x2="320.0" y2="666.0" stroke="#1b716d" stroke-width="2.40"/>
+<line x1="320.0" y1="666.0" x2="480.0" y2="666.0" stroke="#1b716d" stroke-width="2.40"/>
+<line x1="480.0" y1="666.0" x2="480.0" y2="680.0" stroke="#1b716d" stroke-width="2.40"/>
+<polygon points="480.0,686.0 476.5,678.2 483.5,678.2" fill="#1b716d"/>
+<line x1="830.0" y1="640.0" x2="830.0" y2="666.0" stroke="#1b716d" stroke-width="2.40"/>
+<line x1="830.0" y1="666.0" x2="670.0" y2="666.0" stroke="#1b716d" stroke-width="2.40"/>
+<line x1="670.0" y1="666.0" x2="670.0" y2="680.0" stroke="#1b716d" stroke-width="2.40"/>
+<polygon points="670.0,686.0 666.5,678.2 673.5,678.2" fill="#1b716d"/>
+<rect x="335.0" y="688.0" width="480.0" height="106.0" fill="#ffffff" stroke="#ccd5dc" stroke-width="1.30" rx="4.0"/>
+<rect x="335.0" y="688.0" width="480.0" height="4.5" fill="#172e40" stroke="none" stroke-width="0.00" rx="2.0"/>
+<text x="351.0" y="712.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14.0" fill="#172e40" text-anchor="start" font-weight="bold">250 kW Usable IT Module (Initial Stage)</text>
+<text x="351.0" y="734.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">A/B redundancy protects continuity; it does not double usable IT load.</text>
+<text x="351.0" y="753.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#55636e" text-anchor="start">Commissioned critical capacity: 0 kW (concept ratings only).</text>
+<rect x="1054.0" y="358.0" width="282.0" height="282.0" fill="#ffffff" stroke="#ccd5dc" stroke-width="1.30" rx="4.0"/>
+<text x="1070.0" y="384.0" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="10.5" fill="#172e40" text-anchor="start" font-weight="bold">SINGLE-LINE LEGEND</text>
+<line x1="1070.0" y1="410.0" x2="1112.0" y2="410.0" stroke="#b68436" stroke-width="2.60"/>
+<polygon points="1118.0,410.0 1110.2,413.5 1110.2,406.5" fill="#b68436"/>
+<text x="1128.0" y="414.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#172e40" text-anchor="start">Utility normal bus</text>
+<line x1="1070.0" y1="442.0" x2="1076.0" y2="442.0" stroke="#b68436" stroke-width="2.20" stroke-linecap="butt"/>
+<line x1="1080.0" y1="442.0" x2="1086.0" y2="442.0" stroke="#b68436" stroke-width="2.20" stroke-linecap="butt"/>
+<line x1="1090.0" y1="442.0" x2="1096.0" y2="442.0" stroke="#b68436" stroke-width="2.20" stroke-linecap="butt"/>
+<line x1="1100.0" y1="442.0" x2="1106.0" y2="442.0" stroke="#b68436" stroke-width="2.20" stroke-linecap="butt"/>
+<line x1="1110.0" y1="442.0" x2="1112.0" y2="442.0" stroke="#b68436" stroke-width="2.20" stroke-linecap="butt"/>
+<polygon points="1118.0,442.0 1110.2,445.5 1110.2,438.5" fill="#b68436"/>
+<text x="1128.0" y="446.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#172e40" text-anchor="start">Emergency genset bus</text>
+<line x1="1070.0" y1="474.0" x2="1112.0" y2="474.0" stroke="#1b716d" stroke-width="2.60"/>
+<polygon points="1118.0,474.0 1110.2,477.5 1110.2,470.5" fill="#1b716d"/>
+<text x="1128.0" y="478.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#172e40" text-anchor="start">Protected A/B load</text>
+<line x1="1070.0" y1="502.0" x2="1320.0" y2="502.0" stroke="#ccd5dc" stroke-width="1.00"/>
+<text x="1070.0" y="526.0" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="10.5" fill="#1b716d" text-anchor="start" font-weight="bold">KEY CHECKS</text>
+<text x="1070.0" y="552.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.0" fill="#55636e" text-anchor="start">• 2N UPS paths (350 kW each)</text>
+<text x="1070.0" y="573.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.0" fill="#55636e" text-anchor="start">• N+1 gensets (600 kW &gt; 397 kW)</text>
+<text x="1070.0" y="594.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.0" fill="#55636e" text-anchor="start">• 80% continuous breaker rule</text>
+<text x="1070.0" y="615.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.0" fill="#55636e" text-anchor="start">• Shared upstream utility risk</text>
+<line x1="48" y1="816" x2="1352" y2="816" stroke="#ccd5dc" stroke-width="1.0"/>
+<text x="48" y="837" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#172e40">Concept sizing, not a protection/arc-flash study or installation instruction. Shared utility dependency remains. Qualified design and commissioning required.</text>
+<text x="48" y="857" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#55636e">Source: runtime_sites / runtime_capital_plan 2026-09-11  ·  Generated by enterprise/runtime/render_v2.py</text>
+<text x="1352" y="857" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" fill="#55636e" text-anchor="end">CLASSIFICATION: SYNTHETIC_CONCEPT_NOT_AS_BUILT</text>
+</svg>

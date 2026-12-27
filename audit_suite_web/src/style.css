@@ -7,8 +7,11 @@
   font-size: 15px;
   --orange: #a83d18;
   --line: #d8d4ca;
+  --border: #d8d4ca;
+  --paper: #fffef9;
+  --panel: #eeece6;
   --muted: #58625f;
-  --dark: #17211f;
+  --dark: #101419;
 }
 * {
   box-sizing: border-box;
@@ -106,6 +109,7 @@ small,
   margin-bottom: 0.8rem;
 }
 .app {
+  position: relative;
   display: grid;
   grid-template-columns: 256px minmax(0, 1fr);
   min-height: 100vh;
@@ -326,12 +330,16 @@ small,
 }
 .search {
   display: flex;
+  flex-direction: row;
   gap: 12px;
-  align-items: center !important;
+  align-items: center;
+  justify-content: flex-start;
+  white-space: nowrap;
   font-size: 0.75rem;
   flex: 1;
 }
 .search input {
+  flex: 1 1 200px;
   max-width: 340px;
 }
 .table-scroll {
@@ -808,15 +816,21 @@ input[type="checkbox"] {
   border-top: 1px solid var(--line);
 }
 .skip {
-  position: fixed;
-  left: 270px;
+  position: absolute;
+  left: 16px;
   top: -80px;
-  background: #fff;
-  padding: 15px;
+  background: var(--paper);
+  color: var(--orange);
+  border: 1px solid var(--orange);
+  border-radius: 2px;
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
   z-index: 20;
+  box-shadow: 0 2px 8px #10141933;
 }
 .skip:focus {
-  top: 10px;
+  top: 12px;
 }
 .setup {
   padding: 45px;
@@ -1222,9 +1236,13 @@ body:has(dialog[open]) {
   }
   .search {
     display: block;
+    white-space: normal;
     line-height: 1.7;
   }
   .search input {
+    display: block;
+    width: 100%;
+    max-width: 100%;
     margin-top: 6px;
   }
   .calendar-grid > div {
@@ -1261,9 +1279,6 @@ body:has(dialog[open]) {
   }
   .workspace-footer {
     flex-direction: column;
-  }
-  .skip {
-    left: 20px;
   }
   .login,
   .loading {
@@ -1388,7 +1403,7 @@ body:has(dialog[open]) {
   overflow-wrap: anywhere;
   font-size: 0.8rem;
   padding: 12px;
-  background: #eeece6;
+  background: var(--panel);
 }
 .control-choices small {
   overflow-wrap: anywhere;
@@ -1401,8 +1416,8 @@ body:has(dialog[open]) {
   flex-wrap: wrap;
   gap: 0.4rem 1.2rem;
   padding: 0.8rem 1.5rem;
-  border-bottom: 1px solid var(--line, #d7dce0);
-  background: var(--paper, #fff);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
   font-size: 0.85rem;
   overflow-wrap: anywhere;
 }
@@ -1426,8 +1441,8 @@ body:has(dialog[open]) {
 .workspace-search {
   margin: 16px 38px 0;
   padding: 16px 20px;
-  border: 1px solid var(--line, #d7d9cf);
-  background: var(--paper, #fffdf7);
+  border: 1px solid var(--line);
+  background: var(--paper);
 }
 .workspace-search h2 {
   margin: 0 0 6px;
