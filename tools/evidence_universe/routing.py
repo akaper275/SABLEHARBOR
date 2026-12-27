@@ -540,6 +540,65 @@ def _select_primary_format_and_template(
     )
 
 
+def _derive_slot_key(
+    record: SourceRecord,
+    fmt: ArtifactFormat,
+    template_family: str,
+    canon: CanonClassification,
+) -> str:
+    """Assign a semantic business evidence category slot_key matching NAILEX taxonomy."""
+    if canon.state == "DEFICIENCY_UNESTABLISHED":
+        return "deficiency_notice"
+    if canon.state in {"DESIGN_ONLY", "PROCUREMENT_PENDING"}:
+        return "design_spec"
+    if record.system == "collab-history.produced_message":
+        return "email_printout" if fmt == "pdf" else "email_rfc5322"
+    if fmt == "eml":
+        return "correspondence"
+    if fmt == "log":
+        return "execution_log"
+    if fmt == "png":
+        return "console_capture"
+    if fmt == "xlsx":
+        if template_family in {
+            "xlsx_cutoff_population",
+            "xlsx_register_schedule",
+            "xlsx_inventory_count",
+            "xlsx_workplace_bridge",
+        }:
+            return "population_register"
+        return "reconciliation_workbook"
+    # PDF semantic grouping
+    if template_family == "pdf_policy_standard":
+        return "policy_standard"
+    if template_family == "pdf_assurance_workpaper":
+        return "workpaper_assurance"
+    if template_family in {
+        "pdf_governance_memo",
+        "pdf_change_ticket_report",
+        "pdf_vendor_onboarding_w9",
+        "pdf_product_stagegate_memo",
+    }:
+        return "approval_decision"
+    if template_family in {
+        "pdf_journal_voucher",
+        "pdf_invoice_statement",
+        "pdf_rail_waybill",
+        "pdf_bol_scale_pod",
+    }:
+        return "transaction_record"
+    if template_family in {
+        "pdf_lease_contract_abstract",
+        "pdf_permit_ehs_certificate",
+        "pdf_legal_compliance_dossier",
+        "pdf_privacy_data_governance",
+    }:
+        return "contract_permit"
+    if template_family == "pdf_email_production_printout":
+        return "email_printout"
+    return "supporting_record"
+
+
 def route_record(
     record: SourceRecord,
     canon: CanonClassification,
@@ -551,7 +610,7 @@ def route_record(
     """Produce deterministic RenderPlan(s) for a SourceRecord."""
     fmt, template_family, ui_vendor = _select_primary_format_and_template(record, canon)
     title = _derive_title(record, template_family)
-    slot_key = "email_printout" if record.system == "collab-history.produced_message" else "primary"
+    slot_key = _derive_slot_key(record, fmt, template_family, canon)
 
     def _make_plan(
         p_fmt: ArtifactFormat,

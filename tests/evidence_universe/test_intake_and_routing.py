@@ -264,3 +264,30 @@ def test_representative_subsidiary_brand_routing(
     entry = find_entry(source_manifest, history_id="history-01", system_prefix=system_prefix)
     rec = build_source_record(entry, source_manifest, provenance_index)
     assert call_resolve_brand(rec).slug == expected_slug
+
+
+def test_tightened_control_mappings_and_semantic_slot_keys(
+    source_manifest: dict[str, Any],
+    provenance_index: dict[tuple[str, str, str, int], dict[str, Any]],
+) -> None:
+    """Verify exact control routing avoids cross-spray and assigns semantic slot_keys."""
+    checks = [
+        ("person-access-history.account_directory", ("SH-IAM-001",), "console_capture"),
+        ("person-access-history.periodic_review_decisions", ("SH-IAM-007",), "console_capture"),
+        ("payroll-history.payroll_funding", ("SH-PAY-003",), "transaction_record"),
+        ("treasury-history.cash_forecast", ("SH-TRY-004",), "reconciliation_workbook"),
+        ("treasury-history.bank_reconciliation", ("SH-TRY-003",), "reconciliation_workbook"),
+        ("tradecompliance-history.third_party_invoice", ("SH-PRC-003",), "transaction_record"),
+        ("environmental-history.consultant_work_order", ("SH-PRC-003",), "contract_permit"),
+        ("masterdata-history.vendor_master", ("SH-PRC-001",), "console_capture"),
+    ]
+    for sys_name, expected_ccf, expected_slot in checks:
+        entry = find_entry(source_manifest, history_id="history-01", system=sys_name)
+        rec = build_source_record(entry, source_manifest, provenance_index)
+        plans = call_route_record(rec)
+        assert len(plans) == 1
+        assert plans[0].control.ccf_controls == expected_ccf, (
+            f"{sys_name} -> {plans[0].control.ccf_controls}"
+        )
+        assert plans[0].slot_key == expected_slot, f"{sys_name} slot={plans[0].slot_key}"
+        assert plans[0].slot_key != "primary"
