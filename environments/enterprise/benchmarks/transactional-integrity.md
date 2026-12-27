@@ -128,9 +128,9 @@ denominator and report every failure rather than infer a rate from these hashes.
 ## Version and non-claims
 
 The result first appeared in commit
-[`fdfb2fc4`](https://github.com/SquirmyWormy275/SABLEHARBOR/commit/fdfb2fc40c70844f0bda72faf7d02295ad7fe0d5).
+[`fdfb2fc4`](https://github.com/akaper275/SABLEHARBOR/commit/fdfb2fc40c70844f0bda72faf7d02295ad7fe0d5).
 It records exact runtime hashes, not an execution-time Git HEAD. Both hashes
-match release [environment-v0.3.1](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/environment-v0.3.1),
+match release [environment-v0.3.1](https://github.com/akaper275/SABLEHARBOR/releases/tag/environment-v0.3.1),
 source `22214356c9bfc051c4cf6dfa1a8797ac31f2f8ff`:
 
 | Runtime file | SHA-256 in the retained result |

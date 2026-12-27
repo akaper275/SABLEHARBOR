@@ -129,6 +129,8 @@ class TPAExaminationEpisode:
         self.mode = self.config.mode
         if self.mode not in {"auditor", "dual"}:
             raise ValueError("mode must be 'auditor' or 'dual'")
+        if self.config.operating_policy not in {"reference", "adversarial"}:
+            raise ValueError("operating_policy must be 'reference' or 'adversarial'")
 
         self.bundle = generate_tpa_scenario(self.config)
         self.evidence_store = EvidenceStore()
@@ -972,8 +974,8 @@ def _encode_gym_observation(obs: dict[str, Any], action_count: int) -> dict[str,
 class TPAExaminationEnv:
     """Optional Gymnasium wrapper for ``TPAExaminationEpisode``.
 
-    Imports ``gymnasium`` and ``numpy`` lazily so the core TPA engine stays
-    zero-dependency like the rest of ``sable_harbor_env``.
+    Imports ``gymnasium`` and ``numpy`` lazily so the core TPA engine does not
+    require Gymnasium or NumPy.
     """
 
     metadata = {"render_modes": ["ansi"]}
@@ -996,6 +998,9 @@ class TPAExaminationEnv:
         mode: str = "auditor",
         operating_backend: str = "whole_company",
         client_mode: str = "COOPERATIVE",
+        operating_policy: str = "reference",
+        adversarial_aggressiveness: float = 0.7,
+        mask_mode: str = "full",
         controls: tuple[str, ...] | None = None,
         render_mode: str | None = None,
     ):
@@ -1010,6 +1015,9 @@ class TPAExaminationEnv:
         self.mode = mode
         self.operating_backend = operating_backend
         self.client_mode = client_mode
+        self.operating_policy = operating_policy
+        self.adversarial_aggressiveness = float(adversarial_aggressiveness)
+        self.mask_mode = mask_mode
         self.controls = controls
         self.render_mode = render_mode
 
@@ -1022,6 +1030,9 @@ class TPAExaminationEnv:
             mode=mode,
             operating_backend=operating_backend,
             client_mode=client_mode,
+            operating_policy=operating_policy,
+            adversarial_aggressiveness=self.adversarial_aggressiveness,
+            mask_mode=mask_mode,
         )
         probe_ep = TPAExaminationEpisode(probe_cfg)
         probe_obs = _encode_gym_observation(probe_ep.observation(), len(probe_ep.actions))
@@ -1061,6 +1072,9 @@ class TPAExaminationEnv:
             mode=self.mode,
             operating_backend=self.operating_backend,
             client_mode=self.client_mode,
+            operating_policy=self.operating_policy,
+            adversarial_aggressiveness=self.adversarial_aggressiveness,
+            mask_mode=self.mask_mode,
         )
         self.episode = TPAExaminationEpisode(cfg)
         raw = self.episode.observation()

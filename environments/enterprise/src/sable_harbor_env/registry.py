@@ -1,7 +1,7 @@
 """Optional Gymnasium registry for Sable Harbor environments.
 
-Kept separate from ``sable_harbor_env.__init__`` so the core package retains
-zero required third-party dependencies.
+Kept separate from ``sable_harbor_env.__init__`` so the core package stays
+independent of Gymnasium and NumPy.
 """
 
 from __future__ import annotations

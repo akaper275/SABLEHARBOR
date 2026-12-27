@@ -166,3 +166,39 @@ def test_gymnasium_env_checker_and_rollout():
         )
         >= 0
     )
+
+
+def test_registered_tpa_v2_gym_env_applies_adversarial_policy_and_steps():
+    gym = pytest.importorskip("gymnasium")
+    from sable_harbor_env.registry import register_gym_envs
+
+    ids = register_gym_envs()
+    assert "SableHarbor/TPAExamination-v2" in ids
+
+    env = gym.make("SableHarbor/TPAExamination-v2", periods=1)
+    try:
+        obs, info = env.reset(seed=42)
+        unwrapped = env.unwrapped
+        assert unwrapped.mode == "dual"
+        assert unwrapped.client_mode == "PARTIAL"
+        assert unwrapped.operating_policy == "adversarial"
+        assert unwrapped.episode is not None
+        assert unwrapped.episode.config.operating_policy == "adversarial"
+        assert unwrapped.episode.adversarial_operator is not None
+        assert env.observation_space.contains(obs)
+        assert info["action_mask"].shape == (env.action_space.n,)
+
+        operate_idx = next(
+            i for i, spec in enumerate(unwrapped.episode.actions) if spec["kind"] == "OPERATE_STEP"
+        )
+        obs2, reward, terminated, truncated, info2 = env.step(operate_idx)
+        assert env.observation_space.contains(obs2)
+        assert isinstance(reward, float)
+        assert not truncated
+        assert info2["invalid_action"] is False
+        assert unwrapped.episode.operating_world.tick == 1
+    finally:
+        env.close()
+
+    with pytest.raises(ValueError, match="operating_policy"):
+        TPAExaminationEnv(operating_policy="invalid")

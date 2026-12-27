@@ -6,7 +6,6 @@ or an arbitrary-code sandbox. It accepts only the engine's bounded actions.
 
 from __future__ import annotations
 
-import hashlib
 import hmac
 import json
 import secrets
@@ -18,45 +17,38 @@ from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
+from ._server_store import EpisodeStore, Strict, token_hash
 from .engine import ACTIONS, ENVIRONMENT_ID, VERSION, Episode, replay
 from .episode_cache import ActiveEpisodeCache
 from .learning import evaluate, load_checkpoint, train
 
 
-class CreateEpisode(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
+class CreateEpisode(Strict):
     seed: int = Field(default=0, ge=0, lt=2**31)
     split: Literal["train", "validation", "test", "stress"] = "train"
 
 
-class Step(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
+class Step(Strict):
     action: int = Field(ge=0, lt=len(ACTIONS))
     expected_step: int = Field(ge=0, lt=12)
     request_id: str = Field(min_length=8, max_length=80, pattern=r"^[A-Za-z0-9_-]+$")
 
 
-class Benchmark(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
+class Benchmark(Strict):
     policy: Literal["evidence", "random", "wait"] = "evidence"
     split: Literal["validation", "test", "stress"] = "test"
     start_seed: int = Field(default=0, ge=0, le=2**31 - 201)
     episodes: int = Field(default=30, ge=1, le=200)
 
 
-class TrainingRun(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
+class TrainingRun(Strict):
     request_id: str = Field(min_length=8, max_length=80, pattern=r"^[A-Za-z0-9_-]+$")
     seed: int = Field(default=17, ge=0, lt=2**31)
     episodes: int = Field(default=12000, ge=100, le=20000)
     evaluation_seed: int = Field(default=5000, ge=0, le=2**31 - 201)
     evaluation_episodes: int = Field(default=100, ge=1, le=200)
-
-
-def token_hash(token: str) -> str:
-    return hashlib.sha256(token.encode()).hexdigest()
 
 
 def create_app(state: Path, manager_token: str, *, max_episodes: int = 5000) -> FastAPI:
@@ -76,13 +68,25 @@ def create_app(state: Path, manager_token: str, *, max_episodes: int = 5000) -> 
         finally:
             db.close()
 
+    app = FastAPI(title="SABLE HARBOR environment runtime", version=VERSION)
+    training_slot = threading.Lock()
+    episode_cache = ActiveEpisodeCache(max_entries=256)
+    app.state.episode_cache = episode_cache
+    store = EpisodeStore(
+        namespace="v1",
+        episodes_table="episodes",
+        requests_table="requests",
+        replay_fn=replay,
+        max_episodes=max_episodes,
+        cache=episode_cache,
+        hash_fn=token_hash,
+        unavailable_detail="episode unavailable",
+        quota_detail="retained episode quota reached",
+        conflict_detail="request id was already used for another action",
+    )
+    store.init_tables(connect)
     with connect() as db:
         db.executescript("""
-            CREATE TABLE IF NOT EXISTS episodes (
-                id TEXT PRIMARY KEY, token_hash TEXT NOT NULL, record TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS requests (
-                episode_id TEXT NOT NULL, request_id TEXT NOT NULL, body TEXT NOT NULL,
-                response TEXT NOT NULL, PRIMARY KEY(episode_id, request_id));
             CREATE TABLE IF NOT EXISTS benchmarks (id TEXT PRIMARY KEY, report TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS training (
                 id TEXT PRIMARY KEY, status TEXT NOT NULL, specification TEXT NOT NULL,
@@ -90,10 +94,6 @@ def create_app(state: Path, manager_token: str, *, max_episodes: int = 5000) -> 
         """)
         db.execute("UPDATE training SET status='interrupted' WHERE status='running'")
     database.chmod(0o600)
-    app = FastAPI(title="SABLE HARBOR environment runtime", version=VERSION)
-    training_slot = threading.Lock()
-    episode_cache = ActiveEpisodeCache(max_entries=256)
-    app.state.episode_cache = episode_cache
 
     @app.middleware("http")
     async def bound_request(request: Request, call_next):
@@ -138,21 +138,6 @@ def create_app(state: Path, manager_token: str, *, max_episodes: int = 5000) -> 
         if not hmac.compare_digest(token_hash(token), token_hash(manager_token)):
             raise HTTPException(403, "manager credential required")
 
-    def get_episode(db, episode_id, token=None, *, verify_replay=False):
-        row = db.execute("SELECT * FROM episodes WHERE id = ?", (episode_id,)).fetchone()
-        if row is None or (
-            token is not None and not hmac.compare_digest(row["token_hash"], token_hash(token))
-        ):
-            raise HTTPException(404, "episode unavailable")
-        record = json.loads(row["record"])
-        if not verify_replay:
-            cached = episode_cache.get("v1", episode_id, record.get("head"))
-            if cached is not None:
-                return cached
-        ep = replay(record)
-        episode_cache.put("v1", episode_id, ep.head, ep)
-        return ep
-
     @app.get("/health")
     def health():
         return {"status": "ok", "environment_id": ENVIRONMENT_ID, "version": VERSION}
@@ -176,16 +161,9 @@ def create_app(state: Path, manager_token: str, *, max_episodes: int = 5000) -> 
     @app.post("/v1/episodes", dependencies=[Depends(manager)], status_code=201)
     def create(body: CreateEpisode):
         episode = Episode(body.seed, body.split)
-        episode_id, token = secrets.token_hex(16), secrets.token_urlsafe(32)
         with connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            if db.execute("SELECT count(*) FROM episodes").fetchone()[0] >= max_episodes:
-                raise HTTPException(429, "retained episode quota reached")
-            db.execute(
-                "INSERT INTO episodes VALUES (?, ?, ?)",
-                (episode_id, token_hash(token), json.dumps(episode.export())),
-            )
-            episode_cache.put("v1", episode_id, episode.head, episode)
+            episode_id, token, _ = store.insert(db, episode)
         return {
             "episode_id": episode_id,
             "agent_token": token,
@@ -196,7 +174,7 @@ def create_app(state: Path, manager_token: str, *, max_episodes: int = 5000) -> 
     @app.get("/v1/episodes/{episode_id}")
     def observe(episode_id: str, token=agent_auth):
         with connect() as db:
-            episode = get_episode(db, episode_id, token)
+            episode = store.get(db, episode_id, token)
         return {
             "observation": episode.observation(),
             "step": episode.day,
@@ -209,44 +187,30 @@ def create_app(state: Path, manager_token: str, *, max_episodes: int = 5000) -> 
         encoded = body.model_dump_json()
         with connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            episode = get_episode(db, episode_id, token)
-            prior = db.execute(
-                "SELECT * FROM requests WHERE episode_id=? AND request_id=?",
-                (episode_id, body.request_id),
-            ).fetchone()
-            if prior:
-                if prior["body"] != encoded:
-                    raise HTTPException(409, "request id was already used for another action")
-                return json.loads(prior["response"])
+            episode = store.get(db, episode_id, token)
+            prior = store.check_request(db, episode_id, body.request_id, encoded)
+            if prior is not None:
+                return prior
             if body.expected_step != episode.day:
                 raise HTTPException(409, "stale episode step; observe before retrying")
             try:
                 result = episode.step(body.action)
             except ValueError as exc:
-                episode_cache.invalidate("v1", episode_id)
+                store.invalidate(episode_id)
                 raise HTTPException(409, str(exc)) from exc
             result["step"] = episode.day
-            exported = episode.export()
-            db.execute(
-                "UPDATE episodes SET record=? WHERE id=?",
-                (json.dumps(exported), episode_id),
-            )
-            db.execute(
-                "INSERT INTO requests VALUES (?, ?, ?, ?)",
-                (episode_id, body.request_id, encoded, json.dumps(result)),
-            )
-            episode_cache.put("v1", episode_id, episode.head, episode)
+            store.commit_step(db, episode_id, episode, body.request_id, encoded, result)
         return result
 
     @app.get("/v1/manage/episodes/{episode_id}", dependencies=[Depends(manager)])
     def export(episode_id: str):
         with connect() as db:
-            return get_episode(db, episode_id, verify_replay=True).export()
+            return store.get(db, episode_id, verify_replay=True).export()
 
     @app.post("/v1/manage/episodes/{episode_id}/replay", dependencies=[Depends(manager)])
     def verify(episode_id: str):
         with connect() as db:
-            episode = get_episode(db, episode_id, verify_replay=True)
+            episode = store.get(db, episode_id, verify_replay=True)
         return {"matches": True, "head": episode.head, "steps": episode.day}
 
     @app.post("/v1/benchmarks", dependencies=[Depends(manager)], status_code=201)
