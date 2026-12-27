@@ -1,0 +1,29 @@
+{
+  "record_id": "SH-LEGAL-V3-NAVIGATION-SUCCESSOR-2026-12-27",
+  "state": "AUTOMATED_NAVIGATION_REVIEW",
+  "historical_receipt_sha256": "177c3e64fa7dc00df005a42c29d1e1d9192cd31cb2db711dc3e6bbf8be7321e1",
+  "previous_successor_sha256": "08f4e8e9a431692f555aacfb21ea44524aefb5f21e5a0bd228048fd3c0158e6d",
+  "records": [
+    {
+      "path": "docs/reader/usability/RESULTS.json",
+      "historical_revision": "1d86f78944c95d3fdde72c4dcc31cd9b50c2ada9",
+      "historical_sha256": "db7f50a06446ebcef37c850092a4055bd699e9c969a367df9c0ba58d70116932",
+      "previous_current_sha256": "ed2c4f066f05f35450ea01185d0dfe3099de063c094613b0668325fcd0d36f0f",
+      "current_sha256": "1c22f4a423dd2f0d40def02c6ebd8de83c313426fbd3fbf62924aeed15ea098b",
+      "scope": "Refresh README.md input hash after README.md and CONTRIBUTING.md scrub preserving all six reader routes."
+    },
+    {
+      "path": "tools/legal_gaps/validate_practical_work.py",
+      "historical_revision": "1d86f78944c95d3fdde72c4dcc31cd9b50c2ada9",
+      "historical_sha256": "9d8682a15cc655ae7ed124ff459d769a0547270f17d1316eb886e40fbb363861",
+      "previous_current_sha256": "180c6e729c6755cad96bf9736e7bb0250cad83c6f2eef9b46ce1449cafc02773",
+      "current_sha256": "eb6624c8547cd2e4ac794dadb83ce5a00f26abbe0757b6a1306b77e53ea477ee",
+      "scope": "Chain NAVIGATION_SUCCESSOR_2026-12-27.json for README.md and CONTRIBUTING.md scrub."
+    }
+  ],
+  "verification": {
+    "complete_document_routes": 6,
+    "method": "Tightened root README.md and CONTRIBUTING.md while preserving all reader routes and refreshing the README.md input hash in RESULTS.json.",
+    "limits": "This automated check covers navigation only. The original legal design review and pending owner acceptance remain unchanged."
+  }
+}

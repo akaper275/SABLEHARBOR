@@ -1,8 +1,6 @@
 # SABLE HARBOR
 
-<img src="assets/brand/logos/sable-harbor__reverse-horizontal.png" alt="Sable Harbor" width="360">
-
-Sable Harbor is a deterministic, replay-verified enterprise simulator for training and evaluating RL and LLM agents, built on top of a complete fictional seven-business company archive.
+Sable Harbor is a deterministic, replay-verified enterprise simulator for training and evaluating RL and LLM agents, built on top of a synthetic seven-business company archive.
 
 Agents operate under role restrictions, dated evidence, integer-cent double-entry books, and independent graders. Every episode produces a SHA-256 hash-chained trace you can replay from scratch or fork at any step. No GPU or external API is required to run locally.
 
@@ -12,22 +10,23 @@ Agents operate under role restrictions, dated evidence, integer-cent double-entr
 
 ## Quickstart
 
-### Install from PyPI
+### Install
 
 ```bash
+# Recommended: includes Pydantic for TPA, Unified, Tool-Use, and MCP
+pip install 'sable-harbor-env[strategic]'
+
+# Core only (zero dependencies: sable-company and sable-world)
 pip install sable-harbor-env
 ```
 
-Or install from a local clone (with Gymnasium, strategic, and HTTP server extras):
+Or install from a local checkout:
 
 ```bash
-git clone https://github.com/akaper275/SABLEHARBOR.git
-cd SABLEHARBOR
-python -m venv .venv && source .venv/bin/activate
 pip install './environments/enterprise[gym,strategic,server]'
 ```
 
-### Run and verify an episode in 2 commands
+### Run and replay an episode
 
 ```bash
 # Run a 3-month seven-business operating episode and replay-verify its journals
@@ -50,10 +49,10 @@ result = env.call_tool("request_evidence", {"control_id": "PI-RECON-001", "perio
 assert env.verify_underlying_replay()
 ```
 
-- **Gymnasium:** `from sable_harbor_env.registry import register_gym_envs; register_gym_envs()` → `gym.make("SableHarbor/WholeCompany-v4")` or `gym.make("SableHarbor/UnifiedCompany-v3")`
-- **Multi-agent (MARL):** `RolePartitionedWholeCompanyEnv` (5 role-scoped seats, SoD enforcement, optional PettingZoo AEC wrapper)
-- **HTTP server (`/v1`–`/v5`):** `sable-env serve --state /tmp/sable-state --port 8790`
-- **MCP server (stdio):** `sable-mcp --domain tpa_examination --suite processing_integrity --variant MESSY`
+- **Gymnasium (`[gym]`; add `[strategic]` for `UnifiedCompany-v3`):** `from sable_harbor_env.registry import register_gym_envs; register_gym_envs()` → `gym.make("SableHarbor/WholeCompany-v4")` or `gym.make("SableHarbor/UnifiedCompany-v3")`
+- **Multi-agent (MARL; add `[marl]` for PettingZoo AEC):** `RolePartitionedWholeCompanyEnv` (5 role-scoped seats, SoD enforcement)
+- **HTTP server (`/v1`–`/v5`, `[server]`):** `sable-env serve --state /tmp/sable-state --port 8790`
+- **MCP server (stdio, `[strategic]`):** `sable-mcp --domain tpa_examination --suite processing_integrity --variant MESSY`
 
 See [environments/enterprise/README.md](environments/enterprise/README.md) for full contracts, CLI flags, and baseline training scripts.
 
@@ -65,23 +64,19 @@ See [environments/enterprise/README.md](environments/enterprise/README.md) for f
 |---|---|---|---|
 | **Accounting workflows** (`company-world-1`) | Close 5 linked accounting cycles (`procure_to_pay`, `freight_to_cash`, `revenue_cutoff`, `treasury_close`, `company_close`) | Role locks, delayed supporting docs, integer-cent ledger invariants | `sable-company` |
 | **Seven-business operations** (`whole-company-world-4`) | Operate 7 businesses across 1–12 months under shared cash, IT capacity, and supply contention | 40 actions, multi-objective reward vector, optional 5-seat MARL & unmasked modes | `sable-world` |
-| **Operations + strategy** (`unified-company-world-3`) | Balance monthly operating cash against capital projects, covenants, and regulatory shocks | Procedural scenario generator (`train`/`val`/`test`/`stress`/`ood`), `fork_unified()` | `sable-unified` |
+| **Operations + strategy** (`unified-company-world-3`) | Balance monthly operating cash against capital projects, covenants, and regulatory shocks | Procedural scenario generator (`train`/`validation`/`test`/`stress`/`ood`), `fork_unified()` | `sable-unified` |
 | **TPA / SOC 1 & SOC 2 audits** (`tpa-suite-1`) | Request evidence, declare populations, sample, test controls, draft report, and issue an opinion | `CLEAN`/`MESSY` histories, `DELAYED`/`PARTIAL` client modes, dual-mode adversarial operator | `sable-tpa` |
 | **Tool-Use & MCP** (`sable-tool-env-1`) | Drive any environment above via typed JSON-Schema tool calls | `/v5/tool-episodes` HTTP API + `sable-mcp` stdio server, exact replay | `sable-mcp` |
 
 **Benchmarks & methodology:** [Citable note](environments/enterprise/benchmarks/CITABLE_NOTE.md) · [Results table](environments/enterprise/benchmarks/RESULTS_TABLE.md) · [Capability matrix](environments/enterprise/benchmarks/capability-matrix.md) · [Evaluation guide](environments/enterprise/EVALUATION.md)
 
-The private team control plane (durable job queue, external LLM/HTTP actor runner, private edition DSL, correspondence archive, RL dataset export, and audit logs) lives separately in [Alexandria](environments/enterprise/DELIVERY.md).
+The private control plane (Alexandria) lives in a separate repository; see [environments/enterprise/ARCHITECTURE.md](environments/enterprise/ARCHITECTURE.md) for the public/private boundary.
 
 ---
 
-<a id="explore-the-synthetic-company"></a>
-
 ## Explore the company archive
 
-Alongside the simulator, this repo contains the fictional company's full source-linked record library (operating models, accounting workpapers, legal agreements, org charts, facility maps, and separate CLEAN/MESSY audit histories). You can browse it directly on GitHub without installing anything.
-
-<a id="find-what-interests-you"></a>
+Alongside the simulator, this repo contains the fictional company's source-linked record library (operating models, accounting workpapers, legal agreements, org charts, facility maps, and separate CLEAN/MESSY audit histories). Browse it directly on GitHub without installing anything.
 
 | Area | Start here |
 |---|---|
@@ -90,8 +85,6 @@ Alongside the simulator, this repo contains the fictional company's full source-
 | **Exercises & legal** | [Exercise index](docs/reader/exercises/README.md) · [Legal & transactions](docs/reader/transactions/README.md) · [Finance guide](docs/finance/READER_EXERCISES.md) |
 | **Maps & facilities** | [Locations](docs/wiki/Locations.md) · [Maps and floor plans](geospatial/maps/facilities/ARTIFACT_INDEX.md) · [Facility atlas PDF](geospatial/maps/SABLE_HARBOR_Facility_Atlas_v0.2.0.pdf) |
 | **Models & data** | [Company models](enterprise/README.md) · [Industrial cases](industrial/README.md) · [Blackridge](blackridge/README.md) · [Database guide](db/README.md) |
-
-[<img src="geospatial/facilities/visitor/v08/artifacts/visitor-map-v08.png" alt="Sacramento campus visitor map" width="760">](geospatial/facilities/visitor/v08/artifacts/visitor-map-v08.png)
 
 ---
 

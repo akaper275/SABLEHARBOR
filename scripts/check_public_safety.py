@@ -149,9 +149,12 @@ ALLOWED_LARGE_PUBLIC_ARTIFACTS = {
     # December 25 (v0.5.0 README scrub + v0.5.0 benchmark cards): refreshed README.md,
     # CITABLE_NOTE.md, RESULTS_TABLE.md, and capability-matrix.md reader hashes;
     # all 1,761 reader files, institutional objects, relationships, and evidence rows unchanged.
+    # December 27 (README.md + CONTRIBUTING.md scrub): refreshed README.md, CONTRIBUTING.md,
+    # and docs/wiki/library/technical.md reader hashes; all 1,761 reader files, institutional
+    # objects, relationships, publication pairs, and evidence rows unchanged.
     Path("docs/internal/institutional_catalog.sqlite3"): (
-        16809984,
-        "1663c9ebadedb667e3f82bea6f5450b37da6c209cc2b18b521e7dda7e6f08181",
+        16801792,
+        "cc0a9a4ea74ba72c3736d697800bb469f6de04013dc8d6a87cf64baff29c5137",
     ),
     # November 6 company-record edition: the delivery manifest grows past 10 MiB
     # with declared authored extensions (16,455 versions across twenty-three). The delivery
