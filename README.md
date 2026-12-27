@@ -90,7 +90,7 @@ Alongside the simulator, this repo contains the fictional company's source-linke
 
 | Area | Start here |
 |---|---|
-| **Archive home & wiki** | [Wiki home](docs/wiki/Home.md) · [All files](https://github.com/akaper275/SABLEHARBOR/wiki/Files) · [Businesses & people](docs/wiki/businesses/README.md) · [Source decisions](docs/wiki/Records-and-Decisions.md) |
+| **Archive home & wiki** | [Wiki home](docs/wiki/Home.md) · [All files](https://github.com/akaper275/SABLEHARBOR/wiki/Files) · [Businesses & people](docs/wiki/businesses/README.md) · [Source decisions](docs/wiki/Records-and-Decisions.md) · [Sources & formats](docs/reader/SOURCES_AND_FORMATS.md) |
 | **Audit & accounting** | [Audit guide](docs/wiki/Audit.md) · [CLEAN/MESSY intake](docs/audit-suite/CLEAN_MESSY_INTAKE.md) · [Company source library](docs/audit-suite/company-records/README.md) |
 | **Exercises & legal** | [Exercise index](docs/reader/exercises/README.md) · [Legal & transactions](docs/reader/transactions/README.md) · [Finance guide](docs/finance/READER_EXERCISES.md) |
 | **Maps & facilities** | [Locations](docs/wiki/Locations.md) · [Maps and floor plans](geospatial/maps/facilities/ARTIFACT_INDEX.md) · [Facility atlas PDF](geospatial/maps/SABLE_HARBOR_Facility_Atlas_v0.2.0.pdf) · [US footprint overview](geospatial/maps/illustrated/us-operations-footprint.png) |

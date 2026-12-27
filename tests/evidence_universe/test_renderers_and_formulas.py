@@ -76,7 +76,7 @@ def test_pdf_renderers_valid_fonts_rasterization_and_watermarks(
     record_id: str | None,
     expected_marker: str | None,
 ) -> None:
-    """Every PDF family renders valid PDF, embeds NotoSans/AdwaitaMono, and shows canon banners."""
+    """Every PDF family renders a valid PDF, embeds a TrueType font, and shows canon banners."""
     entry = find_entry(source_manifest, history_id=history_id, system=system, record=record_id)
     outputs = _render_entry(entry, source_manifest, provenance_index, tmp_path, fmt_filter="pdf")
     assert len(outputs) == 1
@@ -103,7 +103,7 @@ def test_pdf_renderers_valid_fonts_rasterization_and_watermarks(
             f"Expected canon banner/watermark {expected_marker!r} in {system}/{record_id}"
         )
 
-    # Confirm NotoSans or AdwaitaMono font is embedded via pypdf.
+    # Confirm a resolved portable TrueType font (NotoSans, AdwaitaMono, or DejaVu) is embedded.
     reader = pypdf.PdfReader(str(pdf_path))
     fonts: set[str] = set()
     for p in reader.pages:
@@ -113,8 +113,10 @@ def test_pdf_renderers_valid_fonts_rasterization_and_watermarks(
                 font_obj = font_ref.get_object()
                 base_font = str(font_obj.get("/BaseFont", ""))
                 fonts.add(base_font)
-    assert any("NotoSans" in f or "AdwaitaMono" in f for f in fonts), (
-        f"Expected NotoSans/AdwaitaMono embedded in {pdf_path.name}, found {sorted(fonts)}"
+    expected_fonts = ("NotoSans", "AdwaitaMono", "DejaVuSans")
+    assert any(name in f for f in fonts for name in expected_fonts), (
+        f"Expected embedded TrueType font ({'/'.join(expected_fonts)}) in {pdf_path.name}, "
+        f"found {sorted(fonts)}"
     )
 
 

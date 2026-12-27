@@ -6,7 +6,7 @@ This is a concrete dataset for one separately labelled reconstructed invoice: `I
 
 ## Preserved accounting evidence
 
-The [pinned packet source](https://github.com/akaper275/SABLEHARBOR/blob/59201ccfa6a302e19c766694b3160fe8e9b942a4/docs/finance/evidence/SH-FIN-HUMAN-001/source.json) has SHA-256 `c4833cfc6f28db6cd3edcae761b0e2d8f463a20de79f1d6fd5b0c517f8f829b7` at commit `59201ccfa6a302e19c766694b3160fe8e9b942a4`. Its native origin is business-operations-v1.0.0, source `57cfa1b1c483ccf1f8b15d82c4cbdadbeef8063e`; the proposal records release and member hashes. The packet commit is provenance for these extracted rows, not an assertion about its approval state.
+The [pinned packet source](https://github.com/SquirmyWormy275/SABLEHARBOR/blob/59201ccfa6a302e19c766694b3160fe8e9b942a4/docs/finance/evidence/SH-FIN-HUMAN-001/source.json) has SHA-256 `c4833cfc6f28db6cd3edcae761b0e2d8f463a20de79f1d6fd5b0c517f8f829b7` at commit `59201ccfa6a302e19c766694b3160fe8e9b942a4`. Its native origin is business-operations-v1.0.0, source `57cfa1b1c483ccf1f8b15d82c4cbdadbeef8063e`; the proposal records release and member hashes. The packet commit is provenance for these extracted rows, not an assertion about its approval state.
 
 - Original invoice amount: **USD 1,740,000.0000**; source issue month **1**; source due date **February 28, 2027**.
 - Contract FF-003: 140 seats, 12-month initial term, monthly subscription USD 145,000. Source invoice amount remains unchanged.
