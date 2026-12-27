@@ -24,7 +24,10 @@ dev = [
   "markdown-it-py==4.3.0",
   "mypy>=1.11,<3",
   "openpyxl>=3.1,<4",
+  "pillow>=10,<14",
+  "pypdfium2>=4,<6",
   "pytest>=9.0.3,<10",
+  "reportlab>=4,<6",
   "ruff>=0.6,<1",
   "types-PyYAML>=6,<7"
 ]
