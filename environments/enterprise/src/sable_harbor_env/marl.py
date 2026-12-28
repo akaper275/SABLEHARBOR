@@ -342,6 +342,7 @@ def pettingzoo_aec_env(**kwargs: Any):
                 self._was_dead_step(action)
                 return
             self._env.step(int(action), seat=agent)
+            self._cumulative_rewards[agent] = 0.0
             self.rewards = dict(self._env.rewards)
             self._accumulate_rewards()
             self.terminations = dict(self._env.terminations)
