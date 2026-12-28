@@ -5,6 +5,7 @@ from alembic.config import Config
 from alembic.script import ScriptDirectory
 from sqlalchemy import Engine, create_engine, event, text
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 ALEMBIC_INI = REPOSITORY_ROOT / "alembic.ini"
@@ -46,6 +47,10 @@ def build_engine(url: str | None = None) -> Engine:
                 cursor.close()
 
     return engine
+
+
+def session_for(engine: Engine) -> Session:
+    return Session(engine)
 
 
 def required_schema_head(config: Config | None = None) -> str:
