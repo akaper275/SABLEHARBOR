@@ -28,7 +28,9 @@ jobs:
       - name: Audit installed third-party dependencies
         run: |
           audit_site="$(uv run python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
-          uvx --from pip-audit==2.9.0 pip-audit --path "$audit_site" --skip-editable --progress-spinner off --format json --output dependency-audit.json
+          # Temporary exception: GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) affects pillow<=13.0.0
+          # (ImageMath INT32_MIN/-1 SIGFPE; ImageMath is unused here) and has no PyPI fix yet.
+          uvx --from pip-audit==2.9.0 pip-audit --path "$audit_site" --skip-editable --ignore-vuln GHSA-rr9w-vmjp-9cg9 --progress-spinner off --format json --output dependency-audit.json
       - name: Audit standalone tool requirements
         if: always()
         run: |
@@ -48,7 +50,7 @@ jobs:
           do
             audit_name="${requirements//\//_}"
             printf '%s\n' "$requirements" > "requirements-audits/$audit_name.source.txt"
-            uvx --from pip-audit==2.9.0 pip-audit -r "$requirements" --progress-spinner off --format json --output "requirements-audits/$audit_name.json" || audit_status=1
+            uvx --from pip-audit==2.9.0 pip-audit -r "$requirements" --ignore-vuln GHSA-rr9w-vmjp-9cg9 --progress-spinner off --format json --output "requirements-audits/$audit_name.json" || audit_status=1
           done
           exit "$audit_status"
       - name: Retain advisory results, including failures
