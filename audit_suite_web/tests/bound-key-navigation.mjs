@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -81,6 +82,19 @@ const engagement = {
 };
 const code = `import React from 'react';import {createRoot} from 'react-dom/client';import Key from '${join(repo, "src/BoundInstructorKey.tsx")}';const bound=${JSON.stringify(bound)}, engagement=${JSON.stringify(engagement)};window.calls=0;window.fetch=async()=>{window.calls++;if(window.hold)await new Promise(r=>window.release=r);return {ok:true,json:async()=>bound};};const root=createRoot(document.getElementById('app'));window.draw=(allowed=true,revision=2)=>root.render(<Key engagement={{...engagement,revision,permissions:allowed?['instruct']:['learn']}} viewerId={allowed?'INSTRUCTOR':'LEARNER'}/>);window.draw();`;
 await build({
+  plugins: [
+    {
+      name: "exact-case-relative-files",
+      setup(b) {
+        b.onResolve({ filter: /^\./ }, (a) => {
+          for (const suffix of ["", ".ts", ".tsx", ".js", ".jsx", ".json"]) {
+            const path = resolve(a.resolveDir, a.path + suffix);
+            if (existsSync(path)) return { path };
+          }
+        });
+      },
+    },
+  ],
   resolveExtensions: [".ts", ".tsx", ".js", ".jsx", ".json"],
   stdin: { contents: code, resolveDir: repo, loader: "tsx" },
   bundle: true,
@@ -102,6 +116,11 @@ try {
   await page.goto("file://" + join(temp, "index.html"));
   const index = page.getByRole("region", { name: "Authored issue index" }),
     list = page.getByRole("list", { name: "Matching bound originals" });
+  assert.equal(await index.count(), 0);
+  assert.equal(await page.evaluate(() => window.calls), 0);
+  await page
+    .getByRole("button", { name: "Reveal bound answer key", exact: true })
+    .click();
   await index.waitFor();
   assert.equal(await list.getByRole("button").count(), 10);
   await page.getByRole("button", { name: "Next sources", exact: true }).focus();
@@ -110,7 +129,11 @@ try {
   await page.getByLabel("Find bound source", { exact: true }).fill("R55");
   await page.getByText("Page 1 of 1", { exact: true }).waitFor();
   assert.equal(await list.getByRole("button").count(), 1);
-  await index.getByRole("button").nth(1).focus();
+  await index
+    .getByRole("list", { name: "Matching authored issues" })
+    .getByRole("button")
+    .nth(1)
+    .focus();
   await page.keyboard.press("Enter");
   await page.getByRole("heading", { name: "ISSUE1", exact: true }).waitFor();
   assert.equal(
@@ -157,6 +180,9 @@ try {
     window.hold = true;
     window.draw(true, 3);
   });
+  await page
+    .getByRole("button", { name: "Reveal bound answer key", exact: true })
+    .click();
   await page
     .getByText("Loading protected engagement binding…", { exact: true })
     .waitFor();

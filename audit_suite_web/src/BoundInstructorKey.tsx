@@ -69,11 +69,12 @@ function BoundExplorer({
   onReferenceLegacy?: (id: string) => void;
 }) {
   const [response, setResponse] = useState<BoundResponse | null>(null),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [revealed, setRevealed] = useState(false);
   const allowed = e.permissions?.includes("instruct");
   useEffect(() => {
     let cancelled = false;
-    if (!allowed) return;
+    if (!allowed || !revealed) return;
     void request<BoundResponse>(
       `/api/engagements/${encodeURIComponent(e.id)}/instructor-binding`,
     )
@@ -91,8 +92,22 @@ function BoundExplorer({
     return () => {
       cancelled = true;
     };
-  }, [e.id, allowed]);
+  }, [e.id, allowed, revealed]);
   if (!allowed) return <p>Instructor access is required.</p>;
+  if (!revealed)
+    return (
+      <section className="bound-key" aria-label="Engagement-bound explanation">
+        <span className="badge">INSTRUCTOR ONLY · ANSWER KEY</span>
+        <h2>Engagement-bound explanation</h2>
+        <p>
+          Bound scenario interpretations and expectations are hidden until you
+          explicitly reveal them.
+        </p>
+        <button type="button" onClick={() => setRevealed(true)}>
+          Reveal bound answer key
+        </button>
+      </section>
+    );
   if (error)
     return (
       <section className="bound-key" aria-label="Bound instructor explanation">

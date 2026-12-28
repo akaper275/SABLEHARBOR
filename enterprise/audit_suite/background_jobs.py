@@ -16,8 +16,24 @@ from pathlib import Path
 
 from .store import DomainError, canonical, digest
 
+ALL_PERMISSIONS = {"learn", "review", "instruct"}
 PERMISSIONS = {"learn", "instruct"}
-COMMAND_KINDS = frozenset({"meeting.message", "company.census.collect"})
+COMMAND_KINDS = frozenset(
+    {
+        "meeting.message",
+        "company.census.collect",
+        "review.experimental",
+        "scenario.custom.author",
+        "scenario.custom.edit",
+    }
+)
+COMMAND_PERMISSIONS = {
+    "meeting.message": {"learn", "instruct"},
+    "company.census.collect": {"learn", "instruct"},
+    "review.experimental": {"learn", "review", "instruct"},
+    "scenario.custom.author": {"instruct"},
+    "scenario.custom.edit": {"instruct"},
+}
 ERRORS = {
     "CONSULTATION_DELAYED": "The referred meeting is scheduled for a later simulated time. "
     "Inspect its schedule and explicitly resubmit after advancing the clock.",
@@ -37,6 +53,10 @@ ERRORS = {
     "INFERENCE_TIMEOUT": (
         "The local model exceeded its configured wait. No reply was saved. "
         "Inspect the engagement before explicitly retrying; model computation may repeat."
+    ),
+    "INFERENCE_UNAVAILABLE": (
+        "The local model is unavailable or not configured. "
+        "Inspect local inference readiness before deciding whether to retry."
     ),
     "INVALID_COMMAND": "The original command is invalid. Correct it and submit a new command.",
     "INTEGRITY": "The retained command does not match its original digest.",
@@ -146,14 +166,29 @@ class BackgroundJobs:
                 fcntl.flock(fd, fcntl.LOCK_UN)
             os.close(fd)
 
-    def _authorize(self, actor, engagement):
-        if self.engine.store.membership(actor, engagement) not in PERMISSIONS:
-            raise DomainError("Current learner or instructor access required", status=403)
+    def _authorize(self, actor, engagement, *, kind=None):
+        membership = self.engine.store.membership(actor, engagement)
+        allowed = COMMAND_PERMISSIONS.get(kind, set()) if kind is not None else ALL_PERMISSIONS
+        if membership not in allowed:
+            raise DomainError(
+                "Current engagement membership cannot access this background command",
+                status=403,
+            )
+        return membership
 
     def supported_commands(self):
         return [
             "meeting.message",
             *(["company.census.collect"] if self.engine.company_store is not None else []),
+            *(
+                [
+                    "review.experimental",
+                    "scenario.custom.author",
+                    "scenario.custom.edit",
+                ]
+                if self.engine.inference_config is not None
+                else []
+            ),
         ]
 
     @staticmethod
@@ -180,15 +215,20 @@ class BackgroundJobs:
         )
 
     @staticmethod
-    def _public(row):
+    def _kind(row):
         try:
             kind = json.loads(row["command"])["kind"]
             if kind not in COMMAND_KINDS:
                 raise ValueError()
+            return kind
         except (KeyError, TypeError, ValueError):
             raise DomainError(
                 "Stored job command unavailable", code="INTEGRITY", status=500
             ) from None
+
+    @staticmethod
+    def _public(row):
+        kind = BackgroundJobs._kind(row)
         fields = (
             "id",
             "status",
@@ -216,6 +256,8 @@ class BackgroundJobs:
             or len(canonical(command)) > 50000
         ):
             raise DomainError("Exact bounded supported background command required")
+        kind = command["kind"]
+        self._authorize(actor, engagement, kind=kind)
         fingerprint = digest(command)
         self.engine.store._validate_command(command)
         with self._db() as db:
@@ -228,9 +270,13 @@ class BackgroundJobs:
                     raise DomainError(
                         "Command ID already used", code="IDEMPOTENCY_CONFLICT", status=409
                     )
-                return self._public(dict(prior))
+                prior_row = dict(prior)
+                self._authorize(actor, engagement, kind=self._kind(prior_row))
+                return self._public(prior_row)
         # This checks command syntax, current authorization and committed replay first.
-        replay = self.engine.store.preflight(actor, engagement, command, permissions=PERMISSIONS)
+        replay = self.engine.store.preflight(
+            actor, engagement, command, permissions=COMMAND_PERMISSIONS[kind]
+        )
         with self._db() as db:
             db.execute("BEGIN IMMEDIATE")
             prior = db.execute(
@@ -278,7 +324,9 @@ class BackgroundJobs:
     def read(self, actor, engagement, job_id):
         self._authorize(actor, engagement)
         with self._db() as db:
-            return self._public(self._row(db, actor, engagement, job_id))
+            row = self._row(db, actor, engagement, job_id)
+        self._authorize(actor, engagement, kind=self._kind(row))
+        return self._public(row)
 
     def input(self, actor, engagement, job_id):
         """Explicit authorized inspection of the original command, never inference context."""
@@ -288,18 +336,19 @@ class BackgroundJobs:
         command = json.loads(row["command"])
         if digest(command) != row["command_digest"] or command.get("kind") not in COMMAND_KINDS:
             raise DomainError("Retained job input integrity failure", code="INTEGRITY", status=500)
-        self._authorize(actor, engagement)
+        self._authorize(actor, engagement, kind=command["kind"])
         return command
 
     def listing(self, actor, engagement):
-        self._authorize(actor, engagement)
+        membership = self._authorize(actor, engagement)
         with self._db() as db:
             rows = db.execute(
                 "SELECT * FROM jobs WHERE actor=? AND engagement=? "
                 "ORDER BY created_at DESC LIMIT 100",
                 (actor, engagement),
             ).fetchall()
-        return [self._public(dict(row)) for row in rows]
+        items = [self._public(dict(row)) for row in rows]
+        return [item for item in items if membership in COMMAND_PERMISSIONS[item["kind"]]]
 
     def _reserve_worker(self):
         # A store retains its initially configured capacity across processes/restarts.
@@ -364,8 +413,12 @@ class BackgroundJobs:
             try:
                 self._authorize(actor, engagement)
                 command = json.loads(row["command"])
-                if digest(command) != row["command_digest"]:
+                if (
+                    digest(command) != row["command_digest"]
+                    or command.get("kind") not in COMMAND_KINDS
+                ):
                     raise DomainError("Command digest differs", code="INTEGRITY", status=500)
+                self._authorize(actor, engagement, kind=command["kind"])
                 if self.execution_guard is not None:
                     self.execution_guard(actor, engagement)
                 result = self.engine.command(actor, engagement, command)
@@ -386,12 +439,16 @@ class BackgroundJobs:
                     "SOURCE_CENSUS_UNAVAILABLE",
                 }:
                     status, error = "FAILED", exc.code
+                elif getattr(exc, "code", None) == "INTEGRITY":
+                    status, error = "FAILED", "INTEGRITY"
+                elif exc.code == "INFERENCE_UNAVAILABLE" or (
+                    exc.status == 503 and exc.code in {None, "INVALID", "INFERENCE_UNAVAILABLE"}
+                ):
+                    status, error = "FAILED", "INFERENCE_UNAVAILABLE"
                 elif exc.status == 409:
                     status, error = "CONFLICTED", "REVISION_CONFLICT"
                 elif exc.status in {401, 403, 404}:
                     status, error = "FAILED", "ACCESS_DENIED"
-                elif getattr(exc, "code", None) == "INTEGRITY":
-                    status, error = "FAILED", "INTEGRITY"
                 elif exc.status in {400, 422}:
                     status, error = "FAILED", "INVALID_COMMAND"
                 else:
@@ -411,6 +468,7 @@ class BackgroundJobs:
         with self._db() as db:
             db.execute("BEGIN IMMEDIATE")
             row = self._row(db, actor, engagement, job_id)
+            self._authorize(actor, engagement, kind=self._kind(row))
             if (
                 type(observed_job_revision) is not int
                 or observed_job_revision != row["job_revision"]

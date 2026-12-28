@@ -463,6 +463,19 @@ try {
   const region = page.getByRole("region", {
     name: "Protected instructor source archive",
   });
+  if (await region.count())
+    throw Error("Instructor archive auto-revealed on Auditor workpapers");
+  await enter(page.getByRole("tab", { name: /Instructor desk/ }));
+  if (
+    await region.getByRole("button", { name: keyEntry.id, exact: true }).count()
+  )
+    throw Error("Instructor archive auto-fetched before explicit reveal");
+  await enter(
+    page.getByRole("button", {
+      name: "Reveal instructor source archive",
+      exact: true,
+    }),
+  );
   await region.waitFor();
   await enter(region.getByRole("button", { name: keyEntry.id, exact: true }));
   const graph = page.getByRole("region", {

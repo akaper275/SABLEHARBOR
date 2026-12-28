@@ -178,11 +178,18 @@ export function WorkStatus({
   }
   if (!allowed) return null;
   return (
-    <details className="panel work-status">
+    <details
+      className="panel work-status"
+      onToggle={(event) => {
+        if (event.currentTarget.open && !visibleReport && !busy && !error) {
+          void check();
+        }
+      }}
+    >
       <summary>Recorded work and open dependencies</summary>
-      <p>
-        See what is recorded for each scoped control. Collected files and
-        completed tasks do not establish effectiveness.
+      <p className="hint">
+        Recorded status per scoped control. Collected files and completed tasks
+        do not establish effectiveness.
       </p>
       <button disabled={busy} onClick={() => void check()}>
         {busy ? "Checking recorded work…" : "Check work status"}
@@ -220,11 +227,14 @@ export function WorkStatus({
                   Byte counts unavailable; no zero count or success is implied.
                 </p>
               )}
-              <p>
-                This checks retained copy bytes at this engagement revision. It
-                does not check company source freshness, population
-                completeness, procedure sufficiency or audit credit.
-              </p>
+              <details className="limits-disclosure">
+                <summary>Integrity check limits</summary>
+                <p>
+                  This checks retained copy bytes at this engagement revision. It
+                  does not check company source freshness, population
+                  completeness, procedure sufficiency or audit credit.
+                </p>
+              </details>
             </section>
           )}
           <p>
