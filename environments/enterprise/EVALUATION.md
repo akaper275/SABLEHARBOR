@@ -84,7 +84,11 @@ python environments/enterprise/examples/tpa_benchmark.py \
   --output /tmp/tpa-benchmark-v1.json
 ```
 
-## Optional-capital abstention policy (December 17, 2026)
+## Optional-capital abstention policy (historical v0.3.1, December 17, 2026)
+
+Preserved historical **v0.3.1** (`unified-company-world-1`) study; frozen
+checkpoints, source hashes, and retained archives belong to that runtime and
+remain unchanged alongside **v0.5.0**.
 
 The [frozen optional-capital abstention comparison](results/unified-capital-abstention-v1/README.md)
 improves original published delayed-cash completion **177/180 → 180/180** and
@@ -94,7 +98,11 @@ with legal BEGIN. This explicit prior is not learned improvement or investment
 discrimination; all terminal-cash/output regressions and independent replay are
 retained. Original default policies and historical studies remain unchanged.
 
-## Opt-in Cradle capture rule (December 17, 2026)
+## Opt-in Cradle capture rule (historical v0.3.1, December 17, 2026)
+
+Preserved historical **v0.3.1** (`whole-company-world-2`) study; frozen
+checkpoints, source hashes, and retained archives belong to that runtime and
+remain unchanged alongside **v0.5.0**.
 
 The [frozen opt-in Cradle capture comparison](results/whole-company-capture-v1/README.md)
 improves Cradle output, seven-line output and return in all 12 matched cells on
@@ -102,7 +110,11 @@ the original published population and a fresh holdout, with unchanged original
 Q tables and 360/360 completion. All business regressions, additional steps and
 unseen-state increases are retained; this is an explicit scheduling rule.
 
-## Pooled proposal decisions on a fresh operating holdout (December 17, 2026)
+## Pooled proposal decisions on a fresh operating holdout (historical v0.3.1, December 17, 2026)
+
+Preserved historical **v0.3.1** (`unified-company-world-1`) study; frozen
+checkpoints, source hashes, and retained archives belong to that runtime and
+remain unchanged alongside **v0.5.0**.
 
 The [frozen pooled-MC study](results/unified-state-pool-v1/README.md) completes
 **180/180 policy evaluations versus 179/180** for original MC on untouched
@@ -120,7 +132,11 @@ commands. Each training seed reuses the same cases; no statistical superiority,
 old published-case repair or enterprise transfer is claimed. The default runtime
 and every earlier frozen benchmark remain unchanged.
 
-## Opt-in progress-tie policy (December 17, 2026)
+## Opt-in progress-tie policy (historical v0.3.1, December 17, 2026)
+
+Preserved historical **v0.3.1** (`unified-company-world-1`) study; frozen
+checkpoints, source hashes, and retained archives belong to that runtime and
+remain unchanged alongside **v0.5.0**.
 
 The [frozen matched comparison](results/unified-progress-v1/README.md) adds an
 observation-only tie rule over unchanged first-visit MC checkpoints. Return

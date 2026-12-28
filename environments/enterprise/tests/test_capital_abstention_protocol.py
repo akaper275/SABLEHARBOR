@@ -1,7 +1,11 @@
 """Preflight refuses changed identities before any final case."""
 
 import copy
+import gzip
 import importlib.util
+import json
+import random
+import shutil
 from pathlib import Path
 
 import pytest
@@ -18,13 +22,61 @@ def benchmark(monkeypatch):
     return module
 
 
-def test_all_three_identities_and_population_preflight(benchmark):
-    protocol = benchmark.read(benchmark.DEFAULT / "freeze.json")
-    checkpoints = benchmark.preflight(protocol, benchmark.DEFAULT)
+def _current_runtime_fixture(benchmark, monkeypatch, tmp_path):
+    body = benchmark.U.unified_example()
+    world = benchmark.U.Episode(body, "PUBLIC-UNIFIED", benchmark.PERIODS, 0)
+    payloads = {}
+    expected = {}
+    for seed in ("0", "17", "42"):
+        cp_body = {
+            "format": benchmark.U.FORMAT,
+            "version": benchmark.U.VERSION,
+            "scenario_key": "PUBLIC-UNIFIED",
+            "periods": benchmark.PERIODS,
+            "binding": world.binding,
+            "training_seed": int(seed),
+            "training_episodes": 200,
+            "method": "first_visit_mc",
+            "q": {},
+        }
+        cp = {**cp_body, "sha256": benchmark.U.E.digest(cp_body)}
+        member = f"artifacts/first_visit_mc-seed{seed}-episodes200.json.gz"
+        payloads[member] = gzip.compress(json.dumps(cp).encode(), mtime=0)
+        expected[seed] = cp["sha256"]
+
+    selection = benchmark.read(benchmark.DEFAULT / "development-selection.json")
+    selection["population"]["training_operating_seeds"] = {
+        str(seed): [
+            random.Random(f"{benchmark.U.VERSION}:{seed}:{i}").randrange(2**31) for i in range(200)
+        ]
+        for seed in (0, 17, 42)
+    }
+    (tmp_path / "development-selection.json").write_text(json.dumps(selection, indent=2) + "\n")
+    shutil.copyfile(
+        benchmark.DEFAULT / "static-vote-collapse.json",
+        tmp_path / "static-vote-collapse.json",
+    )
+    monkeypatch.setattr(benchmark, "retained_payloads", lambda: payloads)
+    monkeypatch.setattr(benchmark, "EXPECTED", expected)
+    return benchmark.freeze(tmp_path), tmp_path
+
+
+def test_all_three_identities_and_population_preflight(benchmark, monkeypatch, tmp_path):
+    historical = benchmark.read(benchmark.DEFAULT / "freeze.json")
+    assert historical["sha256"] == benchmark.U.E.digest(
+        {k: v for k, v in historical.items() if k != "sha256"}
+    )
+    assert set(historical["checkpoints"]) == {"0", "17", "42"}
+    assert historical["population_overlap"] == []
+    assert historical["final_operating_seeds"]["published"] == list(range(9000, 9030))
+    assert historical["final_operating_seeds"]["fresh_holdout"] == list(
+        range(2130000000, 2130000060)
+    )
+
+    protocol, directory = _current_runtime_fixture(benchmark, monkeypatch, tmp_path)
+    checkpoints = benchmark.preflight(protocol, directory)
     assert set(checkpoints) == {"0", "17", "42"}
     assert protocol["population_overlap"] == []
-    assert protocol["final_operating_seeds"]["published"] == list(range(9000, 9030))
-    assert protocol["final_operating_seeds"]["fresh_holdout"] == list(range(2130000000, 2130000060))
 
 
 def test_changed_last_checkpoint_refused_before_evaluation(benchmark, monkeypatch, tmp_path):
@@ -39,9 +91,10 @@ def test_changed_last_checkpoint_refused_before_evaluation(benchmark, monkeypatc
 
 
 @pytest.mark.parametrize("field", ["source", "final_operating_seeds", "checkpoints"])
-def test_rehashed_changed_freeze_refused(benchmark, field):
-    protocol = copy.deepcopy(benchmark.read(benchmark.DEFAULT / "freeze.json"))
-    protocol[field] = {}
-    protocol["sha256"] = benchmark.U.E.digest({k: v for k, v in protocol.items() if k != "sha256"})
+def test_rehashed_changed_freeze_refused(benchmark, monkeypatch, tmp_path, field):
+    protocol, directory = _current_runtime_fixture(benchmark, monkeypatch, tmp_path)
+    tampered = copy.deepcopy(protocol)
+    tampered[field] = {}
+    tampered["sha256"] = benchmark.U.E.digest({k: v for k, v in tampered.items() if k != "sha256"})
     with pytest.raises(ValueError, match="Frozen source"):
-        benchmark.preflight(protocol, benchmark.DEFAULT)
+        benchmark.preflight(tampered, directory)
