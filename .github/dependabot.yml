@@ -75,3 +75,17 @@ updates:
     directory: "/audit_suite_web"
     patterns: ["*"]
     multi-ecosystem-group: "weekly-dependencies"
+
+  # Preserved before-snapshots under */dependency-successors/ must never be
+  # updated in place by Dependabot (neither version updates nor security
+  # updates). Scope strictly to the successor snapshot directories so live
+  # requirements*.txt files keep Dependabot security updates enabled.
+  - package-ecosystem: "pip"
+    directories:
+      - "/docs/legal/gap-instruments/dependency-successors"
+      - "/tools/documents/dependency-successors/*"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+    ignore:
+      - dependency-name: "*"
