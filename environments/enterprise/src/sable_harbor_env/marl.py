@@ -353,4 +353,7 @@ def pettingzoo_aec_env(**kwargs: Any):
         def render(self):
             return str(self._env.world.observation())
 
+        def close(self):
+            pass
+
     return _SableHarborAECEnv(**kwargs)
