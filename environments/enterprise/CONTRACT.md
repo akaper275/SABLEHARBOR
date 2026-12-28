@@ -1,8 +1,12 @@
 # CompanyWorkflow-v1 contract
 
-Package 0.2.0; environment `SableHarbor/CompanyWorkflow-v1`; generator, observation,
-transition and reward semantics are pinned by `company-world-1`. The retained
+Package 0.5.0 (retaining `SableHarbor/CompanyWorkflow-v1` unchanged); generator, observation,
+transition and reward semantics for this workflow are pinned by `company-world-1`. The retained
 [InvoiceReview-v0 protocol](INVOICE_CONTRACT.md) uses `/v1`; this contract uses `/v2`.
+See [WHOLE_COMPANY.md](WHOLE_COMPANY.md) for `/v3` (`whole-company-world-4`),
+[UNIFIED_COMPANY.md](UNIFIED_COMPANY.md) for `unified-company-world-3`, and
+[DELIVERY.md](DELIVERY.md) for TPA `/v4` (`tpa-suite-1`), `EnterpriseToolEnv` `/v5`
+(`sable-tool-env-1`), and `sable-mcp`.
 
 ## Commands and effects
 

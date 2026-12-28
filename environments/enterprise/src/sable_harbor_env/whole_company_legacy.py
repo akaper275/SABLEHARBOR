@@ -9,36 +9,25 @@ execute another seat's command. These are not independent real-world identities.
 from __future__ import annotations
 
 import copy
-import random
 
+from ._whole_company_legacy_base import (
+    BOOKS,
+    DONE,
+    HELD,
+    LINES,
+    OPEN,
+    fork_world,
+    generate_base_facts,
+    post_journal_entry,
+    reperform_journals,
+    replay_world,
+)
+from ._whole_company_legacy_base import V1_ACCOUNTS as ACCOUNTS
+from ._whole_company_legacy_base import V1_FACTS as FACTS
+from ._whole_company_legacy_base import require as _require
 from .engine import digest
 
 VERSION = "whole-company-world-1"
-LINES = (
-    "foundry-field",
-    "atlas-meridian",
-    "willow",
-    "project-cradle",
-    "pale-sun",
-    "american-resource-utility",
-    "advisory",
-)
-# Simplified synthetic posting routes. Other entity books remain represented,
-# but no unsupported transactions are manufactured for them.
-BOOKS = ("SHI", "SHIH", "PS", "RWH", "ARU", "BST")
-ACCOUNTS = (
-    "cash",
-    "equity",
-    "receivable",
-    "payable",
-    "inventory",
-    "revenue",
-    "expense",
-    "intercompany_receivable",
-    "intercompany_payable",
-    "internal_revenue",
-    "internal_expense",
-)
 ROLES = {
     "request": "coordinator",
     "budget": "board",
@@ -72,53 +61,10 @@ ROLES = {
     "wait": "coordinator",
 }
 ACTIONS = tuple(ROLES)
-FACTS = (
-    "freight_allowed",
-    "mine_allowed",
-    "willow_qualified",
-    "atlas_rights",
-    "cradle_available",
-    "assay_pass",
-    "matter_allowed",
-    "value_accepted",
-    "supplier_units",
-    "unit_cost",
-    "freight_fee",
-    "foundry_fee",
-    "atlas_fee",
-    "mine_fee",
-    "cradle_fee",
-    "advisory_fee",
-    "experiment_cost",
-    "payroll_cost",
-)
-OPEN = 0
-DONE = 1
-HELD = 2
-
-
-def _require(condition, reason):
-    if not condition:
-        raise ValueError(reason)
 
 
 def _facts(seed, split, period):
-    rng = random.Random(f"{VERSION}:{seed}:{split}:{period}")
-    odds = 0.65 if split == "stress" else 0.85
-    facts = {name: int(rng.random() < odds) for name in FACTS[:8]}
-    for name, low, high in (
-        ("supplier_units", 4, 8),
-        ("unit_cost", 100, 200),
-        ("freight_fee", 500, 900),
-        ("foundry_fee", 900, 1500),
-        ("atlas_fee", 600, 1000),
-        ("mine_fee", 500, 1100),
-        ("cradle_fee", 400, 800),
-        ("advisory_fee", 500, 1200),
-        ("experiment_cost", 100, 200),
-        ("payroll_cost", 200, 400),
-    ):
-        facts[name] = rng.randint(low, high)
+    facts, _, _ = generate_base_facts(VERSION, seed, split, period)
     return facts
 
 
@@ -161,22 +107,17 @@ class WholeCompanyWorld:
         self._latent = _facts(self.seed, self.split, self.month)
 
     def _post(self, book, debit, credit, amount, source):
-        _require(type(amount) is int and amount > 0, "invalid posting amount")
-        _require(debit != credit, "same account")
-        row = self.books[book]
-        _require(credit != "cash" or row["cash"] >= amount, "insufficient cash")
-        row[debit] += amount
-        row[credit] -= amount
-        self.journals.append(
-            {
-                "book": book,
-                "debit": debit,
-                "credit": credit,
-                "amount": amount,
-                "source": source,
-                "month": self.month,
-                "tick": self.tick,
-            }
+        post_journal_entry(
+            self.books,
+            self.journals,
+            book=book,
+            debit=debit,
+            credit=credit,
+            amount=amount,
+            source=source,
+            month=self.month,
+            tick=self.tick,
+            allow_zero=False,
         )
 
     def _bill(self, book, amount, source):
@@ -397,10 +338,7 @@ class WholeCompanyWorld:
 
     def invariants(self):
         # Reperform each book from the opening state and retained journal rows.
-        rebuilt = copy.deepcopy(self.opening)
-        for j in self.journals:
-            rebuilt[j["book"]][j["debit"]] += j["amount"]
-            rebuilt[j["book"]][j["credit"]] -= j["amount"]
+        rebuilt = reperform_journals(self.opening, self.journals)
         return {
             "balanced": all(sum(row.values()) == 0 for row in self.books.values()),
             "journal_reperformance": rebuilt == self.books,
@@ -505,21 +443,11 @@ class WholeCompanyWorld:
 
 
 def replay(record):
-    _require(record.get("version") == VERSION, "incompatible version")
-    world = WholeCompanyWorld(record["seed"], record["split"], record["periods"])
-    for event in record["events"]:
-        world.step(event["action"], actor=event["actor"])
-    _require(world.export() == record, "replay mismatch")
-    return world
+    return replay_world(record, VERSION, WholeCompanyWorld, use_edition=False)
 
 
 def fork(record, step):
-    replay(record)
-    _require(type(step) is int and 0 <= step <= len(record["events"]), "invalid fork")
-    world = WholeCompanyWorld(record["seed"], record["split"], record["periods"])
-    for event in record["events"][:step]:
-        world.step(event["action"], actor=event["actor"])
-    return world
+    return fork_world(record, step, VERSION, WholeCompanyWorld, replay_fn=replay, use_edition=False)
 
 
 def reference_action(obs):

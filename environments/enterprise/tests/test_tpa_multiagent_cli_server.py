@@ -35,8 +35,14 @@ def test_client_response_modes_and_continuous_monitor(client_mode):
             client_mode=client_mode,
         )
     )
+    fulfillment_statuses: list[str] = []
     while not ep.terminated:
-        ep.step(reference_auditor_action(ep.observation()))
+        step_res = ep.step(reference_auditor_action(ep.observation()))
+        if "client_fulfillment" in step_res["info"]:
+            fulfillment_statuses.append(step_res["info"]["client_fulfillment"])
+    if client_mode == "PARTIAL":
+        assert "PARTIAL_STAGED" in fulfillment_statuses
+        assert "FULFILLED" in fulfillment_statuses
     assert ep.grade()["success"] is True
     assert len(ep.monitor.alerts) > 0
     assert replay_tpa(ep.export()).export() == ep.export()

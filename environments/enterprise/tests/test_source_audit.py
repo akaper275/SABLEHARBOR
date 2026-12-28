@@ -37,7 +37,7 @@ def save(root, audit):
 
 def test_reviewed_public_inventory_matches_sources():
     assert verify()["verified_sources"] == 14
-    assert verify()["engine_version"] == "whole-company-world-2"
+    assert verify()["engine_version"] == "whole-company-world-4"
 
 
 def test_markdown_and_python_are_verified(tmp_path):

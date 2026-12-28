@@ -6,7 +6,7 @@ Owner-authorized companion to the accepted facility atlas v0.2.0. It adds capaci
 
 Entry point: [offline workbench](../../geospatial/maps/workbench.html). [Methods, source and commands](../../geospatial/facilities/workbench/README.md). Accepted facility base: `7bc9879fb94dbf999066b8072cc66ec8e05fda0a`.
 
-Acceptance vehicle: [PR #124](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/124). [Versioned release](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/facility-workbench-v1.0.0).
+Acceptance vehicle: [PR #124](https://github.com/akaper275/SABLEHARBOR/pull/124). [Versioned release](https://github.com/akaper275/SABLEHARBOR/releases/tag/facility-workbench-v1.0.0).
 
 - Package: `SABLE_HARBOR_Facility_Workbench_v1.0.0.zip`.
 - Exact packaged source: `474c0ffcfecce49e44976c334e8d113c13c895dd`.

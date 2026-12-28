@@ -186,29 +186,14 @@ Browse the documents below, grouped by folder. Earlier editions remain available
 ## `geospatial/facilities/visitor/v03`
 
 - [V03 visual and preservation review](../../../geospatial/facilities/visitor/v03/QA.md) — MD
-- [Sacramento visitor guide V03 — review draft](../../../geospatial/facilities/visitor/v03/README.md) — MD
-
-## `geospatial/facilities/visitor/v03/artifacts`
-
-- [visitor-map-v03](../../../geospatial/facilities/visitor/v03/artifacts/visitor-map-v03.pdf) — PDF
 
 ## `geospatial/facilities/visitor/v04`
 
 - [V04 review evidence](../../../geospatial/facilities/visitor/v04/QA.md) — MD
-- [Sacramento visitor guide V04 — reference-informed review draft](../../../geospatial/facilities/visitor/v04/README.md) — MD
-
-## `geospatial/facilities/visitor/v04/artifacts`
-
-- [visitor-map-v04](../../../geospatial/facilities/visitor/v04/artifacts/visitor-map-v04.pdf) — PDF
 
 ## `geospatial/facilities/visitor/v05`
 
 - [V05 visual and source review](../../../geospatial/facilities/visitor/v05/QA.md) — MD
-- [Sacramento visitor guide V05 — recomposed review draft](../../../geospatial/facilities/visitor/v05/README.md) — MD
-
-## `geospatial/facilities/visitor/v05/artifacts`
-
-- [visitor-map-v05](../../../geospatial/facilities/visitor/v05/artifacts/visitor-map-v05.pdf) — PDF
 
 ## `geospatial/facilities/visitor/v06`
 

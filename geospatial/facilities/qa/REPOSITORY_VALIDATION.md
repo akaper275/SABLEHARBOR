@@ -48,7 +48,7 @@ Local checks use the repository `.venv` Python 3.12.14. These are local results,
 
 Raw historical failure logs are retained so a reviewer can distinguish observed defects, corrected defects, prerequisites and local environment limits. Only repository-generated public synthetic data and test diagnostics are included.
 
-The root financial/runtime source paths (`tests`, `src`, `pyproject.toml`, `config`, `db`, `enterprise`, `industrial`, `red_wash`) have no differences between the original full-suite test revision and `e44b3e3`. The retained [empty drift log](repo-validation/root-tested-source-drift.log) records that check. Root tests were not redundantly rerun after unrelated atlas edits; final affected geometry, facility and governance/publication gates were rerun.
+The root financial/runtime source paths (`tests`, `src`, `pyproject.toml`, `config`, `db`, `enterprise`, `industrial`, `red_wash`) have no differences between the original full-suite test revision and `e44b3e3`. The retained `empty drift log` (`root-tested-source-drift.log`) records that check. Root tests were not redundantly rerun after unrelated atlas edits; final affected geometry, facility and governance/publication gates were rerun.
 
 ## Final spatial-register acceptance addition
 

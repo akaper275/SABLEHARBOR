@@ -16,4 +16,4 @@ Automated results: four building footprint/height/parapet records reconcile to s
 
 Two same-toolchain builds produced byte-identical SVG/PNG/PDF. Six browser states (comparison, current and previous at desktop 1600 × 1050 and mobile 390 × 844) load all images without horizontal overflow. Direct full-resolution links support inspection beyond reduced mobile previews.
 
-[Review surface](review.html) · [Exact output hashes](MANIFEST.json)
+`Review surface` (`review.html`) · `Exact output hashes` (`MANIFEST.json`)

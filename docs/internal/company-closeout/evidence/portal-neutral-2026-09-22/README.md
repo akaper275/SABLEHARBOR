@@ -7,7 +7,7 @@ not adoption of the portal branch or completion of the company IT gate.
 
 [receipt.json](receipt.json) records timestamps, command, installed packages,
 implementation and test source hashes, exact output hashes, clean tracked status,
-and the claim matrix. [pytest.log](pytest.log) and [pytest.xml](pytest.xml) retain
+and the claim matrix. `pytest.log` (`pytest.log`) and [pytest.xml](pytest.xml) retain
 all outcomes. The warnings concern Starlette's httpx TestClient and AnyIO's
 BlockingPortal alias; no test failed or skipped.
 

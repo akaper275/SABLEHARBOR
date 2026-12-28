@@ -1,8 +1,20 @@
 name: Legal gap instruments
 on:
   pull_request:
+    paths:
+      - docs/legal/gap-instruments/**
+      - tools/legal_gaps/**
+      - tools/documents/approval_guard.py
+      - tests/publications/test_legal_*
+      - .github/workflows/legal-gap-instruments.yml
   push:
     branches: [main]
+    paths:
+      - docs/legal/gap-instruments/**
+      - tools/legal_gaps/**
+      - tools/documents/approval_guard.py
+      - tests/publications/test_legal_*
+      - .github/workflows/legal-gap-instruments.yml
 permissions:
   contents: read
 concurrency:
@@ -10,8 +22,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   validate:
-    runs-on: ubuntu-24.04  # pinned: ubuntu-26.04 lacks Playwright and bwrap AppArmor support
-    timeout-minutes: 240
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

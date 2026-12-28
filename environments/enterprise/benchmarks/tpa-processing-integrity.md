@@ -1,5 +1,7 @@
 # TPA Processing Integrity Benchmark (`tpa-processing-integrity-v1`)
 
+> **Historical v0.4.0 card:** See [RESULTS_TABLE.md](RESULTS_TABLE.md) / [`v0.5.0-benchmark.json`](../results/v0.5.0-benchmark.json) for current v0.5.0 results; run `git checkout environment-v0.4.0` before reproducing `--freeze-from`.
+
 **Evaluates an auditor agent on journal completeness, cutoff, and service revenue recognition over a three-month examination period.** Grounded directly in Sable Harbor's operational ledger (`CompanyEpisode` journals and deferred-revenue schedules) with CLEAN and injected-deficiency (MESSY) variants.
 
 [Retained results](../results/tpa-benchmark-v1.json) ·

@@ -410,13 +410,15 @@ class TPAExaminationEpisode:
                 # Follow-up request fulfills staged PARTIAL client delivery.
                 self._partial_staged.discard(aid)
                 self.client_policy.followup_requested.add(aid)
-                self.client_policy.fulfill(art_obj, attempt=2)
+                fulfillment = self.client_policy.fulfill(art_obj, attempt=2)
+                self._last_client_fulfillment = fulfillment["status"]
                 art, refusal = self.evidence_store.request(aid, self.tick, extra_delay=0)
                 if art is not None:
                     self.monitor.inspect(art)
                 return 0.02, refusal.value if refusal else None
             if self.client_policy.mode == ClientMode.PARTIAL:
-                self.client_policy.fulfill(art_obj, attempt=1)
+                fulfillment = self.client_policy.fulfill(art_obj, attempt=1)
+                self._last_client_fulfillment = fulfillment["status"]
                 self._partial_staged.add(aid)
                 delay = self.client_policy.extra_delay_for(art_obj)
                 self.evidence_store.request(aid, self.tick, extra_delay=delay)
@@ -567,6 +569,7 @@ class TPAExaminationEpisode:
         spec = self.actions[action]
         invalid = not self._is_legal(spec)
         note: str | None = None
+        self._last_client_fulfillment: str | None = None
         if invalid:
             self.invalid_actions += 1
             reward = -0.15
@@ -636,6 +639,8 @@ class TPAExaminationEpisode:
             "action_mask": obs["action_mask"],
             "replay_hash": self.head,
         }
+        if self._last_client_fulfillment is not None:
+            info["client_fulfillment"] = self._last_client_fulfillment
         if self.terminated:
             info["grade"] = self._last_grade
             info["ground_truth_count"] = len(self._ground_truth)

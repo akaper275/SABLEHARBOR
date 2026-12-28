@@ -86,6 +86,32 @@ def test_mcp_tool_session_jsonrpc():
     assert called["result"]["isError"] is False
     assert env.step_count == 1
 
+    # JSON-RPC 2.0 notifications (no "id") produce no response.
+    assert session.handle_jsonrpc({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None
+    assert session.handle_jsonrpc({"jsonrpc": "2.0", "method": "notifications/cancelled"}) is None
+
+    ping = session.handle_jsonrpc({"jsonrpc": "2.0", "id": 4, "method": "ping"})
+    assert ping == {"jsonrpc": "2.0", "id": 4, "result": {}}
+
+
+def test_mcp_stdio_skips_notification_output(monkeypatch, capsys):
+    import io
+    import json
+
+    from sable_harbor_env import mcp_server
+
+    lines = [
+        json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize"}),
+        json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}),
+        json.dumps({"jsonrpc": "2.0", "id": 2, "method": "ping"}),
+    ]
+    monkeypatch.setattr("sys.stdin", io.StringIO("\n".join(lines) + "\n"))
+    mcp_server.main(["--domain", "company", "--seed", "42"])
+    out_lines = [line for line in capsys.readouterr().out.splitlines() if line.strip()]
+    assert len(out_lines) == 2
+    assert json.loads(out_lines[0])["id"] == 1
+    assert json.loads(out_lines[1]) == {"jsonrpc": "2.0", "id": 2, "result": {}}
+
 
 def test_http_v5_tool_episodes_auth_idempotency_and_fork(tmp_path):
     token = "T" * 40

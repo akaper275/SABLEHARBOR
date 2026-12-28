@@ -88,19 +88,21 @@ The approved J2 PNG files are controlling source artwork. SVGs are vector deriva
 Run the applicable checks before merging changes that touch canon, governance, J2, Alexandria, organization maps, controlled publications, generated catalogs, or public repository safety:
 
 ```bash
-python scripts/validate_governance_j2.py
-python scripts/validate_institutional_catalog.py
-python scripts/validate_organization_maps.py
-python scripts/validate_repository_hygiene.py
-python -m pytest -q
+uv run python scripts/check_public_safety.py
+uv run python scripts/validate_governance_j2.py
+uv run python scripts/validate_institutional_catalog.py
+uv run python scripts/validate_organization_maps.py
+uv run python scripts/validate_reader_navigation.py
+uv run python scripts/validate_repository_hygiene.py
+uv run pytest -q
 git diff --check
 ```
 
 For publication or catalog changes, also run:
 
 ```bash
-python -m tools.company_closeout.publications
-python tools/documents/build_institutional_catalog.py
+uv run python -m tools.company_closeout.publications
+uv run python tools/documents/build_institutional_catalog.py
 git status --short
 ```
 

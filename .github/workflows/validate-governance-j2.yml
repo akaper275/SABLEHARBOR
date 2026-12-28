@@ -33,7 +33,37 @@ on:
       - scripts/validate_business_records.py
       - .github/workflows/validate-governance-j2.yml
   push:
-    branches: [architecture/common-controls-framework-v0.1]
+    branches: [main]
+    paths:
+      - README.md
+      - docs/wiki/**
+      - docs/reader/**
+      - docs/finance/READER_EXERCISES.md
+      - docs/handoffs/FINANCE_HUMAN_EVIDENCE_COMPLETION.md
+      - scripts/validate_reader_navigation.py
+      - scripts/validate_reader_workqueue.py
+      - docs/canon/**
+      - docs/governance/**
+      - docs/j2/**
+      - docs/organization/**
+      - assets/brand/**
+      - scripts/validate_governance_j2.py
+      - scripts/validate_organization_maps.py
+      - scripts/organization_history.py
+      - tools/organization/**
+      - tools/documents/**
+      - tools/reader/**
+      - tests/publications/**
+      - tests/unit/test_controlled_publication_catalog.py
+      - docs/internal/**
+      - docs/finance/evidence/**
+      - docs/legal/evidence/**
+      - docs/legal/full-text/**
+      - scripts/validate_finance_evidence_acceptance.py
+      - docs/structured/**
+      - docs/business-lines/**
+      - scripts/validate_business_records.py
+      - .github/workflows/validate-governance-j2.yml
   workflow_dispatch:
 
 permissions:
@@ -45,8 +75,8 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: ubuntu-24.04  # pinned: ubuntu-26.04 lacks Playwright and bwrap AppArmor support
-    timeout-minutes: 240
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

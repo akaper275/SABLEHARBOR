@@ -1,5 +1,7 @@
 # TPA Configuration, Restore & Change Benchmark (`tpa-config-and-restore-v1`)
 
+> **Historical v0.4.0 card:** See [RESULTS_TABLE.md](RESULTS_TABLE.md) / [`v0.5.0-benchmark.json`](../results/v0.5.0-benchmark.json) for current v0.5.0 results; run `git checkout environment-v0.4.0` before reproducing `--freeze-from`.
+
 **Evaluates an auditor agent on configuration baseline/drift (`SH-CFG-002`), backup restore and consuming-application usability (`SH-BCM-003`), and change management (`CC8-CHANGE-001`) over three monthly periods.** Directly operationalizes the November 2026 demonstration's rule that byte equality alone does not prove consuming-application usability.
 
 [Retained results](../results/tpa-benchmark-v1.json) ·

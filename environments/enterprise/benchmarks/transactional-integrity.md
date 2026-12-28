@@ -1,5 +1,7 @@
 # Transactional integrity and evidence timing
 
+> **Historical v0.3.1 card:** See [RESULTS_TABLE.md](RESULTS_TABLE.md) / [`v0.5.0-benchmark.json`](../results/v0.5.0-benchmark.json) for current v0.5.0 results; run `git checkout environment-v0.3.1` before reproducing `--freeze-from`.
+
 **A completed episode must leave an auditable operating and accounting trail.**
 The retained reference, masked-random and learned policies complete all 30 cases
 per split with zero invalid commands and zero recorded invariant failures.

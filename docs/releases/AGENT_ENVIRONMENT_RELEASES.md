@@ -5,9 +5,28 @@ artwork and private evaluator inputs retain their separate terms. Start with the
 [environment guide](../../environments/enterprise/README.md) and read the
 [delivery record](../../environments/enterprise/DELIVERY.md) for scope and limitations.
 
+## Environment v0.5.0
+
+[Release and downloads](https://github.com/akaper275/SABLEHARBOR/releases/tag/environment-v0.5.0)
+deliver seven-business resource contention (`whole-company-world-4`, 40 discrete actions,
+5-seat MARL via `RolePartitionedWholeCompanyEnv`), procedural strategic scenarios
+(`unified-company-world-3`, 105 discrete Gym actions, `train`/`validation`/`test`/`stress`/`ood`
+splits, `fork_unified()`, checkpoint format `sable-unified-company-q-4`), dual-mode adversarial
+and `PARTIAL` client TPA examination, typed JSON-Schema tool-use RLVR (`EnterpriseToolEnv`,
+`/v5/` HTTP API, `sable-mcp` stdio server), `ActiveEpisodeCache`, and core `pydantic>=2.0,<3`
+packaging (the `[strategic]` and `[mcp]` extras remain empty for install compatibility).
+
+```bash
+python -m pip install 'sable-harbor-env[gym,server,marl]'
+sable-mcp --domain tpa_examination --suite processing_integrity --variant MESSY
+```
+
+See [v0.5.0 benchmark results](../../environments/enterprise/results/v0.5.0-benchmark.json)
+and the [results table](../../environments/enterprise/benchmarks/RESULTS_TABLE.md).
+
 ## Environment v0.4.0
 
-[Release and downloads](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/environment-v0.4.0)
+[Release and downloads](https://github.com/akaper275/SABLEHARBOR/releases/tag/environment-v0.4.0)
 (source commit `9093e5aed58970ff84e475e96415cb4c0d08205f`, wheel SHA-256
 `bbae22febeed079bcb053a8124f7656f9ac4aa0353b8e0f481d16157147af552`) add the
 **TPA / SOC 1 & SOC 2 Agent Evaluation Suite** (`tpa-suite-1`, `sable-tpa`,
@@ -41,7 +60,7 @@ sable-tpa replay tpa.json
 
 ## Environment v0.3.1
 
-[Release and downloads](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/environment-v0.3.1)
+[Release and downloads](https://github.com/akaper275/SABLEHARBOR/releases/tag/environment-v0.3.1)
 add first-visit Monte Carlo learning for delayed shared-company consequences,
 while preserving the original online-Q baseline and all company mechanics.
 [Matched evaluation](../../environments/enterprise/EVALUATION.md) retains three
@@ -64,7 +83,7 @@ sable-unified evaluate --periods 4 --policy qlearning --checkpoint policy.json \
 
 ## Environment v0.3.0
 
-[Release and downloads](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/environment-v0.3.0)
+[Release and downloads](https://github.com/akaper275/SABLEHARBOR/releases/tag/environment-v0.3.0)
 include the Python wheel, complete package source distribution, `manifest.json`
 and `SHA256SUMS`. The manifest identifies the exact source commit, source file
 hashes and distribution checksums. Verify a downloaded file against those checksums

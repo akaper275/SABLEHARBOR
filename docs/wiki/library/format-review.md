@@ -6,11 +6,11 @@ This list helps maintainers check which source documents have formatted companio
 
 | State | Records |
 |---|---:|
-| COUNTERPART_REVIEW_REQUIRED | 472 |
+| COUNTERPART_REVIEW_REQUIRED | 470 |
 | HISTORICAL_COUNTERPART_UNRESOLVED | 57 |
 | NAVIGATION_ALIAS_NO_PUBLICATION | 3 |
-| READER_MAINTENANCE_NO_LETTERHEAD | 100 |
-| READER_OR_MAINTENANCE_PAGE | 251 |
+| READER_MAINTENANCE_NO_LETTERHEAD | 90 |
+| READER_OR_MAINTENANCE_PAGE | 248 |
 | UNRESOLVED_DOCUMENT_COUNTERPART | 218 |
 | VERIFIED_ACCEPTED_EVIDENCE_PACKET | 1 |
 | VERIFIED_DOCUMENT_PAIR | 148 |
@@ -24,7 +24,6 @@ Finance records route to [SH-FIN-HUMAN-001](../../handoffs/FINANCE_HUMAN_EVIDENC
 - [Sable Harbor Advisory logo and letterhead](../../../assets/brand/history/advisory-proposal-2026-09-09/SOURCE_README.md) — Corporate document-format reconciliation
 - [Withdrawn visual source record](../../../assets/headquarters/CANONICAL_HEADQUARTERS_IMAGE_MANIFEST.md) — Corporate document-format reconciliation
 - [SABLE HARBOR CONTROLLED DOCUMENT INDEX](../../CONTROLLED_DOCUMENT_INDEX.md) — Corporate document-format reconciliation
-- [Native operating-depth physical input roles](../../OPERATING_DEPTH_PHYSICAL_ROLE_CORRECTION.md) — Corporate document-format reconciliation
 - [Use the CLEAN and MESSY company records in audit software](../../audit-suite/CLEAN_MESSY_INTAKE.md) — Corporate document-format reconciliation
 - [Read Sable Harbor company data from the repository](../../audit-suite/DATA_AVAILABILITY.md) — Corporate document-format reconciliation
 - [Local CLEAN/MESSY recovery, 20 October 2026](../../audit-suite/LOCAL_RECOVERY_2026-10-20.md) — Corporate document-format reconciliation
@@ -283,14 +282,19 @@ Finance records route to [SH-FIN-HUMAN-001](../../handoffs/FINANCE_HUMAN_EVIDENC
 - [Willow and the Fort](../../organization/charts/willow-fort.md) — Corporate document-format reconciliation
 - [Sable Harbor organization chart review](../../organization/history/2026-09-09-draft/original/Sable-Harbor-Org-Chart-Wording-Review.md) — Corporate document-format reconciliation
 - [Public agent environment releases](../../releases/AGENT_ENVIRONMENT_RELEASES.md) — Corporate document-format reconciliation
+- [Business-driven finance releases](../../releases/BUSINESS_FINANCE_RELEASES.md) — Corporate document-format reconciliation
+- [Business operations releases](../../releases/BUSINESS_OPERATIONS_RELEASES.md) — Corporate document-format reconciliation
 - [Closeout evidence releases](../../releases/CLOSEOUT_EVIDENCE_RELEASES.md) — Corporate document-format reconciliation
 - [Company edition releases](../../releases/COMPANY_EDITION_RELEASES.md) — Corporate document-format reconciliation
 - [Facility atlas controlled releases](../../releases/FACILITY_ATLAS_RELEASES.md) — Corporate document-format reconciliation
+- [Facility spatial releases](../../releases/FACILITY_SPATIAL_RELEASES.md) — Corporate document-format reconciliation
+- [Facility planning workbench releases](../../releases/FACILITY_WORKBENCH_RELEASES.md) — Corporate document-format reconciliation
 - [Finance closeout local history releases](../../releases/FINANCE_CLOSEOUT_HISTORY_RELEASES.md) — Corporate document-format reconciliation
 - [Geographic evidence 1.5.0 — accepted delivery receipt](../../releases/GEOGRAPHIC_EVIDENCE_1_5_0_RECEIPT.md) — Corporate document-format reconciliation
 - [Geographic evidence releases](../../releases/GEOGRAPHIC_EVIDENCE_RELEASES.md) — Corporate document-format reconciliation
 - [Industrial case releases](../../releases/INDUSTRIAL_CASE_RELEASES.md) — Corporate document-format reconciliation
 - [Local worktree history releases](../../releases/LOCAL_WORKTREE_HISTORY_RELEASES.md) — Corporate document-format reconciliation
+- [Runtime estate releases](../../releases/RUNTIME_ESTATE_RELEASES.md) — Corporate document-format reconciliation
 - [Local access-remediation continuation](../../../enterprise/audit_suite/ACCESS_REMEDIATION_ACTIVITY.md) — Corporate document-format reconciliation
 - [Declared-subject access review continuation](../../../enterprise/audit_suite/ACCESS_REVIEW_CONTINUATION.md) — Corporate document-format reconciliation
 - [Adjacent declared-subject access review](../../../enterprise/audit_suite/ACCESS_REVIEW_SUCCESSOR.md) — Corporate document-format reconciliation
@@ -348,18 +352,7 @@ Finance records route to [SH-FIN-HUMAN-001](../../handoffs/FINANCE_HUMAN_EVIDENC
 - [Selected fictional SH-ETH-004 procurement conflict source](../../../enterprise/audit_suite/ETH004_SELECTED_CONFLICT_2027_PROPOSAL.md) — Corporate document-format reconciliation
 - [Fictional company assurance programme and description operations](../../../enterprise/audit_suite/FICTIONAL_2027_ASSURANCE_OPERATIONS.md) — Corporate document-format reconciliation
 - [Partial fictional 2027 source-routing diagnostic](../../../enterprise/audit_suite/FICTIONAL_2027_CANDIDATE_REGISTRY.md) — Corporate document-format reconciliation
-- [Disposable source-to-collector probe](../../../enterprise/audit_suite/FICTIONAL_2027_COLLECTION_PROBE.md) — Corporate document-format reconciliation
-- [Fictional 2027 disposable collection probe V16](../../../enterprise/audit_suite/FICTIONAL_2027_COLLECTION_PROBE_V16.md) — Corporate document-format reconciliation
-- [Fictional 2027 disposable collection probe V17](../../../enterprise/audit_suite/FICTIONAL_2027_COLLECTION_PROBE_V17.md) — Corporate document-format reconciliation
-- [Fictional 2027 disposable collection probe V18](../../../enterprise/audit_suite/FICTIONAL_2027_COLLECTION_PROBE_V18.md) — Corporate document-format reconciliation
-- [Disposable V5 source-to-collector probe](../../../enterprise/audit_suite/FICTIONAL_2027_COLLECTION_PROBE_V5.md) — Corporate document-format reconciliation
-- [Disposable V6 source-to-collector probe](../../../enterprise/audit_suite/FICTIONAL_2027_COLLECTION_PROBE_V6.md) — Corporate document-format reconciliation
 - [Fictional 2027 company privacy routing operations](../../../enterprise/audit_suite/FICTIONAL_2027_DAT002_PRIVACY_OPERATIONS.md) — Corporate document-format reconciliation
-- [Fictional 2027 partial source portfolio V16](../../../enterprise/audit_suite/FICTIONAL_2027_PARTIAL_PORTFOLIO_V16.md) — Corporate document-format reconciliation
-- [Fictional 2027 partial source portfolio V17](../../../enterprise/audit_suite/FICTIONAL_2027_PARTIAL_PORTFOLIO_V17.md) — Corporate document-format reconciliation
-- [Reviewed fictional 2027 source portfolio: partial V2 successor](../../../enterprise/audit_suite/FICTIONAL_2027_PARTIAL_PORTFOLIO_V2.md) — Corporate document-format reconciliation
-- [Reviewed fictional 2027 source portfolio V3: partial routing diagnostic](../../../enterprise/audit_suite/FICTIONAL_2027_PARTIAL_PORTFOLIO_V3.md) — Corporate document-format reconciliation
-- [Partial V5 fictional source and routing diagnostic](../../../enterprise/audit_suite/FICTIONAL_2027_PARTIAL_PORTFOLIO_V5.md) — Corporate document-format reconciliation
 - [Reviewed fictional 2027 source portfolio diagnostic](../../../enterprise/audit_suite/FICTIONAL_2027_SOURCE_PORTFOLIO_DIAGNOSTIC.md) — Corporate document-format reconciliation
 - [Fresh selected SEC003 procedure performance](../../../enterprise/audit_suite/FRESH_SEC003_EXECUTION_2026-10-01.md) — Corporate document-format reconciliation
 - [Selected fictional 2027 Board envelope and management authority](../../../enterprise/audit_suite/GOV_APPETITE_2027_SELECTED_PROPOSAL.md) — Corporate document-format reconciliation
@@ -470,6 +463,11 @@ Finance records route to [SH-FIN-HUMAN-001](../../handoffs/FINANCE_HUMAN_EVIDENC
 - [Headcount, occupancy and space program](../../../geospatial/facilities/PROGRAM.md) — Corporate document-format reconciliation
 - [Facility coverage matrix](../../../geospatial/facilities/coverage/COVERAGE_MATRIX.md) — Corporate document-format reconciliation
 - [Headcount, occupancy and space bridge](../../../geospatial/facilities/population/BRIDGE.md) — Corporate document-format reconciliation
+- [Historical pre-R01 repository validation evidence](../../../geospatial/facilities/qa/REPOSITORY_VALIDATION.md) — Corporate document-format reconciliation
+- [Facility workbench acceptance evidence](../../../geospatial/facilities/qa/workbench/VALIDATION.md) — Corporate document-format reconciliation
+- [V03 visual and preservation review](../../../geospatial/facilities/visitor/v03/QA.md) — Corporate document-format reconciliation
+- [V04 review evidence](../../../geospatial/facilities/visitor/v04/QA.md) — Corporate document-format reconciliation
+- [V05 visual and source review](../../../geospatial/facilities/visitor/v05/QA.md) — Corporate document-format reconciliation
 - [Geographic completion authority — September 13, 2026](../../../geospatial/finalization/AUTHORIZATION.md) — Corporate document-format reconciliation
 - [Source interpretation and geographic crosswalk](../../../geospatial/finalization/SOURCE_REVIEW.md) — Corporate document-format reconciliation
 - [Geographic evidence releases](../../../geospatial/history/v1.5.0-previews-2026-10-03/original/initial/supplement/docs/releases/GEOGRAPHIC_EVIDENCE_RELEASES.md) — Corporate document-format reconciliation

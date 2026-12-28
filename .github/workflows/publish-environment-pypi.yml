@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install build and test tools
-        run: python -m pip install './environments/enterprise[gym,server,strategic,test]' build twine
+        run: python -m pip install './environments/enterprise[gym,server,marl,test]' build twine
       - name: Run package test suite
         run: python -m pytest environments/enterprise/tests -q
       - name: Build wheel and source distribution

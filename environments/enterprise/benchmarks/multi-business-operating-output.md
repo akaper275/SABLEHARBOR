@@ -1,5 +1,7 @@
 # Multi-business operating output under constraints
 
+> **Historical v0.3.1 card:** See [RESULTS_TABLE.md](RESULTS_TABLE.md) / [`v0.5.0-benchmark.json`](../results/v0.5.0-benchmark.json) for current v0.5.0 results; run `git checkout environment-v0.3.1` before reproducing `--freeze-from`.
+
 **Learned policies complete every retained episode but leave a substantial output
 gap.** Their equal-weight business output is **49.8–59.4% standard** and
 **37.3–43.0% stress**, versus the reference scheduler's **80.3% / 61.4%**.

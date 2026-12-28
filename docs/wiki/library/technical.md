@@ -28,7 +28,6 @@ Browse the documents below, grouped by folder. Earlier editions remain available
 ## `docs`
 
 - [SABLE HARBOR CONTROLLED DOCUMENT INDEX](../../CONTROLLED_DOCUMENT_INDEX.md) — MD
-- [Native operating-depth physical input roles](../../OPERATING_DEPTH_PHYSICAL_ROLE_CORRECTION.md) — MD
 
 ## `docs/audit-suite`
 
@@ -390,18 +389,7 @@ Browse the documents below, grouped by folder. Earlier editions remain available
 - [Selected fictional SH-ETH-004 procurement conflict source](../../../enterprise/audit_suite/ETH004_SELECTED_CONFLICT_2027_PROPOSAL.md) — MD
 - [Fictional company assurance programme and description operations](../../../enterprise/audit_suite/FICTIONAL_2027_ASSURANCE_OPERATIONS.md) — MD
 - [Partial fictional 2027 source-routing diagnostic](../../../enterprise/audit_suite/FICTIONAL_2027_CANDIDATE_REGISTRY.md) — MD
-- [Disposable source-to-collector probe](../../../enterprise/audit_suite/FICTIONAL_2027_COLLECTION_PROBE.md) — MD
-- [Fictional 2027 disposable collection probe V16](../../../enterprise/audit_suite/FICTIONAL_2027_COLLECTION_PROBE_V16.md) — MD
-- [Fictional 2027 disposable collection probe V17](../../../enterprise/audit_suite/FICTIONAL_2027_COLLECTION_PROBE_V17.md) — MD
-- [Fictional 2027 disposable collection probe V18](../../../enterprise/audit_suite/FICTIONAL_2027_COLLECTION_PROBE_V18.md) — MD
-- [Disposable V5 source-to-collector probe](../../../enterprise/audit_suite/FICTIONAL_2027_COLLECTION_PROBE_V5.md) — MD
-- [Disposable V6 source-to-collector probe](../../../enterprise/audit_suite/FICTIONAL_2027_COLLECTION_PROBE_V6.md) — MD
 - [Fictional 2027 company privacy routing operations](../../../enterprise/audit_suite/FICTIONAL_2027_DAT002_PRIVACY_OPERATIONS.md) — MD
-- [Fictional 2027 partial source portfolio V16](../../../enterprise/audit_suite/FICTIONAL_2027_PARTIAL_PORTFOLIO_V16.md) — MD
-- [Fictional 2027 partial source portfolio V17](../../../enterprise/audit_suite/FICTIONAL_2027_PARTIAL_PORTFOLIO_V17.md) — MD
-- [Reviewed fictional 2027 source portfolio: partial V2 successor](../../../enterprise/audit_suite/FICTIONAL_2027_PARTIAL_PORTFOLIO_V2.md) — MD
-- [Reviewed fictional 2027 source portfolio V3: partial routing diagnostic](../../../enterprise/audit_suite/FICTIONAL_2027_PARTIAL_PORTFOLIO_V3.md) — MD
-- [Partial V5 fictional source and routing diagnostic](../../../enterprise/audit_suite/FICTIONAL_2027_PARTIAL_PORTFOLIO_V5.md) — MD
 - [Reviewed fictional 2027 source portfolio diagnostic](../../../enterprise/audit_suite/FICTIONAL_2027_SOURCE_PORTFOLIO_DIAGNOSTIC.md) — MD
 - [Fresh selected SEC003 procedure performance](../../../enterprise/audit_suite/FRESH_SEC003_EXECUTION_2026-10-01.md) — MD
 - [Selected fictional 2027 Board envelope and management authority](../../../enterprise/audit_suite/GOV_APPETITE_2027_SELECTED_PROPOSAL.md) — MD

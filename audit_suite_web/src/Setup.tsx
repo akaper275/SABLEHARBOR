@@ -335,15 +335,7 @@ export default function Setup({
                                       "File transfer / integration",
                                     ]
                                 ).map((t) => (
-                                  <option
-                                    key={t}
-                                    disabled={
-                                      t === "Financial statement audit" &&
-                                      discipline !== "Financial"
-                                    }
-                                  >
-                                    {t}
-                                  </option>
+                                  <option key={t}>{t}</option>
                                 ))}
                               </select>
                             </label>

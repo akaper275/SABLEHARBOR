@@ -38,10 +38,14 @@ class MCPToolSession:
             "structuredContent": result,
         }
 
-    def handle_jsonrpc(self, request: dict[str, Any]) -> dict[str, Any]:
+    def handle_jsonrpc(self, request: dict[str, Any]) -> dict[str, Any] | None:
+        if "id" not in request:
+            return None
         req_id = request.get("id")
         method = request.get("method")
         params = request.get("params") or {}
+        if method == "ping":
+            return {"jsonrpc": "2.0", "id": req_id, "result": {}}
         if method == "initialize":
             return {
                 "jsonrpc": "2.0",
@@ -88,6 +92,8 @@ def main(argv: list[str] | None = None) -> None:
         if not text:
             continue
         response = session.handle_jsonrpc(json.loads(text))
+        if response is None:
+            continue
         sys.stdout.write(json.dumps(response, sort_keys=True) + "\n")
         sys.stdout.flush()
 

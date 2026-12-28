@@ -1,8 +1,8 @@
 # Geographic evidence 1.5.0 — accepted delivery receipt
 
 - **Prepared:** September 29, 2026, 16:13 UTC
-- **Source:** [PR #187](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/187), merged as `d190c4907673a18d31dba8c17ce5b3c87106eb0c` at 16:11:39 UTC
-- **Release:** [geographic-evidence-v1.5.0](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/geographic-evidence-v1.5.0)
+- **Source:** [PR #187](https://github.com/akaper275/SABLEHARBOR/pull/187), merged as `d190c4907673a18d31dba8c17ce5b3c87106eb0c` at 16:11:39 UTC
+- **Release:** [geographic-evidence-v1.5.0](https://github.com/akaper275/SABLEHARBOR/releases/tag/geographic-evidence-v1.5.0)
 - **Asset:** `sable-harbor-geographic-evidence-v1.5.0.zip`, 237,428,145 bytes, SHA-256 `16a728d9b7f635b507e991ff92f6bbb7293c9723286e622b0cc9228740b8d7da`
 
 The tag points to the exact accepted source commit above. The complete 1.5 ZIP

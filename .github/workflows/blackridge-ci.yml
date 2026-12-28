@@ -3,7 +3,8 @@ on:
   pull_request:
     paths: ["blackridge/**", ".github/workflows/blackridge-ci.yml"]
   push:
-    branches: ["blackridge/**"]
+    branches: [main]
+    paths: ["blackridge/**", ".github/workflows/blackridge-ci.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,8 +14,8 @@ concurrency:
 jobs:
   validate:
     name: Blackridge CI / validate
-    runs-on: ubuntu-24.04  # pinned: ubuntu-26.04 lacks Playwright and bwrap AppArmor support
-    timeout-minutes: 240
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:16-alpine

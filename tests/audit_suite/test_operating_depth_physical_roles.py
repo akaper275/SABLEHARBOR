@@ -4,8 +4,6 @@ The calendar shape under a production role is an OWN declaration, not a claim
 that an existing production inventory contains this new local calendar.
 """
 
-import json
-import os
 from copy import deepcopy
 
 import pytest
@@ -18,15 +16,6 @@ from tests.audit_suite import test_company_operating_depth_runtime as prior
 def native_state(store):
     with store._db() as db:
         return tuple(db.iterdump())
-
-
-def proof(root, **fields):
-    raw = json.dumps(fields, sort_keys=True, indent=2).encode()
-    fd = os.open(root / "ROLE_PROOF.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "wb") as stream:
-        stream.write(raw)
-        stream.flush()
-        os.fsync(stream.fileno())
 
 
 def business(tmp_path):
@@ -92,14 +81,7 @@ def test_inventory_literal_roles_and_no_append(tmp_path, role, permitted):
     before = admission_and_registration(
         store, declaration, definition, permitted, "business inventory"
     )
-    proof(
-        tmp_path,
-        input_role=role,
-        permitted=permitted,
-        identical_inventory_body=True,
-        no_native_append_on_refusal=not permitted and native_state(store) == before,
-        engineering_fixture_only=True,
-    )
+    assert permitted or native_state(store) == before
 
 
 @pytest.mark.parametrize(
@@ -122,14 +104,7 @@ def test_commissioning_literal_roles_and_no_append(tmp_path, role, permitted):
     assert replacement["sha256"] == original["sha256"]
     declaration, definition = alternate_inventory(store, "business_inventory", release=replacement)
     before = admission_and_registration(store, declaration, definition, permitted, "commissioning")
-    proof(
-        tmp_path,
-        input_role=role,
-        permitted=permitted,
-        identical_release_body=True,
-        no_native_append_on_refusal=not permitted and native_state(store) == before,
-        engineering_fixture_only=True,
-    )
+    assert permitted or native_state(store) == before
 
 
 def test_exclusion_reference_keeps_explicit_generic_documentary_scope(tmp_path):
@@ -164,7 +139,6 @@ def test_exclusion_reference_keeps_explicit_generic_documentary_scope(tmp_path):
     )
     assert result["enterprise_completeness_established"] is False
     assert native_state(store) == before
-    proof(tmp_path, exclusion_role=exclusion_source["system"], admitted=True, no_native_append=True)
 
 
 @pytest.mark.parametrize(
@@ -218,12 +192,3 @@ def test_genuine_restore_criterion_literal_roles_and_no_append(
             prior.test_real_restore_return_capacity_and_age_criterion(tmp_path)
     assert seen["entered_restore_return"] and seen["source"]["system"] == role
     assert permitted or seen["no_native_append_on_refusal"]
-    proof(
-        tmp_path,
-        input_role=role,
-        permitted=permitted,
-        identical_criterion_body=True,
-        genuine_copy_restore_and_use_probe=True,
-        no_native_append_on_refusal=seen.get("no_native_append_on_refusal", False),
-        engineering_fixture_only=True,
-    )

@@ -1,6 +1,6 @@
 # SABLE HARBOR CONTROLLED DOCUMENT INDEX
 
-[Facility programme, individual campus/building/floor plans and atlas](../geospatial/facilities/README.md) — R02 / v0.2.0 modelled September 2026 planning successor; approved R01 references preserved, accepted runtime sites integrated; combined 19 locations, 18 buildings, 25 floors and 70 plates plus eleven rc4 maps. Final integration QA and release gates pending.
+[Facility programme, individual campus/building/floor plans and atlas](../geospatial/facilities/README.md) — R02 / v0.2.0 modelled September 2026 planning successor; approved R01 references preserved, accepted runtime sites integrated; combined 19 locations, 18 buildings, 25 floors and 70 plates plus eleven rc4 maps.
 Facility delivery: [controlled release, source commit and checksums](releases/FACILITY_ATLAS_RELEASES.md).
 
 **Index version:** 1.0.18 | **As of:** September 7, 2026
@@ -14,12 +14,10 @@ Facility delivery: [controlled release, source commit and checksums](releases/FA
 [Publication decision](audit-suite/demo-2026-11/PUBLICATION_2026-10-18.md) ·
 [Verification instructions](audit-suite/demo-2026-11/SOURCE_DELIVERY.md).
 
-The repository contains the accepted company-source edition's 5,714 record versions
-across 922 source systems, plus all 70 artifacts and three original manifests from the
+The repository contains the company-source edition's 16,689 record versions
+across 1,800 source systems, plus all 70 artifacts and three original manifests from the
 initial, follow-up and correction submissions. These synthetic company records
 cover SH-IAM-007, SH-CFG-002 and SH-BCM-003 and can be read from a repository clone.
-Later editions append declared authored versions; the library guide states the current
-counts.
 The dated publication decision supersedes the earlier local-only delivery rule
 for these exact submissions; source identities and company event dates are preserved.
 
@@ -269,4 +267,4 @@ PR #119 merged at `b83e4be2182a5e4143808a3dab5f8d929a133caf`; preparation-time p
 - [Structured people roster](structured/enterprise_leadership_2026-09-13.json) and [166 control contact routes](structured/enterprise_control_coordination_2026-09-13.json)
 - [Workforce identity reconciliation, 2027–2031](../enterprise/business/identity/2026-09-13/README.md)
 
-Fifteen delegated fictional occupants fill existing modeled positions; payroll and occupied seats are not added. The v1.1.0 organization master/source remain preserved, and the v1.2.0 successor has engineering review without a claim of owner pixel acceptance. Branch acceptance remains pending.
+Fifteen delegated fictional occupants fill existing modeled positions; payroll and occupied seats are not added. The v1.1.0 organization master/source remain preserved, and the v1.2.0 successor has engineering review without a claim of owner pixel acceptance.

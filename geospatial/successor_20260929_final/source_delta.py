@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-import gzip
-import io
 import json
-from collections import Counter
 from pathlib import Path
 
-from tools.evidence.inventory import fingerprints, tree
+from geospatial.source_delta_common import build_delta_rows, write_delta_artifacts
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
@@ -94,33 +91,15 @@ FINDINGS = {
 
 
 def build() -> dict:
-    before, after = tree(ROOT, FROM), tree(ROOT, THROUGH)
-    paths = sorted(p for p in before.keys() | after.keys() if before.get(p) != after.get(p))
-    if len(paths) != 18 or set(paths) != set(FINDINGS):
-        raise ValueError("Post-#185 changed-path population needs fresh substantive review")
-    if any(p.startswith("docs/canon/") for p in paths):
-        raise ValueError("Unexpected controlling canon change in PR #185 interval")
-    oids = sorted({oid for path in paths for oid in (before.get(path), after.get(path)) if oid})
-    hashes = {}
-    for index in range(0, len(oids), 64):
-        hashes.update(fingerprints(ROOT, oids[index : index + 64]))
-    rows = []
-    for path in paths:
-        old, new = before.get(path), after.get(path)
-        level, finding = FINDINGS[path]
-        rows.append(
-            {
-                "source_path": path,
-                "change": "ADDED" if old is None else "REMOVED" if new is None else "MODIFIED",
-                "from_blob": old,
-                "through_blob": new,
-                "from_sha256": hashes[old][1] if old else None,
-                "through_sha256": hashes[new][1] if new else None,
-                "review_level": level,
-                "geographic_finding": finding,
-            }
-        )
-    levels = Counter(row["review_level"] for row in rows)
+    def _validate(paths: list[str]) -> None:
+        if len(paths) != 18 or set(paths) != set(FINDINGS):
+            raise ValueError("Post-#185 changed-path population needs fresh substantive review")
+        if any(p.startswith("docs/canon/") for p in paths):
+            raise ValueError("Unexpected controlling canon change in PR #185 interval")
+
+    rows, levels = build_delta_rows(
+        ROOT, FROM, THROUGH, lambda path: FINDINGS[path], validate_paths=_validate
+    )
     return {
         "record_id": "SH-GEO-SOURCE-DELTA-20260929-POST185-001",
         "from_accepted_main": FROM,
@@ -143,16 +122,7 @@ def build() -> dict:
 
 
 def write() -> dict:
-    result = build()
-    raw = json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
-    buffer = io.BytesIO()
-    with gzip.GzipFile(fileobj=buffer, filename="", mode="wb", mtime=0) as stream:
-        stream.write(raw)
-    (HERE / "SOURCE_DELTA.json.gz").write_bytes(buffer.getvalue())
-    (HERE / "SUMMARY.json").write_text(
-        json.dumps(result["summary"], indent=2, sort_keys=True) + "\n"
-    )
-    return result
+    return write_delta_artifacts(HERE, build())
 
 
 if __name__ == "__main__":

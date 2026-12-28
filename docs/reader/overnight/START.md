@@ -1,8 +1,6 @@
 # Overnight reader and evidence work
 
-**Execution update:** the owner authorized the audit-company run to proceed autonomously from canon and repository sources, stopping only for real blockers. The structured queue now records `audit_execution` and current job states; earlier “queued, not started” passages below are retained planning history. See the [company-source implementation checkpoint](../../internal/development/audit-suite/COMPANY_SOURCE_IMPLEMENTATION.md) for implemented behavior and precise limits. Historical reader review jobs are not restarted or silently approved.
-
-**Workline:** SH-READER-OVERNIGHT-001 · **State:** prior reader source implementation delivered; designs await exact-file review; company-source audit readiness queued, not started.
+**Workline:** SH-READER-OVERNIGHT-001 · **State:** historical planning record (September 2026); see [QUEUE.json](QUEUE.json), [RESULTS.md](RESULTS.md), and the [company-source implementation checkpoint](../../internal/development/audit-suite/COMPANY_SOURCE_IMPLEMENTATION.md) for current job states and delivered outputs.
 
 ## Company-source audit readiness addition — September 13
 
@@ -12,7 +10,7 @@ Use the `audit_company` lane sequentially, within the existing three-worker cap;
 
 The company must own its operational history independently of engagements. Auditors collect existing source records through authorized people and systems; only collected copies belong in audit evidence storage. Preserve old synthetic history and snapshots with truthful migration provenance. Keep populated company records and hidden scenario/rubric material private and separate. No Atlas writes, remote publication, external deployment or source-license acceptance is authorized by this queue addition; earlier reader publication instructions do not extend to AQ jobs. AQ-08 remains awaiting review until real qualified review and owner acceptance occur. Missing source records and control failures remain visible rather than becoming manufactured passing evidence.
 
-The owner started execution with “ok. let er rip”. The structured queue records the source revision, isolated branches and current job states. The [execution results](RESULTS.md) record delivered sources, validation and held review files. PR #142 supplies source-merge acceptance; no new design acceptance is implied.
+PR #142 records the source merge; execution states and validation receipts are tracked in [QUEUE.json](QUEUE.json) and [RESULTS.md](RESULTS.md). No new design acceptance is implied.
 
 Continue the existing reader/evidence work from a refreshed main. Read [the structured queue](QUEUE.json), [maintainer rules](../../../MAINTAINERS.md), [format boundaries](../SOURCES_AND_FORMATS.md) and [finance handoff](../../handoffs/FINANCE_HUMAN_EVIDENCE_COMPLETION.md) before assigning work. Earlier finance overnight logs describe historical runs; this queue does not resume their stale commands.
 
@@ -44,21 +42,15 @@ Every scoped record needs readable Markdown, the applicable letterhead PDF or Ex
 
 The Foundry Field packet is already accepted and merged in PR #134. Preserve it. The billing dataset already exists in draft PR #138; recover it and continue its review rather than generating another competing proposal. Independent legal-gap proposals can proceed while that review is pending.
 
-## Start or resume
+## Historical queue validation
 
-Tell the active coding session:
-
-> Execute docs/reader/overnight/START.md and QUEUE.json. Work through every ready item, preserve the frozen assets, use the three bounded lanes, and continue independent work when an item needs review. Leave new visual artifacts in review PRs unless their exact files have been accepted. Commit durable state and report accepted changes, draft review links, validation, and external blockers.
-
-This is a resumable execution instruction, not a claim that closing the CLI launches a service. Keep the active session and machine running for an unattended run. Do not add desktop settings or scheduled jobs as a side effect.
-
-Before work, run:
+This file retains the historical queue specification linked by [CONTINUATION.md](../CONTINUATION.md). Run the read-only validator to check the job graph, existing inputs, permitted relative paths, and frozen source hashes:
 
 ```bash
-python scripts/validate_reader_workqueue.py
+uv run python scripts/validate_reader_workqueue.py
 ```
 
-The validator checks the job graph, existing inputs, permitted relative paths and frozen source hashes. It does not execute tasks, confer approval, or validate future artifacts.
+The validator checks queue integrity; it does not execute tasks, confer approval, or validate future artifacts.
 
 ## Partition work
 

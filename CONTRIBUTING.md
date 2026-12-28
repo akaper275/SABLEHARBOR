@@ -14,7 +14,7 @@ make check-fast
 For `environments/enterprise/` alone (Python 3.11+):
 
 ```bash
-pip install -e './environments/enterprise[gym,strategic,server,test]'
+pip install -e './environments/enterprise[gym,server,marl,test]'
 pytest environments/enterprise/tests -q
 ```
 

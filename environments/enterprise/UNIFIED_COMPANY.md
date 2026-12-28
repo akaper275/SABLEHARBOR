@@ -10,13 +10,15 @@ thresholds, board seats, legal authority, personalities or unmeasured causal res
 Public examples are newly authored **SCENARIO** inputs. They are not company history,
 forecasts or evidence that a proposal is economically attractive.
 
-In **v0.4.0**, the unified world advances to `unified-company-world-2` (checkpoint
-format `sable-unified-company-q-3`), exposing `known_future_obligations_cents`,
-per-book cash headroom and sufficiency flags in observations, machine-readable
-`FailureCode` diagnostics, opt-in `mask_insolvent_proposals=True`, continuous
-`evidence_stream` records, and non-positive reward bounds on failed episodes.
-Historical v0.3.1 (`unified-company-world-1`) benchmark results remain preserved
-unchanged.
+In **v0.5.0**, the unified world advances to `unified-company-world-3` (checkpoint
+format `sable-unified-company-q-4`), with **105 discrete Gym actions** (`40` operating +
+`1` begin + `64` strategic proposal slots), procedural scenario generation across
+`train`/`validation`/`test`/`stress`/`ood` splits (`strategic/procedural.py`), and
+`fork_unified()`. Version 0.4.0 introduced `known_future_obligations_cents`, per-book cash
+headroom and sufficiency flags, machine-readable `FailureCode` diagnostics, opt-in
+`mask_insolvent_proposals=True`, continuous `evidence_stream` records, and non-positive
+reward bounds on failed episodes. Historical v0.3.1 (`unified-company-world-1`) benchmark
+results remain preserved unchanged.
 
 ## Start with a replayable example
 
@@ -45,11 +47,12 @@ a proposal for every supported action type.
 
 ## Use the Gymnasium interface
 
-Install `[gym,strategic]` and instantiate
-`sable_harbor_env.strategic.unified_gym.UnifiedCompanyEnv`. Call
-`reset(seed=17)` and choose from the returned `action_mask`; `step(action)` follows
-the Gymnasium contract. The adapter supports vector environments and fixed observation
-dimensions. Numerical observations are a float view; native exports retain exact amounts.
+Install `[gym]` (Pydantic is a core dependency) and instantiate
+`sable_harbor_env.strategic.unified_gym.UnifiedCompanyEnv` (105 discrete actions; pass
+`procedural=True` for procedural splits). Call `reset(seed=17)` and choose from the returned
+`action_mask`; `step(action)` follows the Gymnasium contract. The adapter supports vector
+environments and fixed observation dimensions. Numerical observations are a float view;
+native exports retain exact amounts.
 
 ## Shared state and accounting
 
@@ -113,12 +116,12 @@ manufacture unseen economics: the authored strategic scenario is the same popula
 Use learned-versus-random returns, output, failures and unseen-state counts alongside
 completion. A high completion rate alone does not establish that learning improved decisions.
 
-Checkpoint format `sable-unified-company-q-2` records the learning method. Resume
+Checkpoint format `sable-unified-company-q-4` records the learning method. Resume
 inherits it and rejects an explicitly different method. As with previous source-bound
-releases, changing the runtime invalidates old bindings: keep format-1 policies with
+releases, changing the runtime invalidates old bindings: keep earlier checkpoints with
 their original release, or train afresh under the new release. Renaming a format or
 recomputing a checksum is not a migration. The retained benchmark and failures remain
-in [evaluation evidence](EVALUATION.md).
+in [evaluation evidence](EVALUATION.md) and [v0.5.0 results](results/v0.5.0-benchmark.json).
 
 The liquidity component is an explicit evaluation objective. Avoiding investment can score
 well under it; this is not investment advice, profit optimality or general managerial skill.

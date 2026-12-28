@@ -1,5 +1,7 @@
 # Liquidity and delayed obligation survival
 
+> **Historical v0.3.1 card:** See [RESULTS_TABLE.md](RESULTS_TABLE.md) / [`v0.5.0-benchmark.json`](../results/v0.5.0-benchmark.json) for current v0.5.0 results; run `git checkout environment-v0.3.1` before reproducing `--freeze-from`.
+
 **A legal decision can leave the entity that must pay without enough cash.**
 On the four-month task, the current first-visit Monte Carlo learner completes
 **93.3–100% of standard and 96.7–100% of stress cases**, above masked random's

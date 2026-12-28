@@ -40,7 +40,7 @@ defaults:
 jobs:
   build-and-validate:
     name: Red Wash Case CI / build and validate
-    runs-on: ubuntu-24.04  # pinned: ubuntu-26.04 lacks Playwright and bwrap AppArmor support
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Check out exact source revision

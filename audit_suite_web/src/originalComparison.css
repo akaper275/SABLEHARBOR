@@ -8,7 +8,7 @@
 }
 .original-comparison-columns > section {
   min-width: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   padding: 1rem;
   border-radius: 3px;
 }

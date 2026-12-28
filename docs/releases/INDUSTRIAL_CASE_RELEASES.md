@@ -1,6 +1,6 @@
 # Industrial case releases
 
-**Current release:** [Sable Harbor industrial planning and enterprise case v2.0.0](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/sable-harbor-industrial-case-v2.0.0)
+**Current release:** [Sable Harbor industrial planning and enterprise case v2.0.0](https://github.com/akaper275/SABLEHARBOR/releases/tag/sable-harbor-industrial-case-v2.0.0)
 
 **State:** MERGED_MAIN_AND_PUBLISHED; all eight downloaded release assets verified byte-for-byte against clean local builds.
 
@@ -8,9 +8,9 @@
 
 ## v2 source, integration and retrieval
 
-The [planning successor](../../industrial/planning/README.md) was accepted through [PR #99](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/99). Its tested release source is [`de130e934bcafd2561efcad2cb791eda603c886c`](https://github.com/SquirmyWormy275/SABLEHARBOR/commit/de130e934bcafd2561efcad2cb791eda603c886c), accepted by merge [`7eb0d303d3076d24d6eb9e8d33e0292b89f46ac1`](https://github.com/SquirmyWormy275/SABLEHARBOR/commit/7eb0d303d3076d24d6eb9e8d33e0292b89f46ac1). The two commits have identical Git trees. The release tag and participant manifest identify the tested implementation commit; they do not claim the archive was built from the merge commit or this subsequent delivery-index edit.
+The [planning successor](../../industrial/planning/README.md) was accepted through [PR #99](https://github.com/akaper275/SABLEHARBOR/pull/99). Its tested release source is [`de130e934bcafd2561efcad2cb791eda603c886c`](https://github.com/akaper275/SABLEHARBOR/commit/de130e934bcafd2561efcad2cb791eda603c886c), accepted by merge [`7eb0d303d3076d24d6eb9e8d33e0292b89f46ac1`](https://github.com/akaper275/SABLEHARBOR/commit/7eb0d303d3076d24d6eb9e8d33e0292b89f46ac1). The two commits have identical Git trees. The release tag and participant manifest identify the tested implementation commit; they do not claim the archive was built from the merge commit or this subsequent delivery-index edit.
 
-The implementation commits are `fc354cb8c2b849ff40a5abf6015c7313c04d34ca`, `3ee4b873a2a6b2ea34a73cf175665bd3f6ab9a7e` and `de130e934bcafd2561efcad2cb791eda603c886c`. The complete [delivery inventory](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/industrial_planning_delivery_inventory.json) lists all 50 source-file changes from baseline `be52ae1aac77360930c91d4c624ba62955f95ad9`, six new controlled source/PDF pairs, selected artifacts, exact hashes and independent acceptance. This index is the subsequent delivery-record change.
+The implementation commits are `fc354cb8c2b849ff40a5abf6015c7313c04d34ca`, `3ee4b873a2a6b2ea34a73cf175665bd3f6ab9a7e` and `de130e934bcafd2561efcad2cb791eda603c886c`. The complete [delivery inventory](https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/industrial_planning_delivery_inventory.json) lists all 50 source-file changes from baseline `be52ae1aac77360930c91d4c624ba62955f95ad9`, six new controlled source/PDF pairs, selected artifacts, exact hashes and independent acceptance. This index is the subsequent delivery-record change.
 
 Two complete local builds using Python 3.12.14, SQLite 3.53.1, zlib 1.3.2 and XlsxWriter 3.2.9 produced identical release assets. CI independently rebuilt twice using its recorded available Python 3.12 toolchain. All seven PR jobs passed, including SQLite/PostgreSQL finance, industrial and mine cases, governance, organization and planning reproduction/public-safety checks. The full [acceptance record](../internal/validation/INDUSTRIAL_PLANNING_2026-09-06.md) records the 75 planning, 147 repository, 39 industrial and 27 mine passing tests, reconciliation, corrections and limits.
 
@@ -18,14 +18,14 @@ After publication, all eight assets below were downloaded from GitHub, compared 
 
 | Asset | Bytes | SHA-256 |
 |---|---:|---|
-| [SHA256SUMS.txt](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/SHA256SUMS.txt) | 484 | `d6e996d798a869d099521e00264b168d9c1ca8e02aa5a4f57bfbde6da40bf8ea` |
-| [industrial_planning_case.sqlite3](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/industrial_planning_case.sqlite3) | 181,342,208 | `633960e95d4364e2facee32c22e1e60e41b9e24bdfba372e62f1b762ea779d38` |
-| [industrial_planning_delivery_inventory.json](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/industrial_planning_delivery_inventory.json) | 215,398 | `c9155f8534df9e04de64e3c334809111fa0f0b800cc0bee6ecd1a381dcc361ea` |
-| [industrial_planning_review.xlsx](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/industrial_planning_review.xlsx) | 4,122,369 | `b1eaf83d0922d20ca78692172495cd6259fb168706545f4503a599030032e773` |
-| [participant_manifest.json](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/participant_manifest.json) | 281,177 | `c4120da1380f978ec8f847e490c3e858633701b0650a6fa63c0ae6892aa8bf74` |
-| [release_SHA256SUMS.txt](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/release_SHA256SUMS.txt) | 675 | `03f3757e2bb05816ded7ad0d5e48f7c227fe77d36d9d1e02dff03e7ab0e25309` |
-| [sable-harbor-industrial-participant-v2.0.0.zip](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/sable-harbor-industrial-participant-v2.0.0.zip) | 43,776,729 | `3176a2835dc95f4db8ff19d5d0629ddbaf4c73a727df6bc1f43924c8c2b13735` |
-| [validation.json](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/validation.json) | 1,667 | `0ae7c72de55b3466510a3bea0e6eea4656209195c351fa9183bf3b31be61d839` |
+| [SHA256SUMS.txt](https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/SHA256SUMS.txt) | 484 | `d6e996d798a869d099521e00264b168d9c1ca8e02aa5a4f57bfbde6da40bf8ea` |
+| [industrial_planning_case.sqlite3](https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/industrial_planning_case.sqlite3) | 181,342,208 | `633960e95d4364e2facee32c22e1e60e41b9e24bdfba372e62f1b762ea779d38` |
+| [industrial_planning_delivery_inventory.json](https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/industrial_planning_delivery_inventory.json) | 215,398 | `c9155f8534df9e04de64e3c334809111fa0f0b800cc0bee6ecd1a381dcc361ea` |
+| [industrial_planning_review.xlsx](https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/industrial_planning_review.xlsx) | 4,122,369 | `b1eaf83d0922d20ca78692172495cd6259fb168706545f4503a599030032e773` |
+| [participant_manifest.json](https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/participant_manifest.json) | 281,177 | `c4120da1380f978ec8f847e490c3e858633701b0650a6fa63c0ae6892aa8bf74` |
+| [release_SHA256SUMS.txt](https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/release_SHA256SUMS.txt) | 675 | `03f3757e2bb05816ded7ad0d5e48f7c227fe77d36d9d1e02dff03e7ab0e25309` |
+| [sable-harbor-industrial-participant-v2.0.0.zip](https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/sable-harbor-industrial-participant-v2.0.0.zip) | 43,776,729 | `3176a2835dc95f4db8ff19d5d0629ddbaf4c73a727df6bc1f43924c8c2b13735` |
+| [validation.json](https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v2.0.0/validation.json) | 1,667 | `0ae7c72de55b3466510a3bea0e6eea4656209195c351fa9183bf3b31be61d839` |
 
 ## v2 scope and interpretation
 
@@ -37,7 +37,7 @@ The preserved v1 snapshot and its original scope follow below. The v2 enterprise
 
 ## Preserved industrial v1.0.0 release
 
-**Preserved v1 release:** [Sable Harbor industrial case v1.0.0](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/sable-harbor-industrial-case-v1.0.0)
+**Preserved v1 release:** [Sable Harbor industrial case v1.0.0](https://github.com/akaper275/SABLEHARBOR/releases/tag/sable-harbor-industrial-case-v1.0.0)
 
 **State:** MERGED_MAIN_AND_PUBLISHED; all downloaded release assets verified against local bytes
 
@@ -45,7 +45,7 @@ The preserved v1 snapshot and its original scope follow below. The v2 enterprise
 
 **Classification:** PUBLIC_SYNTHETIC_PARTICIPANT_CORPUS
 
-The completed [industrial successor](../../industrial/README.md) was accepted through [PR #98](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/98). The release is built from clean merged source commit [`c792dfcdfaa9b48168cadd3bb9c26d113c24af34`](https://github.com/SquirmyWormy275/SABLEHARBOR/commit/c792dfcdfaa9b48168cadd3bb9c26d113c24af34). This delivery-index followup is intentionally later than that immutable release source; it does not claim the archive was rebuilt from a later documentation commit. Historical published finance and Red Wash v1.0.0 packages retain their original bytes and source scopes.
+The completed [industrial successor](../../industrial/README.md) was accepted through [PR #98](https://github.com/akaper275/SABLEHARBOR/pull/98). The release is built from clean merged source commit [`c792dfcdfaa9b48168cadd3bb9c26d113c24af34`](https://github.com/akaper275/SABLEHARBOR/commit/c792dfcdfaa9b48168cadd3bb9c26d113c24af34). This delivery-index followup is intentionally later than that immutable release source; it does not claim the archive was rebuilt from a later documentation commit. Historical published finance and Red Wash v1.0.0 packages retain their original bytes and source scopes.
 
 ### Source and integration binding
 
@@ -55,7 +55,7 @@ The completed [industrial successor](../../industrial/README.md) was accepted th
 - `2519b91f47c542a1a07687ff36d868230a7083a7` — Validate the current industrial corpus in Red Wash CI
 - Accepted merge/source commit: `c792dfcdfaa9b48168cadd3bb9c26d113c24af34`.
 - Release tag: `sable-harbor-industrial-case-v1.0.0`; tag target and participant manifest bind to the accepted source above.
-- [PR #95](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/95) was closed as superseded after this implementation merged and the release was retrieved. Reviewed draft head: `e385d29c4cd6fc49438e956027c8165102608e1b`. Only its reconciled headline baseline was reused; customer/payroll support, legal books, transaction/tax treatment, operating case and source-bound distribution were completed independently. Its draft was not merged wholesale. Unrelated PRs #94 and #96 remain separate.
+- [PR #95](https://github.com/akaper275/SABLEHARBOR/pull/95) was closed as superseded after this implementation merged and the release was retrieved. Reviewed draft head: `e385d29c4cd6fc49438e956027c8165102608e1b`. Only its reconciled headline baseline was reused; customer/payroll support, legal books, transaction/tax treatment, operating case and source-bound distribution were completed independently. Its draft was not merged wholesale. Unrelated PRs #94 and #96 remain separate.
 
 ### Delivered assets and retrieval evidence
 
@@ -63,14 +63,14 @@ The participant ZIP contains **199 selected artifacts**, **79 CSV-derived SQLite
 
 | Asset | Bytes | SHA-256 |
 | --- | ---: | --- |
-| [SHA256SUMS.txt](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v1.0.0/SHA256SUMS.txt) | 113 | `fd1a7da9c7fd1e01f31e6b0b618d9dfeb28d5b822982b0ed2bbe4e6fd495c534` |
-| [industrial_delivery_inventory.json](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v1.0.0/industrial_delivery_inventory.json) | 81,508 | `33f13f1ac447ce6e008788c84132c77ca242188d5b62404937c5a9b14223e3aa` |
-| [participant_manifest.json](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v1.0.0/participant_manifest.json) | 148,105 | `a800d81b8e962049be021cbd53f38865dde5a669dd2559032c19602685f53cd9` |
-| [release_SHA256SUMS.txt](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v1.0.0/release_SHA256SUMS.txt) | 469 | `624619e9d7a4873fed831275bb8f69cc5af1095f755818f26ba6e5885b8ed585` |
-| [sable-harbor-industrial-participant-v1.0.0.zip](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v1.0.0/sable-harbor-industrial-participant-v1.0.0.zip) | 12,606,089 | `b4d546bdad2e0add933c98d2a70d29658da4b8f2969c4b9e7153dd75906fc0be` |
-| [validation.json](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v1.0.0/validation.json) | 458 | `818a9fcd33e83685bae835f3691cb71df210bc03050f03bdae05892204b6d253` |
+| [SHA256SUMS.txt](https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v1.0.0/SHA256SUMS.txt) | 113 | `fd1a7da9c7fd1e01f31e6b0b618d9dfeb28d5b822982b0ed2bbe4e6fd495c534` |
+| [industrial_delivery_inventory.json](https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v1.0.0/industrial_delivery_inventory.json) | 81,508 | `33f13f1ac447ce6e008788c84132c77ca242188d5b62404937c5a9b14223e3aa` |
+| [participant_manifest.json](https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v1.0.0/participant_manifest.json) | 148,105 | `a800d81b8e962049be021cbd53f38865dde5a669dd2559032c19602685f53cd9` |
+| [release_SHA256SUMS.txt](https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v1.0.0/release_SHA256SUMS.txt) | 469 | `624619e9d7a4873fed831275bb8f69cc5af1095f755818f26ba6e5885b8ed585` |
+| [sable-harbor-industrial-participant-v1.0.0.zip](https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v1.0.0/sable-harbor-industrial-participant-v1.0.0.zip) | 12,606,089 | `b4d546bdad2e0add933c98d2a70d29658da4b8f2969c4b9e7153dd75906fc0be` |
+| [validation.json](https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v1.0.0/validation.json) | 458 | `818a9fcd33e83685bae835f3691cb71df210bc03050f03bdae05892204b6d253` |
 
-The [delivery inventory](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v1.0.0/industrial_delivery_inventory.json) is the complete **208-file implementation diff** from the reviewed main baseline through the accepted release source. Each changed file has its status, current hash and prior hash where applicable. It also lists **33 changed controlled source/PDF records**, all changed structured artifacts, and **51 current/historical graphics and graphical publications** with verified hashes and declared roles. These are editorial delivery evidence, outside the dated participant corpus. This release-index Markdown is the separate subsequent delivery-record change.
+The [delivery inventory](https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-industrial-case-v1.0.0/industrial_delivery_inventory.json) is the complete **208-file implementation diff** from the reviewed main baseline through the accepted release source. Each changed file has its status, current hash and prior hash where applicable. It also lists **33 changed controlled source/PDF records**, all changed structured artifacts, and **51 current/historical graphics and graphical publications** with verified hashes and declared roles. These are editorial delivery evidence, outside the dated participant corpus. This release-index Markdown is the separate subsequent delivery-record change.
 
 ### Acceptance and reconciliation
 

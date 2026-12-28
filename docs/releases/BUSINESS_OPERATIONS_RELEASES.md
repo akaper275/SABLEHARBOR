@@ -5,7 +5,7 @@ The [operating successor](../../enterprise/operations/README.md) deepens the acc
 industrial financial boundaries. It adds causal Core operating histories, cash
 obligation reconciliation, management revisions and scheduled control exercises.
 
-Version 1.0.0 is [published](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/business-operations-v1.0.0). The reader-experience audit downloaded and verified the existing ZIP on September 11, 2026; this documentation correction does not rebuild or replace that release.
+Version 1.0.0 is [published](https://github.com/akaper275/SABLEHARBOR/releases/tag/business-operations-v1.0.0). The reader-experience audit downloaded and verified the existing ZIP on September 11, 2026; this documentation correction does not rebuild or replace that release.
 
 - Source: `57cfa1b1c483ccf1f8b15d82c4cbdadbeef8063e`.
 - Published: `2026-09-11T04:43:14Z`.

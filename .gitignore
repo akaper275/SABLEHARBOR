@@ -25,7 +25,6 @@ dist/
 /industrial/generated/
 /industrial/dist/
 var/*
-!var/.gitkeep
 data/generated/
 workbooks/outputs/*.xlsx
 workbooks/outputs/workbook-suite-manifest.json
@@ -49,3 +48,7 @@ releases/generated/
 # Standalone public agent environment development
 .venv-env/
 environments/enterprise/dist/
+
+# Logs (keep the 7 live-validated legal review logs)
+*.log
+!docs/legal/gap-instruments/review-support/qa/**/*.log

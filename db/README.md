@@ -1,16 +1,17 @@
 # Sable Harbor database and SQL index
 
 The finance platform uses one enterprise schema with entity, segment, site, project, counterparty,
-period, scenario, generation, provenance, and fact-state dimensions. The current PR #9 implementation
-can derive seven scoped release-candidate evidence packages from that enterprise source; it does not
-produce seven standalone source-system databases or independently audited unit statements.
+period, scenario, generation, provenance, and fact-state dimensions. It can derive seven scoped
+evidence packages from that enterprise source; it does not produce seven standalone source-system
+databases or independently audited unit statements.
 
 ## Structure
 
-- `migrations/` — Alembic schema history; migration immutability remains an acceptance item.
-- `sql/` — named analytical queries executed by `src/sable_harbor/reporting_queries.py`.
-- `src/sable_harbor/accounting/` — books, periods, chart, journals, dimensions, shared asset/workforce/operating records.
-- domain subledgers — `commercial`, `operations`, `mining`, `logistics`, `recovery`, and `research`.
+- `db/migrations/` — Alembic schema history.
+- `db/sql/` — named analytical queries executed by `src/sable_harbor/reporting_queries.py`.
+- Python packages (outside `db/`): `src/sable_harbor/accounting/` holds books, periods, chart,
+  journals, dimensions, and shared asset/workforce/operating records; domain subledgers live in
+  `src/sable_harbor/{commercial,operations,mining,logistics,recovery,research}/`.
 
 ## Unit filter map
 

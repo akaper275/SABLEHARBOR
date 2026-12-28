@@ -31,9 +31,11 @@ No private calibration, authored scenario, evaluator key or company-history text
 was copied into this package. Public numerical fixtures are new software inputs.
 No simulator result automatically becomes a historical company fact.
 
-The workflow and operating engines depend only on the Python standard library. Strategic
-and unified episodes use the optional Pydantic extra. Gymnasium, NumPy, FastAPI and Uvicorn
-are optional adapters. Alexandria calls the public HTTP workflow/operating contract and
+The workflow and operating engines depend only on the Python standard library. Pydantic
+(`pydantic>=2.0,<3`) is a core dependency for the strategic and unified engines (the empty
+`[strategic]` and `[mcp]` extras remain for install compatibility). Gymnasium, NumPy,
+PettingZoo, FastAPI and Uvicorn are optional adapters. Alexandria calls the public HTTP
+workflow/operating/TPA/tool contracts (`/v1`–`/v5`), can run `sable-mcp` over stdio, and
 imports the public strategic kernel for authored paths and unified queue jobs. Its runtime
 therefore installs the pinned public environment package.
 

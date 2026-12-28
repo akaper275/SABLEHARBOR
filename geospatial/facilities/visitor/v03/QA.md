@@ -10,4 +10,4 @@ Browser checks cover 1600 × 1050 and 390 × 844, each in comparison, current dr
 
 Graphic changes: warm ivory buildings, buff paths, olive canopy colors, varied deterministic canopy outlines, small diagrammatic shadows and softer title-case type. Tree centers and all campus geometry remain unchanged. Colors and shadows do not constitute material or solar specifications.
 
-Reproduce source/link checks with `python geospatial/facilities/visitor/v03/validate.py`. Open [review.html](review.html) for the preserved V02/V03 comparison; see [MANIFEST.json](MANIFEST.json) for exact source and artifact hashes.
+Reproduce source/link checks with `python geospatial/facilities/visitor/v03/validate.py`. Open `review.html` (`review.html`) for the preserved V02/V03 comparison; see `MANIFEST.json` (`MANIFEST.json`) for exact source and artifact hashes.

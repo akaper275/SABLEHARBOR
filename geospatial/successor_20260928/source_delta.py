@@ -7,13 +7,10 @@ containing both pinned Git revisions.
 
 from __future__ import annotations
 
-import gzip
-import io
 import json
-from collections import Counter
 from pathlib import Path
 
-from tools.evidence.inventory import fingerprints, tree
+from geospatial.source_delta_common import build_delta_rows, write_delta_artifacts
 
 ROOT = Path(__file__).resolve().parents[2]
 FROM = "dff38f04131b8f10cd62b543becb71aec5a7080a"
@@ -79,34 +76,16 @@ def disposition(path: str) -> tuple[str, str]:
 
 
 def build() -> dict:
-    before, after = tree(ROOT, FROM), tree(ROOT, THROUGH)
-    paths = sorted(p for p in before.keys() | after.keys() if before.get(p) != after.get(p))
-    canon = {Path(p).name for p in paths if p.startswith("docs/canon/")}
-    if canon != set(CANON_FINDINGS):
-        raise ValueError(f"Canon delta population changed: {sorted(canon ^ set(CANON_FINDINGS))}")
-    if not set(DOMAIN_FINDINGS) <= set(paths):
-        raise ValueError("A reviewed domain source is absent from the pinned delta")
-    oids = sorted({oid for p in paths for oid in (before.get(p), after.get(p)) if oid})
-    hashes = {}
-    for index in range(0, len(oids), 64):
-        hashes.update(fingerprints(ROOT, oids[index : index + 64]))
-    rows = []
-    for path in paths:
-        state, finding = disposition(path)
-        old, new = before.get(path), after.get(path)
-        rows.append(
-            {
-                "source_path": path,
-                "change": "ADDED" if old is None else "REMOVED" if new is None else "MODIFIED",
-                "from_blob": old,
-                "through_blob": new,
-                "from_sha256": hashes[old][1] if old else None,
-                "through_sha256": hashes[new][1] if new else None,
-                "review_level": state,
-                "geographic_finding": finding,
-            }
-        )
-    levels = Counter(r["review_level"] for r in rows)
+    def _validate(paths: list[str]) -> None:
+        canon = {Path(p).name for p in paths if p.startswith("docs/canon/")}
+        if canon != set(CANON_FINDINGS):
+            raise ValueError(
+                f"Canon delta population changed: {sorted(canon ^ set(CANON_FINDINGS))}"
+            )
+        if not set(DOMAIN_FINDINGS) <= set(paths):
+            raise ValueError("A reviewed domain source is absent from the pinned delta")
+
+    rows, levels = build_delta_rows(ROOT, FROM, THROUGH, disposition, validate_paths=_validate)
     return {
         "prior_geographic_review_through": FROM,
         "successor_review_through": THROUGH,
@@ -124,18 +103,7 @@ def build() -> dict:
 
 
 def write() -> dict:
-    result = build()
-    raw = json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
-    # gzip.compress(..., mtime=0) writes a platform-dependent OS header byte on
-    # some Python versions. GzipFile fixes that byte at 255 for exact releases.
-    buffer = io.BytesIO()
-    with gzip.GzipFile(fileobj=buffer, filename="", mode="wb", mtime=0) as stream:
-        stream.write(raw)
-    (OUTPUT / "SOURCE_DELTA.json.gz").write_bytes(buffer.getvalue())
-    (OUTPUT / "SUMMARY.json").write_text(
-        json.dumps(result["summary"], indent=2, sort_keys=True) + "\n"
-    )
-    return result
+    return write_delta_artifacts(OUTPUT, build())
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 # TPA Multi-Criterion Multi-Period Benchmark (`tpa-multi-criterion-v1`)
 
+> **Historical v0.4.0 card:** See [RESULTS_TABLE.md](RESULTS_TABLE.md) / [`v0.5.0-benchmark.json`](../results/v0.5.0-benchmark.json) for current v0.5.0 results; run `git checkout environment-v0.4.0` before reproducing `--freeze-from`.
+
 **Full Type 2 multi-month synthetic examination spanning Security, Availability, Processing Integrity, Confidentiality, and Privacy across nine controls and three monthly periods (27 control-period cells).** Tests end-to-end evidence acquisition under dated availability, sampling, procedure execution, exception recording, deficiency severity classification, TSC mapping, structured SOC report drafting, and opinion formation.
 
 [Retained results](../results/tpa-benchmark-v1.json) ·

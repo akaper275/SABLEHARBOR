@@ -21,12 +21,12 @@ ALLOWED_LARGE_PUBLIC_ARTIFACTS = {
     # Tracked convenience catalog retained per GENERATED_RECORDS_LIFECYCLE.md (Issue #37).
     # Exact-byte pin refreshed with catalog rebuilds; full history lives in git log.
     Path("docs/internal/institutional_catalog.sqlite3"): (
-        16828416,
-        "414cbe709358c4e621b93767a4d64775f617ce59ca19e08d4c2aec4e77b8e29e",
+        16754688,
+        "538f9c58a577d2c54e614a56478e2e61c3eeba660d59a4f3bed1d998bae3dfda",
     ),
     # November 6 company-record edition: the delivery manifest grows past 10 MiB
-    # with declared authored extensions (16,455 versions across twenty-three). The delivery
-    # verifier checks every member against it. Exact bytes only.
+    # with declared authored extensions (16,689 versions across 1,800 source systems).
+    # The delivery verifier checks every member against it. Exact bytes only.
     Path("docs/audit-suite/company-records/manifest.json"): (
         16611819,
         "64a9d4dbd50a1f449d8967646a191ec618d40473774304c25df5e70384770152",
@@ -98,10 +98,8 @@ LOCAL_PATH_ALLOWLIST = frozenset(
         "docs/internal/company-closeout/evidence/portal-edition-f5e919e7/RECEIPT.json",
         "docs/internal/company-closeout/evidence/portal-edition-f5e919e7/SELECTED_REVIEW_PLAN.json",
         "docs/internal/company-closeout/evidence/portal-edition-f5e919e7/SELECTED_REVIEW_RECEIPT.json",
-        "docs/internal/company-closeout/evidence/portal-neutral-2026-09-22/pytest.log",
         "docs/internal/company-closeout/evidence/portal-neutral-2026-09-22/receipt.json",
         "docs/internal/company-closeout/evidence/portal-selected-fixture-2026-09-22/RECEIPT.json",
-        "docs/internal/company-closeout/evidence/portal-selected-fixture-2026-09-22/initial-incomplete-snapshot.log",
         "docs/internal/company-closeout/validation/pytest-working-693b20ec.txt",
         "docs/internal/development/audit-suite/COMPANY_OPERATIONAL_PROJECTION_2026-10-01.md",
         "docs/internal/institutional_catalog.sqlite3",
@@ -119,7 +117,6 @@ LOCAL_PATH_ALLOWLIST = frozenset(
         "enterprise/audit_suite/COMPANY_SUPPLEMENTAL_OPERATIONS_2027_2026-10-01.md",
         "enterprise/audit_suite/FICTIONAL_2027_ASSURANCE_OPERATIONS.md",
         "enterprise/audit_suite/FICTIONAL_2027_DAT002_PRIVACY_OPERATIONS.md",
-        "enterprise/audit_suite/FICTIONAL_2027_PARTIAL_PORTFOLIO_V2.md",
         "enterprise/audit_suite/FICTIONAL_2027_SOURCE_PORTFOLIO_DIAGNOSTIC.md",
         "enterprise/audit_suite/FRESH_SEC003_EXECUTION_2026-10-01.md",
         "enterprise/audit_suite/LEG001_TRIGGER_SCREENING_2027_IMPLEMENTATION.md",
@@ -128,19 +125,14 @@ LOCAL_PATH_ALLOWLIST = frozenset(
         "geospatial/facilities/qa/repo-validation/final-gate-results.json",
         "geospatial/facilities/qa/repo-validation/finance-build-results.json",
         "geospatial/facilities/qa/repo-validation/geo-build-results.json",
-        "geospatial/facilities/qa/repo-validation/industrial-validation.log",
         "geospatial/facilities/qa/repo-validation/r02-current-main/clean-test-results.json",
         "geospatial/facilities/qa/repo-validation/r02-current-main/current-validator-results.json",
         "geospatial/facilities/qa/repo-validation/r02-current-main/domain-test-results.json",
-        "geospatial/facilities/qa/repo-validation/r02-current-main/root-tests.log",
         "geospatial/facilities/qa/repo-validation/r02/results.json",
         "geospatial/facilities/qa/repo-validation/results.json",
-        "geospatial/facilities/qa/repo-validation/root-pytest.log",
         "geospatial/facilities/qa/spatial-integration/PARENT_HTML_QA.json",
         "geospatial/facilities/qa/spatial-integration/REVIEW.json",
-        "geospatial/facilities/qa/spatial-integration/baseline-logs/root-pytest.log",
         "geospatial/facilities/qa/workbench/VALIDATION.json",
-        "geospatial/facilities/qa/workbench/root-tests.log",
         "geospatial/facilities/visitor/v06/SOURCE.json",
         "geospatial/facilities/visitor/v07/SOURCE.json",
         "geospatial/facilities/visitor/v08/SOURCE.json",

@@ -67,6 +67,7 @@ properties. [Architecture](ARCHITECTURE.md#deployment-contract) describes that b
 
 Release source and code live in Git. Distribution files, checksums and the release manifest
 are indexed in the [release guide](../../docs/releases/AGENT_ENVIRONMENT_RELEASES.md),
+the [v0.5.0 release](https://github.com/akaper275/SABLEHARBOR/releases/tag/environment-v0.5.0),
 the [v0.4.0 release](https://github.com/akaper275/SABLEHARBOR/releases/tag/environment-v0.4.0)
 and the earlier [v0.3.1 release](https://github.com/akaper275/SABLEHARBOR/releases/tag/environment-v0.3.1).
 An author-date experiment requested by the owner assigns November/December author metadata

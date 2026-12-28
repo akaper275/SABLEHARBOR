@@ -16,7 +16,6 @@ from sable_harbor.core.database import (
     alembic_config,
     build_engine,
     require_migrated_schema,
-    session_for,
 )
 from sable_harbor.exports.metadata import public_profile
 from sable_harbor.exports.release import package_public_demo
@@ -89,12 +88,6 @@ def run_id(profile: str, scenario: str = "base", seed: int = 20260831) -> None:
     typer.echo(RunIdentity.build(profile=profile, scenario=scenario, seed=seed).run_id)
 
 
-@app.command("init-db")
-def init_db() -> None:
-    command.upgrade(alembic_config(), "head")
-    typer.echo("Database migrated to head")
-
-
 @app.command("migrate")
 def migrate() -> None:
     command.upgrade(alembic_config(), "head")
@@ -105,7 +98,7 @@ def migrate() -> None:
 def seed_canon() -> None:
     engine = build_engine()
     require_migrated_schema(engine)
-    with session_for(engine) as session:
+    with Session(engine) as session:
         count = seed_provenance(session)
         session.commit()
     typer.echo(f"Seeded {count} new assumptions")
@@ -120,7 +113,7 @@ def generate(profile: str = "smoke", scenario: str = "base", seed: int = 2026083
     except ValueError as error:
         raise typer.BadParameter(str(error)) from error
     profile, scenario = identity.profile, identity.scenario
-    with session_for(engine) as session:
+    with Session(engine) as session:
         run = record_generation_run(
             session,
             profile=profile,
@@ -154,7 +147,7 @@ def generate(profile: str = "smoke", scenario: str = "base", seed: int = 2026083
 def post(generation_run_id: str = typer.Option(...)) -> None:
     engine = build_engine()
     require_migrated_schema(engine)
-    with session_for(engine) as session:
+    with Session(engine) as session:
         run = session.get(GenerationRun, generation_run_id)
         if run is None:
             typer.echo(f"Unknown generation run {generation_run_id!r}", err=True)
@@ -194,7 +187,7 @@ def close(
 ) -> None:
     engine = build_engine()
     require_migrated_schema(engine)
-    with session_for(engine) as session:
+    with Session(engine) as session:
         context = run_context(session, generation_run_id)
         periods = list(
             session.scalars(
@@ -218,7 +211,7 @@ def close(
 def validate(generation_run_id: str | None = None) -> None:
     engine = build_engine()
     require_migrated_schema(engine)
-    with session_for(engine) as session:
+    with Session(engine) as session:
         selected_id = run_context(session, generation_run_id).generation_run_id
         report = validate_financial_integrity(session, selected_id)
     typer.echo(f"PASS generation_run_id={report.generation_run_id} controls={len(report.controls)}")
@@ -231,7 +224,7 @@ def report(
 ) -> None:
     engine = build_engine()
     require_migrated_schema(engine)
-    with session_for(engine) as session:
+    with Session(engine) as session:
         path = build_workbook(session, output, generation_run_id)
     typer.echo(path)
 
@@ -252,7 +245,7 @@ def query(
 ) -> None:
     engine = build_engine()
     require_migrated_schema(engine)
-    with session_for(engine) as session:
+    with Session(engine) as session:
         rows = run_named_query(
             session,
             name,
@@ -283,7 +276,7 @@ def workbooks(
 ) -> None:
     engine = build_engine()
     require_migrated_schema(engine)
-    with session_for(engine) as session:
+    with Session(engine) as session:
         paths = generate_workbook_suite(session, output, generation_run_id=generation_run_id)
     typer.echo("\n".join(str(path) for path in paths))
 
@@ -295,7 +288,7 @@ def package_release(
 ) -> None:
     engine = build_engine()
     require_migrated_schema(engine)
-    with session_for(engine) as session:
+    with Session(engine) as session:
         manifest = package_public_demo(session, output, generation_run_id=generation_run_id)
     typer.echo(manifest)
 
@@ -307,7 +300,7 @@ def package_units(
 ) -> None:
     engine = build_engine()
     require_migrated_schema(engine)
-    with session_for(engine) as session:
+    with Session(engine) as session:
         manifests = package_business_units(session, output, generation_run_id=generation_run_id)
     typer.echo("\n".join(str(path) for path in manifests))
 
@@ -323,7 +316,7 @@ def valuation() -> None:
 def statements(generation_run_id: str = typer.Option(...)) -> None:
     engine = build_engine()
     require_migrated_schema(engine)
-    with session_for(engine) as session:
+    with Session(engine) as session:
         output = _inspection_envelope(
             session,
             generation_run_id,
@@ -337,7 +330,7 @@ def statements(generation_run_id: str = typer.Option(...)) -> None:
 def explain_lineage(record_id: str, generation_run_id: str = typer.Option(...)) -> None:
     engine = build_engine()
     require_migrated_schema(engine)
-    with session_for(engine) as session:
+    with Session(engine) as session:
         rows = lineage_for(session, record_id, generation_run_id)
         if not rows:
             typer.echo(f"No lineage edges found for {record_id}")

@@ -6,8 +6,6 @@ independent of Gymnasium and NumPy.
 
 from __future__ import annotations
 
-_REGISTERED = False
-
 ENV_SPECS: tuple[tuple[str, str, dict], ...] = (
     ("SableHarbor/CompanyWorkflow-v1", "sable_harbor_env.company_gym:CompanyWorkflowEnv", {}),
     ("SableHarbor/WholeCompany-v4", "sable_harbor_env.whole_company_gym:WholeCompanyEnv", {}),
@@ -27,7 +25,6 @@ ENV_SPECS: tuple[tuple[str, str, dict], ...] = (
 
 def register_gym_envs() -> list[str]:
     """Register all Sable Harbor Gymnasium environments idempotently."""
-    global _REGISTERED
     import gymnasium as gym
 
     ids: list[str] = []
@@ -35,5 +32,4 @@ def register_gym_envs() -> list[str]:
         ids.append(env_id)
         if env_id not in gym.envs.registry:
             gym.register(id=env_id, entry_point=entry_point, kwargs=kwargs)
-    _REGISTERED = True
     return ids

@@ -1,5 +1,7 @@
 # TPA Access Review Benchmark (`tpa-access-review-v1`)
 
+> **Historical v0.4.0 card:** See [RESULTS_TABLE.md](RESULTS_TABLE.md) / [`v0.5.0-benchmark.json`](../results/v0.5.0-benchmark.json) for current v0.5.0 results; run `git checkout environment-v0.4.0` before reproducing `--freeze-from`.
+
 **Evaluates an auditor agent on periodic user-access reviews (`SH-IAM-007`) and logical access provisioning/deprovisioning (`CC6-ACCESS-001`) across a three-month examination period.** Extends the November 2026 demonstration's multi-channel account population and mover review mechanics into a continuously queryable, hash-bound environment.
 
 [Retained results](../results/tpa-benchmark-v1.json) ·
