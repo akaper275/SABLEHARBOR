@@ -1,4 +1,4 @@
-# `sable-harbor-env` (v0.5.0)
+# `sable-harbor-env` (v0.6.0)
 
 Deterministic Python simulator for enterprise RL, multi-agent RL (MARL), and tool-use LLM evaluation (RLVR). Every episode enforces role locks, bitemporal evidence availability, double-entry integer-cent accounting invariants, and exact SHA-256 replay.
 
@@ -90,17 +90,24 @@ obs_by_seat = env.reset(seed=5)  # operations, treasury, finance, compliance_rev
 
 Pass `pettingzoo_aec_env(...)` for a standard PettingZoo `AECEnv`.
 
-### 5. HTTP Runtime (`/v1`–`/v5`) & MCP Server
+### 5. HTTP Runtime (`/v1`–`/v5`, Batch Rollouts, Metrics) & MCP Server
 
 ```bash
 # Start local loopback HTTP runtime (manager token written to state/manager-token)
+# Supports /v5/batch/create & /v5/batch/call, pluggable SQLite/Postgres EpisodeBackend,
+# and opt-in Prometheus /metrics via create_app(..., enable_metrics=True)
 sable-env serve --state /tmp/sable-runtime --port 8790
 
 # Start stdio MCP server for tool-calling agents
 sable-mcp --domain tpa_examination --suite multi_criterion --variant MESSY --seed 5000
+
+# Or start Streamable HTTP MCP server with TTL-isolated sessions & replay export
+sable-mcp serve --host 127.0.0.1 --port 8791 --token-file /tmp/mcp-token --session-ttl 1800
 ```
 
-Active episodes use an in-memory LRU cache (`ActiveEpisodeCache`) for `O(1)` stepping with SQLite durability and full replay verification on export/fork.
+Active episodes use an in-memory LRU cache (`ActiveEpisodeCache`) for `O(1)` stepping with SQLite durability (plus documented `PostgresEpisodeBackend`) and full replay verification on export/fork.
+
+For containerized or Kubernetes deployments, see [Dockerfile](Dockerfile), [docker-compose.enterprise.yml](../../docker-compose.enterprise.yml), and the Helm chart at [deploy/helm/sable-harbor/](../../deploy/helm/sable-harbor/).
 
 ---
 
@@ -112,7 +119,8 @@ Active episodes use an in-memory LRU cache (`ActiveEpisodeCache`) for `O(1)` ste
 | `WholeCompanyEnv` (`whole_company.py`) | `whole-company-world-4` | 40 actions across 7 contending lines | `mask_mode` (`full`/`role_only`/`none`), `reward_components`, `.clone()` / `fork()`, legacy v1–v3 replay |
 | `UnifiedCompanyEnv` (`strategic/unified.py`) | `unified-company-world-3` | Operating + up to 64 strategic proposals | `procedural=True` (`strategic/procedural.py`), legal-book cash headroom, `fork_unified()`, `reward_components` |
 | `TPAExaminationEnv` (`tpa/gym_env.py`) | `tpa-suite-1` | Auditor & dual-mode SOC 1/2 actions | `CLEAN`/`MESSY`, `COOPERATIVE`/`DELAYED`/`PARTIAL` client, `AdversarialOperatingPolicy`, `fork_tpa()` |
-| `EnterpriseToolEnv` (`tool_env.py`) | `sable-tool-env-1` | JSON-Schema tools over all 4 domains | `/v5/tool-episodes` HTTP API + `sable-mcp` stdio JSON-RPC |
+| `EnterpriseToolEnv` (`tool_env.py`) | `sable-tool-env-1` | JSON-Schema tools over all 4 domains | `snapshot()` / `from_snapshot()`, `fork(step)`, `reward_breakdown` & cost/budget hooks, `/v5/tool-episodes` + `/v5/batch/*` HTTP API, `sable-mcp` stdio & Streamable HTTP |
+| Adversarial & telemetry (`adversarial.py`, `metrics.py`) | v0.6.0 opt-in | Prompt-injection wrapper & Prometheus `/metrics` | `POLICY_VIOLATION` / `PROMPT_INJECTION_SUSCEPTIBLE` checks, structured JSON logging |
 
 Every grader shares [grading_contract.py](src/sable_harbor_env/grading_contract.py): machine-readable `FailureCode`, non-positive failure reward ceiling (`cap_failed_reward`), and decomposed `reward_components`.
 
@@ -123,6 +131,8 @@ Every grader shares [grading_contract.py](src/sable_harbor_env/grading_contract.
 - **Tabular training:** `sable-company train`, `sable-world train`, `sable-unified train`
 - **MaskablePPO baseline:** `python environments/enterprise/examples/sb3_maskable_ppo_baseline.py --env whole_company`
 - **LLM tool-use baseline:** `python environments/enterprise/examples/llm_tool_agent_baseline.py --model <model> --base-url http://127.0.0.1:11434/v1`
+- **Unified frontier & local LLM eval runner:** `python environments/enterprise/examples/frontier_eval_runner.py --providers baseline,openai,anthropic,ollama --domain tpa_examination --episodes 5 --output /tmp/frontier-eval.json`
+- **GRPO / TRL rollout adapter (`fork()` + replay-verified rewards):** `python environments/enterprise/examples/grpo_trl_adapter.py --demo --domain whole_company --periods 1 --group-size 4 --fork-step 2`
 - **Integrity probes (`integrity_metrics.py`):** `wrong_role_attack_probe`, `evidence_delay_ablation`, and unmasked `evaluate_integrity_suite`
 
 ```bash
@@ -131,4 +141,4 @@ python environments/enterprise/examples/verify_source_audit.py
 python environments/enterprise/examples/verify_whole_company_source_audit.py
 ```
 
-**Docs:** [Architecture & Alexandria split](ARCHITECTURE.md) · [Workflow contract](CONTRACT.md) · [Whole-company guide](WHOLE_COMPANY.md) · [Unified guide](UNIFIED_COMPANY.md) · [Benchmarks & results](EVALUATION.md) · [Capability matrix](benchmarks/capability-matrix.md) · [Back to archive](../../README.md#train-an-agent-in-the-public-environment)
+**Docs:** [Architecture & Alexandria split](ARCHITECTURE.md) · [Environment card](benchmarks/ENVIRONMENT_CARD.md) · [Results table](benchmarks/RESULTS_TABLE.md) · [Workflow contract](CONTRACT.md) · [Whole-company guide](WHOLE_COMPANY.md) · [Unified guide](UNIFIED_COMPANY.md) · [Benchmarks & results](EVALUATION.md) · [Capability matrix](benchmarks/capability-matrix.md) · [Back to archive](../../README.md#train-an-agent-in-the-public-environment)

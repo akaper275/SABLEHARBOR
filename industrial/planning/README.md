@@ -2,7 +2,7 @@
 
 Version 2.0.0 extends Pale Sun, Red Wash, American Resource Utility and Blood, Sweat & Tears Railway with a five-year operating and financial plan, capital alternatives, linked transaction evidence, disruption scenarios, whole-enterprise consolidation and an offline case browser.
 
-The planning date is September 6, 2026. December 2026 is the accepted forecast starting point. Every 2027–2031 month is a prospective scenario. The [v1.0.0 release](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/sable-harbor-industrial-case-v1.0.0) remains preserved; every one of its 199 selected artifact hashes is checked during successor acceptance.
+The planning date is September 6, 2026. December 2026 is the accepted forecast starting point. Every 2027–2031 month is a prospective scenario. The [v1.0.0 release](https://github.com/akaper275/SABLEHARBOR/releases/tag/sable-harbor-industrial-case-v1.0.0) remains preserved; every one of its 199 selected artifact hashes is checked during successor acceptance.
 
 ## Start with the case
 

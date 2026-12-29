@@ -3,7 +3,7 @@
 **Record:** `SH-LEGAL-DEPENDENCY-SUCCESSOR-001` · **Audited:** September 13, 2026  
 **Disposition:** exact dependency compatibility; no new legal approval or document revision.
 
-[Accepted PR #162](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/162) changed the
+[Accepted PR #162](https://github.com/akaper275/SABLEHARBOR/pull/162) changed the
 Klein shop and Fort occupancy history in the current [site register](../../../../geospatial/registers/SITE_REGISTER.csv).
 The controlling [occupancy decision](../../../canon/KLEIN_FORT_OCCUPANCY_2026-09-13.md)
 records separate premises and staged relocation during 2024.

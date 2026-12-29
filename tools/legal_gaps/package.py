@@ -152,7 +152,7 @@ def build(output, allow_dirty=False):
                     if dest in companions:
                         replacement = parsed.path + '.html' + ('#' + parsed.fragment if parsed.fragment else '')
                 else:
-                    replacement = f'https://github.com/SquirmyWormy275/SABLEHARBOR/blob/{revision}/{dest}' + ('#' + parsed.fragment if parsed.fragment else '')
+                    replacement = f'https://github.com/akaper275/SABLEHARBOR/blob/{revision}/{dest}' + ('#' + parsed.fragment if parsed.fragment else '')
             else:
                 replacement = '#unavailable-reference'
             return attr + '="' + html.escape(replacement, quote=True) + '"'
@@ -175,7 +175,7 @@ def build(output, allow_dirty=False):
     for _, path in entries:
         assert (output / path).is_file(), path
     links = ''.join('<li><a href="'+p+'">'+html.escape(label)+'</a></li>' for label,p in entries)
-    (output / 'START_HERE.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sable Harbor legal review</title><style>'+css+'</style><body><h1>Sable Harbor legal review</h1><p class="notice">Review edition '+VERSION+'. New designs and proposed terms remain unaccepted. Public worked examples are separate from blank practice papers.</p><ul>'+links+'</ul><p>All selected instruments and evidence are included locally. Additional canon and the broader <a href="https://github.com/SquirmyWormy275/SABLEHARBOR/tree/main/evidence/closeout">evidence workbench</a> remain linked to their existing repository workline; this bundle does not replace it.</p><p>Source revision: '+revision+'</p><p><a href="MANIFEST.json">Manifest</a> · <a href="SHA256SUMS.txt">Checksums</a></p></body></html>')
+    (output / 'START_HERE.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sable Harbor legal review</title><style>'+css+'</style><body><h1>Sable Harbor legal review</h1><p class="notice">Review edition '+VERSION+'. New designs and proposed terms remain unaccepted. Public worked examples are separate from blank practice papers.</p><ul>'+links+'</ul><p>All selected instruments and evidence are included locally. Additional canon and the broader <a href="https://github.com/akaper275/SABLEHARBOR/tree/main/evidence/closeout">evidence workbench</a> remain linked to their existing repository workline; this bundle does not replace it.</p><p>Source revision: '+revision+'</p><p><a href="MANIFEST.json">Manifest</a> · <a href="SHA256SUMS.txt">Checksums</a></p></body></html>')
     rows = [{'path': str(p.relative_to(output)), 'sha256': digest(p.read_bytes()), 'bytes': p.stat().st_size} for p in sorted(output.rglob('*')) if p.is_file()]
     manifest = {'version': VERSION, 'status': 'LOCAL_DIRTY_PREVIEW' if dirty else 'DRAFT_FOR_EXACT_FILE_REVIEW', 'source_revision': revision, 'original_files': selected, 'files': rows}
     (output / 'MANIFEST.json').write_text(json.dumps(manifest, indent=2)+'\n')

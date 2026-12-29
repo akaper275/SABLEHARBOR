@@ -47,6 +47,22 @@ class ToolForkBody(Strict):
     step: int = Field(ge=0, lt=100000)
 
 
+class ToolBatchCreateBody(Strict):
+    episodes: list[ToolEpisodeCreate] = Field(min_length=1, max_length=64)
+
+
+class ToolBatchCallItem(Strict):
+    episode_id: str = Field(min_length=1, max_length=64)
+    tool_name: str = Field(min_length=1, max_length=80)
+    arguments: dict[str, Any] = Field(default_factory=dict)
+    expected_step: int = Field(ge=0, lt=100000)
+    request_id: str = Field(min_length=8, max_length=80, pattern=r"^[A-Za-z0-9_-]+$")
+
+
+class ToolBatchCallBody(Strict):
+    calls: list[ToolBatchCallItem] = Field(min_length=1, max_length=128)
+
+
 def _rebuild_tool_env(record: dict[str, Any]) -> EnterpriseToolEnv:
     env = EnterpriseToolEnv(domain=record["domain"], **record["config"])
     for item in record.get("transcript", []):
@@ -173,3 +189,105 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
             "tools": child.tool_schemas(),
             "observation": child.observation(),
         }
+
+    @app.post("/v5/batch/create", dependencies=[Depends(manager)], status_code=201)
+    def tool_batch_create(body: ToolBatchCreateBody):
+        envs: list[EnterpriseToolEnv] = []
+        for spec in body.episodes:
+            try:
+                envs.append(
+                    EnterpriseToolEnv(
+                        domain=spec.domain,
+                        seed=spec.seed,
+                        split=spec.split,
+                        periods=spec.periods,
+                        task=spec.task,
+                        role=spec.role,
+                        suite_name=spec.suite_name,
+                        variant=spec.variant,
+                        mode=spec.mode,
+                        client_mode=spec.client_mode,
+                        operating_policy=spec.operating_policy,
+                        mask_mode=spec.mask_mode,
+                        procedural=spec.procedural,
+                        difficulty=spec.difficulty,
+                        edition=spec.edition,
+                    )
+                )
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from exc
+        created: list[dict[str, Any]] = []
+        with connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            current = store.backend.count(db, store.episodes_table)
+            if current + len(envs) > max_episodes:
+                raise HTTPException(429, store.quota_detail)
+            for env in envs:
+                episode_id, token, _ = store.insert(db, env)
+                created.append(
+                    {
+                        "episode_id": episode_id,
+                        "agent_token": token,
+                        "domain": env.domain,
+                        "step": env.tool_calls,
+                        "tools": env.tool_schemas(),
+                        "observation": env.observation(),
+                    }
+                )
+        return {"episodes": created, "count": len(created)}
+
+    @app.post("/v5/batch/call", dependencies=[Depends(manager)])
+    def tool_batch_call(body: ToolBatchCallBody):
+        results: list[dict[str, Any]] = []
+        with connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            for item in body.calls:
+                encoded = item.model_dump_json()
+                try:
+                    env = store.get(db, item.episode_id)
+                    prior = store.check_request(db, item.episode_id, item.request_id, encoded)
+                    if prior is not None:
+                        results.append(
+                            {
+                                "episode_id": item.episode_id,
+                                "request_id": item.request_id,
+                                "ok": True,
+                                "status_code": 200,
+                                "result": prior,
+                            }
+                        )
+                        continue
+                    if item.expected_step != env.tool_calls:
+                        results.append(
+                            {
+                                "episode_id": item.episode_id,
+                                "request_id": item.request_id,
+                                "ok": False,
+                                "status_code": 409,
+                                "error": "stale tool episode step",
+                            }
+                        )
+                        continue
+                    res = env.call_tool(item.tool_name, item.arguments)
+                    res["call_step"] = env.tool_calls
+                    store.commit_step(db, item.episode_id, env, item.request_id, encoded, res)
+                    results.append(
+                        {
+                            "episode_id": item.episode_id,
+                            "request_id": item.request_id,
+                            "ok": True,
+                            "status_code": 200,
+                            "result": res,
+                        }
+                    )
+                except HTTPException as exc:
+                    results.append(
+                        {
+                            "episode_id": item.episode_id,
+                            "request_id": item.request_id,
+                            "ok": False,
+                            "status_code": exc.status_code,
+                            "error": exc.detail,
+                        }
+                    )
+        return {"results": results, "count": len(results)}

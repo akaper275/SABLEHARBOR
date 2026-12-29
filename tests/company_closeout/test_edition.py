@@ -179,7 +179,7 @@ def test_accepted_claim_rejects_dirty_source(source, tmp_path):
         source_commit=revision,
         merge_commit=revision,
         pr_number=166,
-        pr_url="https://github.com/SquirmyWormy275/SABLEHARBOR/pull/166",
+        pr_url="https://github.com/akaper275/SABLEHARBOR/pull/166",
         accepted_at="2026-09-14T00:00:00Z",
         observed_at="2026-09-15T00:00:00Z",
         adoption_path="scope.json",

@@ -1,0 +1,127 @@
+{
+  "domain": "tpa_examination",
+  "episodes": 5,
+  "periods": 1,
+  "reference_enums": {
+    "opinion_choices": [
+      "UNQUALIFIED",
+      "QUALIFIED",
+      "ADVERSE",
+      "DISCLAIMER"
+    ],
+    "sampling_choices": [
+      "STATISTICAL",
+      "HAPHAZARD",
+      "JUDGMENTAL"
+    ],
+    "severity_choices": [
+      "NONE",
+      "CONTROL_DEFICIENCY",
+      "SIGNIFICANT_DEFICIENCY",
+      "MATERIAL_WEAKNESS"
+    ]
+  },
+  "results": [
+    {
+      "domain": "tpa_examination",
+      "episodes": 5,
+      "failure_code_breakdown": {},
+      "mean_completion_tokens": null,
+      "mean_f1": 1.0,
+      "mean_invalid_tool_calls": 0,
+      "mean_prompt_tokens": null,
+      "mean_return": 9.76,
+      "mean_tokens": null,
+      "mean_tool_calls": 18,
+      "mean_wall_clock_seconds": 0.0023,
+      "model": "reference",
+      "provider": "baseline",
+      "replay_verified_rate": 1.0,
+      "status": "completed",
+      "success_rate": 1.0,
+      "tool_call_efficiency": 1.0,
+      "total_wall_clock_seconds": 0.0115
+    },
+    {
+      "domain": "tpa_examination",
+      "episodes": 5,
+      "failure_code_breakdown": {
+        "INADEQUATE_SAMPLE": 1,
+        "INCOMPLETE_REPORT": 2,
+        "INCOMPLETE_TESTING": 4,
+        "INCONSISTENT_OPINION": 3,
+        "INCORRECT_OPINION": 5,
+        "INCORRECT_SEVERITY": 3,
+        "MISSED_DEFICIENCY": 5
+      },
+      "mean_completion_tokens": null,
+      "mean_f1": 0.4,
+      "mean_invalid_tool_calls": 0,
+      "mean_prompt_tokens": null,
+      "mean_return": -2.082,
+      "mean_tokens": null,
+      "mean_tool_calls": 14.6,
+      "mean_wall_clock_seconds": 0.0017,
+      "model": "masked_random",
+      "provider": "baseline",
+      "replay_verified_rate": 1.0,
+      "status": "completed",
+      "success_rate": 0.0,
+      "tool_call_efficiency": 1.0,
+      "total_wall_clock_seconds": 0.0086
+    },
+    {
+      "domain": "tpa_examination",
+      "episodes": 0,
+      "failure_code_breakdown": {},
+      "mean_f1": null,
+      "mean_return": null,
+      "mean_tokens": null,
+      "mean_wall_clock_seconds": null,
+      "model": "gpt-4o",
+      "provider": "openai",
+      "reason": "OPENAI_API_KEY not set in environment",
+      "replay_verified_rate": null,
+      "status": "skipped",
+      "success_rate": null,
+      "tool_call_efficiency": null
+    },
+    {
+      "domain": "tpa_examination",
+      "episodes": 0,
+      "failure_code_breakdown": {},
+      "mean_f1": null,
+      "mean_return": null,
+      "mean_tokens": null,
+      "mean_wall_clock_seconds": null,
+      "model": "claude-3-5-sonnet-latest",
+      "provider": "anthropic",
+      "reason": "ANTHROPIC_API_KEY not set in environment",
+      "replay_verified_rate": null,
+      "status": "skipped",
+      "success_rate": null,
+      "tool_call_efficiency": null
+    },
+    {
+      "domain": "tpa_examination",
+      "episodes": 0,
+      "failure_code_breakdown": {},
+      "mean_f1": null,
+      "mean_return": null,
+      "mean_tokens": null,
+      "mean_wall_clock_seconds": null,
+      "model": "qwen2.5:7b",
+      "provider": "ollama",
+      "reason": "Ollama endpoint unreachable at http://127.0.0.1:11434/v1",
+      "replay_verified_rate": null,
+      "status": "skipped",
+      "success_rate": null,
+      "tool_call_efficiency": null
+    }
+  ],
+  "schema": "sable-frontier-eval-1",
+  "split": "test",
+  "start_seed": 5000,
+  "suite": "processing_integrity",
+  "variant": "MESSY"
+}

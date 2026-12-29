@@ -1,11 +1,11 @@
 # Enterprise platform v0.1 acceptance
 
 **Status:** ACCEPTED AND MERGED — POST-MERGE `main` CI PASS.
-**Pull request:** [#9](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/9)
+**Pull request:** [#9](https://github.com/akaper275/SABLEHARBOR/pull/9)
 **Final candidate head:** `8699eca44efc22622930f57b69bc92a71a476c4c`
 **Merge commit:** `b048e121b280e752ca5289e734d49208388e0f42`
 **Implementation evidence commit:** `3fb7fc7d5ae3b138760e64560d3143fde18a8a47`
-**Post-merge CI:** [run 33963418260](https://github.com/SquirmyWormy275/SABLEHARBOR/actions/runs/33963418260)
+**Post-merge CI:** [run 33963418260](https://github.com/akaper275/SABLEHARBOR/actions/runs/33963418260)
 **Seed:** `20260831`
 
 ## Acceptance coverage

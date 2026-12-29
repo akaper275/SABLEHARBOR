@@ -1,10 +1,10 @@
 # Company closeout continuation — September 22, 2026
 
-**State:** OPEN residuals. Administrative successor acceptance is conditional on the actual merge of [PR #169](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/169) after validation; the branch alone is not acceptance. This dated successor updates work disposition; it grants no new corporate, creditor, host or information rights. Its [structured register](RESIDUAL_CLOSEOUT_2026-09-22.json) retains every original residual identifier and links the published evidence. The original [company register](REGISTER.json) and edition 1.0.0 remain historical source records with their original bytes.
+**State:** OPEN residuals. Administrative successor acceptance is conditional on the actual merge of [PR #169](https://github.com/akaper275/SABLEHARBOR/pull/169) after validation; the branch alone is not acceptance. This dated successor updates work disposition; it grants no new corporate, creditor, host or information rights. Its [structured register](RESIDUAL_CLOSEOUT_2026-09-22.json) retains every original residual identifier and links the published evidence. The original [company register](REGISTER.json) and edition 1.0.0 remain historical source records with their original bytes.
 
 ## Delivered baseline
 
-[Company edition 1.0.0](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/sable-harbor-company-edition-v1.0.0) is published from `812676c2ac739d6fba91f770ee1369eea9f2b46d`, following company adoption in PR #166 and dependency maintenance in PR #168. Its release and delivery receipts were rechecked against GitHub's asset digests for this continuation.
+[Company edition 1.0.0](https://github.com/akaper275/SABLEHARBOR/releases/tag/sable-harbor-company-edition-v1.0.0) is published from `812676c2ac739d6fba91f770ee1369eea9f2b46d`, following company adoption in PR #166 and dependency maintenance in PR #168. Its release and delivery receipts were rechecked against GitHub's asset digests for this continuation.
 
 The edition passed 38 recorded validation commands. Independent import reconciled 1,024,906 rows across 98 tables, including 124,344 journal lines and 54,019 balanced entries. Ninety annual taxpayer workpapers reconciled. The portal reconstructed all 5,731 originals across 5,788 transport records and passed its declared access, review/export and restore checks. The recorded full-runtime and material-rights limits survive these results.
 

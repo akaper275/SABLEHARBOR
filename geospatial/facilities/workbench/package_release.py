@@ -44,7 +44,7 @@ def package(revision, output):
                 origin = "immutable_approved_source_archive"
             if item.name == "docs/releases/FACILITY_WORKBENCH_RELEASES.md":
                 content = (
-                    f"# Workbench delivery\n\nSource `{revision}`. Open [the workbench](../../geospatial/maps/workbench.html).\n\nSee [embedded hashes](../../WORKBENCH_PACKAGE_MANIFEST.json) and [published acceptance and checksums](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/facility-workbench-v1.0.0). This navigation avoids circular package checksums.\n"
+                    f"# Workbench delivery\n\nSource `{revision}`. Open [the workbench](../../geospatial/maps/workbench.html).\n\nSee [embedded hashes](../../WORKBENCH_PACKAGE_MANIFEST.json) and [published acceptance and checksums](https://github.com/akaper275/SABLEHARBOR/releases/tag/facility-workbench-v1.0.0). This navigation avoids circular package checksums.\n"
                 ).encode()
                 origin = "generated_offline_navigation"
             write(bundle, item.name, content)

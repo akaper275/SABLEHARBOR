@@ -8,7 +8,7 @@ repository, posts comments, grants access or approves a population.
 
 ```json
 {
-  "owner": "SquirmyWormy275",
+  "owner": "akaper275",
   "repo": "SABLEHARBOR",
   "pull_numbers": [146],
   "scope": {

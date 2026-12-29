@@ -1,6 +1,6 @@
 # Sable Harbor — business-line development review
 
-**Reviewed September 9, 2026. Repository baseline:** `SquirmyWormy275/SABLEHARBOR`, `main@aa0cf80467c25616ad04f6c76168db1eecaecbaa`. The local checkout matched the live GitHub branch. The tracked-file inventory contains 1,169 files, including 406 Markdown files. This assessment used the current authority index, complete v0.3.1 corporate-lore spine, later controlling closeouts, relevant operating and financial documents, selected implementation code, all 16 live open issues, and the live dispositions of PRs #9 and #13. This was a source and implementation review, not a fresh execution of every model, test, binary publication or historical artifact.
+**Reviewed September 9, 2026. Repository baseline:** `akaper275/SABLEHARBOR`, `main@aa0cf80467c25616ad04f6c76168db1eecaecbaa`. The local checkout matched the live GitHub branch. The tracked-file inventory contains 1,169 files, including 406 Markdown files. This assessment used the current authority index, complete v0.3.1 corporate-lore spine, later controlling closeouts, relevant operating and financial documents, selected implementation code, all 16 live open issues, and the live dispositions of PRs #9 and #13. This was a source and implementation review, not a fresh execution of every model, test, binary publication or historical artifact.
 
 **Status:** Development assessment and proposed work packages. This report does not amend repository canon, implement the recommendations, or close issues. Financial amounts described below are properties of the repository's synthetic cases, not observed company results.
 
@@ -176,22 +176,22 @@ At review time GitHub returned **16 open issues and zero open pull requests**.
 
 | Issue | Development relevance | Treatment |
 |---|---|---|
-| [#11](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/11) | Repository administration, wiki and branch retirement. | Refresh obsolete PR status; retain actual unfinished administration. |
-| [#12](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/12) | Complete standalone business-unit audit packages. | Main cross-business evidence/export workstream; accepted slices are the starting point. |
-| [#18](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/18) | Legal implementation mechanics. | Narrow around accepted industrial identities and remaining questions. |
-| [#19](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/19) | Named J2 leaders. | Naming/biography decision remains; establishment already locked. |
-| [#21](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/21) | Alexandria runtime. | Deferred architecture; interface preparation is useful meanwhile. |
-| [#22](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/22) | Collection entitlements. | Align with CCF/technology architecture; preserve disclosure boundaries. |
-| [#24](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/24) | Retention/deletion. | Shared records-lifecycle decision, not a separate policy invented per line. |
-| [#33](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/33) | Board/publication reconciliation. | Complete source-to-approval-to-publication evidence. |
-| [#34](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/34) | Daedalus executable policy. | Coordinated runtime work; doctrinal documents do not prove implementation. |
-| [#37](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/37) | Generated catalog/SQLite lifecycle. | Preserve current rules until specific lifecycle disposition is agreed. |
-| [#38](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/38) | Business-line interfaces to Alexandria. | Build the source/owner/access/authority mapping for all seven lines. |
-| [#44](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/44) | Finance portal boundaries. | Connect finance provenance to institutional questions without moving decision authority. |
-| [#88](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/88) | HQ publications and approved-image ingestion. | Close with exact source artwork, generated publications and reconciled manifests. |
-| [#106](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/106) | Precise site and occupancy records. | Supports asset/site dossiers; preserve unresolved precision where appropriate. |
-| [#107](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/107) | Historical railway geometry and engineering. | Extends accepted estate; no invented mine spur or custody qualification. |
-| [#108](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/108) | Geographic semantic census and temporal program. | Complete sourced dispositions and histories; accepted framework is already merged. |
+| [#11](https://github.com/akaper275/SABLEHARBOR/issues/11) | Repository administration, wiki and branch retirement. | Refresh obsolete PR status; retain actual unfinished administration. |
+| [#12](https://github.com/akaper275/SABLEHARBOR/issues/12) | Complete standalone business-unit audit packages. | Main cross-business evidence/export workstream; accepted slices are the starting point. |
+| [#18](https://github.com/akaper275/SABLEHARBOR/issues/18) | Legal implementation mechanics. | Narrow around accepted industrial identities and remaining questions. |
+| [#19](https://github.com/akaper275/SABLEHARBOR/issues/19) | Named J2 leaders. | Naming/biography decision remains; establishment already locked. |
+| [#21](https://github.com/akaper275/SABLEHARBOR/issues/21) | Alexandria runtime. | Deferred architecture; interface preparation is useful meanwhile. |
+| [#22](https://github.com/akaper275/SABLEHARBOR/issues/22) | Collection entitlements. | Align with CCF/technology architecture; preserve disclosure boundaries. |
+| [#24](https://github.com/akaper275/SABLEHARBOR/issues/24) | Retention/deletion. | Shared records-lifecycle decision, not a separate policy invented per line. |
+| [#33](https://github.com/akaper275/SABLEHARBOR/issues/33) | Board/publication reconciliation. | Complete source-to-approval-to-publication evidence. |
+| [#34](https://github.com/akaper275/SABLEHARBOR/issues/34) | Daedalus executable policy. | Coordinated runtime work; doctrinal documents do not prove implementation. |
+| [#37](https://github.com/akaper275/SABLEHARBOR/issues/37) | Generated catalog/SQLite lifecycle. | Preserve current rules until specific lifecycle disposition is agreed. |
+| [#38](https://github.com/akaper275/SABLEHARBOR/issues/38) | Business-line interfaces to Alexandria. | Build the source/owner/access/authority mapping for all seven lines. |
+| [#44](https://github.com/akaper275/SABLEHARBOR/issues/44) | Finance portal boundaries. | Connect finance provenance to institutional questions without moving decision authority. |
+| [#88](https://github.com/akaper275/SABLEHARBOR/issues/88) | HQ publications and approved-image ingestion. | Close with exact source artwork, generated publications and reconciled manifests. |
+| [#106](https://github.com/akaper275/SABLEHARBOR/issues/106) | Precise site and occupancy records. | Supports asset/site dossiers; preserve unresolved precision where appropriate. |
+| [#107](https://github.com/akaper275/SABLEHARBOR/issues/107) | Historical railway geometry and engineering. | Extends accepted estate; no invented mine spur or custody qualification. |
+| [#108](https://github.com/akaper275/SABLEHARBOR/issues/108) | Geographic semantic census and temporal program. | Complete sourced dispositions and histories; accepted framework is already merged. |
 
 **14. Historical and external entities: useful development without expanding the group**
 
@@ -212,31 +212,31 @@ For each substantive package, completion should mean: a source-linked current bu
 
 **Practical judgment:** The strongest immediate combination is Foundry Field/Advisory commercial depth, Cradle's bottom-up successor and Willow's populated finance model, supported by one consistent workforce/cost/financial bridge. The industrial side provides a useful quality benchmark and integration base. Most implementation can be prepared from existing canon and transparent scenario assumptions; the relatively few permanent naming, authority, pricing, legal-policy and runtime choices can be isolated into concrete decision packets.
 
-[S01]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/finance/PLATFORM_ACCEPTANCE_v0.1.md
-[S02]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/industrial/planning/docs/ENTERPRISE_INTEGRATION.md
-[S03]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/canon/CRADLE_CLOSEOUT_2026-09-06.md
-[S04]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/canon/WILLOW_KLEIN_CLOSEOUT_2026-09-06.md
-[S05]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/finance/WILLOW_KLEIN_FINANCE_AND_CORPORATE_MODEL_2026-09-06.md
-[S06]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/canon/INDUSTRIAL_CLOSEOUT_2026-09-05.md
-[S07]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/canon/SABLE_HARBOR_CORPORATE_LORE_CANON_v0.3.1.md
-[S08]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/j2/J2_ESTABLISHMENT.md
-[S09]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/governance/SABLE_HARBOR_MANAGEMENT_SYSTEM.md
-[S10]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/internal/PR13_RECONCILIATION_CLOSEOUT_2026-09-05.md
-[S11]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/geospatial/docs/PROGRAM_CLOSEOUT_MATRIX.md
-[S12]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/organization/FOUNDRY_AND_FOUNDRY_FIELD.md
-[S13]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/finance/QUERY_COOKBOOK.md
-[S14]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/src/sable_harbor/research/flows.py
-[S15]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/src/sable_harbor/generation.py
-[S16]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/industrial/planning/docs/OPERATING_SCENARIOS.md
-[S17]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/industrial/planning/docs/CAPITAL_INVESTMENT_REVIEW.md
-[S18]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/industrial/planning/docs/TRANSACTION_EVIDENCE.md
-[S19]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/src/sable_harbor/commercial/engagements.py
-[S20]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/config/finance/scenarios/operating.yml
-[S21]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/finance/KNOWN_LIMITATIONS.md
-[S22]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/finance/REPORTING_METHOD.md
-[S23]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/src/sable_harbor/valuation/model.py
-[S24]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/finance/UNIT_PACKAGE_CONTRACT.md
-[S25]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/controls/CCF_FOUNDATION_BUILD_INDEX_v0.1.md
-[S26]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/j2/alexandria/PINAKES_PORTAL_AND_UX.md
-[S27]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/governance/ENTERPRISE_AUTHORITY_CAPITAL_AND_EXECUTIVE_RHYTHM.md
-[S28]: https://github.com/SquirmyWormy275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/blackridge/docs/decisions/BLACKRIDGE_LIMITATIONS_AND_OPEN_DECISIONS.md
+[S01]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/finance/PLATFORM_ACCEPTANCE_v0.1.md
+[S02]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/industrial/planning/docs/ENTERPRISE_INTEGRATION.md
+[S03]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/canon/CRADLE_CLOSEOUT_2026-09-06.md
+[S04]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/canon/WILLOW_KLEIN_CLOSEOUT_2026-09-06.md
+[S05]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/finance/WILLOW_KLEIN_FINANCE_AND_CORPORATE_MODEL_2026-09-06.md
+[S06]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/canon/INDUSTRIAL_CLOSEOUT_2026-09-05.md
+[S07]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/canon/SABLE_HARBOR_CORPORATE_LORE_CANON_v0.3.1.md
+[S08]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/j2/J2_ESTABLISHMENT.md
+[S09]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/governance/SABLE_HARBOR_MANAGEMENT_SYSTEM.md
+[S10]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/internal/PR13_RECONCILIATION_CLOSEOUT_2026-09-05.md
+[S11]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/geospatial/docs/PROGRAM_CLOSEOUT_MATRIX.md
+[S12]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/organization/FOUNDRY_AND_FOUNDRY_FIELD.md
+[S13]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/finance/QUERY_COOKBOOK.md
+[S14]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/src/sable_harbor/research/flows.py
+[S15]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/src/sable_harbor/generation.py
+[S16]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/industrial/planning/docs/OPERATING_SCENARIOS.md
+[S17]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/industrial/planning/docs/CAPITAL_INVESTMENT_REVIEW.md
+[S18]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/industrial/planning/docs/TRANSACTION_EVIDENCE.md
+[S19]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/src/sable_harbor/commercial/engagements.py
+[S20]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/config/finance/scenarios/operating.yml
+[S21]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/finance/KNOWN_LIMITATIONS.md
+[S22]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/finance/REPORTING_METHOD.md
+[S23]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/src/sable_harbor/valuation/model.py
+[S24]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/finance/UNIT_PACKAGE_CONTRACT.md
+[S25]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/controls/CCF_FOUNDATION_BUILD_INDEX_v0.1.md
+[S26]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/j2/alexandria/PINAKES_PORTAL_AND_UX.md
+[S27]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/docs/governance/ENTERPRISE_AUTHORITY_CAPITAL_AND_EXECUTIVE_RHYTHM.md
+[S28]: https://github.com/akaper275/SABLEHARBOR/blob/aa0cf80467c25616ad04f6c76168db1eecaecbaa/blackridge/docs/decisions/BLACKRIDGE_LIMITATIONS_AND_OPEN_DECISIONS.md

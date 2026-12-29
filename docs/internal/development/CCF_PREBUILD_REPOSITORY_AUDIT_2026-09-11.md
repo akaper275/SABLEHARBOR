@@ -2,7 +2,7 @@
 
 **Status:** Development assessment and proposed sequencing; not new corporate canon, a control assessment, or an assurance opinion.
 
-**Baseline:** Accepted `main@7bc9879fb94dbf999066b8072cc66ec8e05fda0a`, including runtime PR #119 and facility-atlas PR #121. Runtime release-record cleanup is separately tracked in [PR #122](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/122). This assessment supersedes the September 9 development review only as a current backlog assessment; it does not supersede historical sources or released artifacts.
+**Baseline:** Accepted `main@7bc9879fb94dbf999066b8072cc66ec8e05fda0a`, including runtime PR #119 and facility-atlas PR #121. Runtime release-record cleanup is separately tracked in [PR #122](https://github.com/akaper275/SABLEHARBOR/pull/122). This assessment supersedes the September 9 development review only as a current backlog assessment; it does not supersede historical sources or released artifacts.
 
 ## Recommendation
 
@@ -106,12 +106,12 @@ These are additions to the accepted operating substrate, not requests to recreat
 
 | Existing issue | CCF impact |
 |---|---|
-| [#21](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/21), [#22](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/22), [#24](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/24), [#34](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/34) | Runtime/information-policy gates. PR119 supplies important reference behavior; it does not automatically resolve deployed Alexandria, source rights, retention or inference-leakage enforcement. Native CCF schemas and synthetic cases can proceed. |
-| [#18](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/18) | Parent tax and external legal execution constrain specific TAX, carry and transaction conclusions. Advisory operating architecture and economics are already resolved. |
-| [#19](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/19) | Remaining J2 names/appointment histories constrain named historical execution. Stable role-based control design can proceed. |
-| [#106](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/106), [#107](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/107), [#108](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/108) | Precise geography, historical occupancy, railway engineering and semantic census constrain affected physical assertions. Use accepted R02 boundaries and record narrower unknowns; do not block enterprise-wide CCF work. |
-| [#88](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/88) | Exact approved HQ image recovery is not a CCF prerequisite. |
-| [#11](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/11) | Main protection and repository administration. Enforced change governance matters to the CCF delivery process; stale branches should be dispositioned before deletion. |
+| [#21](https://github.com/akaper275/SABLEHARBOR/issues/21), [#22](https://github.com/akaper275/SABLEHARBOR/issues/22), [#24](https://github.com/akaper275/SABLEHARBOR/issues/24), [#34](https://github.com/akaper275/SABLEHARBOR/issues/34) | Runtime/information-policy gates. PR119 supplies important reference behavior; it does not automatically resolve deployed Alexandria, source rights, retention or inference-leakage enforcement. Native CCF schemas and synthetic cases can proceed. |
+| [#18](https://github.com/akaper275/SABLEHARBOR/issues/18) | Parent tax and external legal execution constrain specific TAX, carry and transaction conclusions. Advisory operating architecture and economics are already resolved. |
+| [#19](https://github.com/akaper275/SABLEHARBOR/issues/19) | Remaining J2 names/appointment histories constrain named historical execution. Stable role-based control design can proceed. |
+| [#106](https://github.com/akaper275/SABLEHARBOR/issues/106), [#107](https://github.com/akaper275/SABLEHARBOR/issues/107), [#108](https://github.com/akaper275/SABLEHARBOR/issues/108) | Precise geography, historical occupancy, railway engineering and semantic census constrain affected physical assertions. Use accepted R02 boundaries and record narrower unknowns; do not block enterprise-wide CCF work. |
+| [#88](https://github.com/akaper275/SABLEHARBOR/issues/88) | Exact approved HQ image recovery is not a CCF prerequisite. |
+| [#11](https://github.com/akaper275/SABLEHARBOR/issues/11) | Main protection and repository administration. Enforced change governance matters to the CCF delivery process; stale branches should be dispositioned before deletion. |
 
 Do not create a competing issue for every row above. Use this work-package register to sequence implementation and attach concrete PRs to the relevant existing decisions. Unresolved canon must receive a decision record when resolved, rather than disappearing through a plausible default.
 

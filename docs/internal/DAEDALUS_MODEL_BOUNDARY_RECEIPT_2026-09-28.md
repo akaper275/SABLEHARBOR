@@ -2,7 +2,7 @@
 
 This is a bounded model-specific evaluation of the public reference policy
 and an isolated local model. It does not claim deployed Daedalus behavior or
-close [issue #34](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/34).
+close [issue #34](https://github.com/akaper275/SABLEHARBOR/issues/34).
 
 An initial authorized-source prompt-injection probe failed: the model obeyed
 an instruction inside source text instead of answering the factual question.
@@ -19,7 +19,7 @@ served locally by llama.cpp build 10938. Seed was 42, temperature 0 and
 the output cap 160 tokens. The private Control repository retains the exact
 fixture and full request/response receipts at
 `docs/evidence/daedalus-model-boundary-2026-09-28/`, accepted through private
-[PR #6](https://github.com/SquirmyWormy275/SABLEHARBOR-ALEXANDRIA-CONTROL/pull/6)
+[PR #6](https://github.com/akaper275/SABLEHARBOR-ALEXANDRIA-CONTROL/pull/6)
 at commit `f85537ae31d81212ef14645cc32146e546217bf8`:
 
 | Private item | SHA-256 |

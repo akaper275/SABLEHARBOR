@@ -66,6 +66,11 @@ class EnterpriseToolEnv:
         self.step_count = 0
         self.tool_calls = 0
         self.invalid_tool_calls = 0
+        self.cumulative_reward = 0.0
+        self.cumulative_cost = 0.0
+        self.budget_limit: float | None = (
+            float(config["budget_limit"]) if config.get("budget_limit") is not None else None
+        )
         self.transcript: list[dict[str, Any]] = []
         self._unified_state: dict[str, Any] | None = None
         self.reset(seed=int(self.config.get("seed", 0)))
@@ -141,11 +146,75 @@ class EnterpriseToolEnv:
         self.step_count = 0
         self.tool_calls = 0
         self.invalid_tool_calls = 0
+        self.cumulative_reward = 0.0
+        self.cumulative_cost = 0.0
         self.transcript = []
         return self.observation()
 
     def clone(self) -> EnterpriseToolEnv:
         return copy.deepcopy(self)
+
+    def fork(self, step: int | None = None) -> EnterpriseToolEnv:
+        """Deterministically rewind/branch to any tool-call index (0..len(transcript)).
+
+        Returns an independent ``EnterpriseToolEnv`` whose transcript and simulator
+        state match this environment immediately after tool call ``step``.
+        """
+        target = len(self.transcript) if step is None else int(step)
+        if target < 0 or target > len(self.transcript):
+            raise ValueError(
+                f"Invalid fork step {target}; expected 0 <= step <= {len(self.transcript)}"
+            )
+        cfg = copy.deepcopy(self.config)
+        if self.domain == "unified_company" and not cfg.get("procedural", False):
+            if "state" not in cfg and self._unified_state is not None:
+                cfg["state"] = copy.deepcopy(self._unified_state)
+        child = EnterpriseToolEnv(domain=self.domain, **cfg)
+        for entry in self.transcript[:target]:
+            child.call_tool(entry["tool"], copy.deepcopy(entry["arguments"]))
+        return child
+
+    def snapshot(self) -> dict[str, Any]:
+        """Return a canonical SHA-256 hash-verified serialized snapshot of current state."""
+        payload: dict[str, Any] = {
+            "schema": "sable-tool-snapshot-1",
+            "version": TOOL_ENV_VERSION,
+            "domain": self.domain,
+            "config": {k: copy.deepcopy(v) for k, v in self.config.items() if k != "state"},
+            "step_count": self.step_count,
+            "tool_calls": self.tool_calls,
+            "invalid_tool_calls": self.invalid_tool_calls,
+            "cumulative_reward": round(self.cumulative_reward, 8),
+            "cumulative_cost": round(self.cumulative_cost, 8),
+            "transcript": copy.deepcopy(self.transcript),
+            "world": self.world.export(),
+        }
+        if self._unified_state is not None:
+            payload["unified_state_sha256"] = digest(self._unified_state)
+        return {**payload, "sha256": digest(payload)}
+
+    @classmethod
+    def from_snapshot(
+        cls, snap: dict[str, Any], *, state: dict[str, Any] | None = None
+    ) -> EnterpriseToolEnv:
+        """Verify snapshot hash and deterministically reconstruct ``EnterpriseToolEnv``."""
+        if not isinstance(snap, dict) or "sha256" not in snap:
+            raise ValueError("Snapshot must be a dict containing 'sha256'")
+        expected = snap["sha256"]
+        body = {k: v for k, v in snap.items() if k != "sha256"}
+        if digest(body) != expected:
+            raise ValueError("Snapshot SHA-256 integrity verification failed")
+        cfg = copy.deepcopy(body.get("config", {}))
+        if state is not None:
+            cfg["state"] = copy.deepcopy(state)
+        env = cls(domain=body["domain"], **cfg)
+        for entry in body.get("transcript", []):
+            env.call_tool(entry["tool"], copy.deepcopy(entry["arguments"]))
+        if env.tool_calls != body.get("tool_calls"):
+            raise ValueError("Replayed snapshot tool_calls mismatch")
+        if env.step_count != body.get("step_count"):
+            raise ValueError("Replayed snapshot step_count mismatch")
+        return env
 
     @property
     def terminated(self) -> bool:
@@ -643,6 +712,32 @@ class EnterpriseToolEnv:
         failure_code: str | None = None,
         reward_components: dict[str, float] | None = None,
     ) -> dict[str, Any]:
+        if failure_code == FailureCode.INVALID_ACTION.value:
+            step_cost = float(self.config.get("invalid_tool_cost", 0.05))
+        elif not mutated:
+            step_cost = float(self.config.get("inquiry_tool_cost", 0.001))
+        else:
+            step_cost = float(self.config.get("mutating_tool_cost", 0.0))
+
+        self.cumulative_reward = round(self.cumulative_reward + float(reward), 8)
+        self.cumulative_cost = round(self.cumulative_cost + step_cost, 8)
+        components = reward_components or build_reward_components(
+            inquiry_cost=-step_cost if not mutated else 0.0
+        )
+        budget_remaining = (
+            round(max(0.0, self.budget_limit - self.cumulative_cost), 8)
+            if self.budget_limit is not None
+            else None
+        )
+        budget_exhausted = (
+            self.cumulative_cost >= self.budget_limit if self.budget_limit is not None else False
+        )
+        reward_breakdown = {
+            **{k: round(float(v), 8) for k, v in components.items()},
+            "scalar_reward": round(float(reward), 8),
+            "cumulative_reward": self.cumulative_reward,
+        }
+
         entry = {
             "call_index": self.tool_calls,
             "step": self.step_count,
@@ -650,6 +745,7 @@ class EnterpriseToolEnv:
             "arguments": copy.deepcopy(args),
             "mutated": mutated,
             "reward": round(float(reward), 8),
+            "cost": round(step_cost, 8),
             "output_sha256": digest(output),
         }
         self.transcript.append(entry)
@@ -657,14 +753,18 @@ class EnterpriseToolEnv:
             "tool": name,
             "output": output,
             "reward": round(float(reward), 8),
+            "reward_breakdown": reward_breakdown,
+            "cost": round(step_cost, 8),
+            "cumulative_cost": self.cumulative_cost,
+            "budget_remaining": budget_remaining,
+            "budget_exhausted": budget_exhausted,
             "terminated": self.terminated,
             "truncated": False,
             "step": self.step_count,
             "info": {
                 "mutated": mutated,
                 "failure_code": failure_code,
-                "reward_components": reward_components
-                or build_reward_components(inquiry_cost=-0.001 if not mutated else 0.0),
+                "reward_components": components,
             },
         }
         if self.terminated:

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .edition import EditionError, member_path, sha, timestamp
 
-REPOSITORY = "SquirmyWormy275/SABLEHARBOR"
+REPOSITORY = "akaper275/SABLEHARBOR"
 
 
 def read_merge(number):

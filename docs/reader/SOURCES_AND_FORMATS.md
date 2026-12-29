@@ -26,7 +26,7 @@ For ordinary narrative documents, the existing controlled PDF system is the star
 
 The existing institutional SQLite index identifies controlled documents. Its reader-library extension records Markdown, PDF and XLSX file locations and hashes, and links source/publication pairs verified by the controlled-publication manifest. This is discovery metadata, not an accounting subledger.
 
-Actual transactions and operational quantities remain in the native scoped financial and operating databases. A catalog row does not satisfy missing transaction detail. The [finance handoff](../handoffs/FINANCE_HUMAN_EVIDENCE_COMPLETION.md) separates human-document completion from native data-model work.
+Actual transactions and operational quantities remain in the native scoped financial and operating databases. A catalog row does not satisfy missing transaction detail. Human-document completion remains separate from native data-model work.
 
 Only explicitly manifested source/publication pairs are called verified. The [format-review queue](../wiki/library/format-review.md) assigns all non-navigation unpaired Markdown records to finance or corporate-document reconciliation. Unmapped files may have a valid counterpart in a release or another manifest; they need reconciliation rather than an invented pairing. The library's coverage report is an inventory, not a certificate that all three forms exist for every record.
 

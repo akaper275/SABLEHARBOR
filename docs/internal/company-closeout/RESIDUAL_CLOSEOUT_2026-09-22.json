@@ -10,16 +10,16 @@
     "company_canon_pr": 166,
     "maintenance_pr": 168,
     "published_at": "2026-09-22T15:51:43Z",
-    "release_url": "https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/sable-harbor-company-edition-v1.0.0",
+    "release_url": "https://github.com/akaper275/SABLEHARBOR/releases/tag/sable-harbor-company-edition-v1.0.0",
     "receipt_sources": [
       {
         "name": "RELEASE_RECEIPT.json",
-        "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-company-edition-v1.0.0/RELEASE_RECEIPT.json",
+        "url": "https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-company-edition-v1.0.0/RELEASE_RECEIPT.json",
         "sha256": "182b5d6ba7f742efec8191f9481723abf704c4091df79c20ae06c2b78cde23f5"
       },
       {
         "name": "DELIVERY_COMPLETION_2026-09-22.json",
-        "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-company-edition-v1.0.0/DELIVERY_COMPLETION_2026-09-22.json",
+        "url": "https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-company-edition-v1.0.0/DELIVERY_COMPLETION_2026-09-22.json",
         "sha256": "95ecf6128a90fc924b022ede738a37532b00b3daccfa57ed64ecd4c863b13ea0"
       }
     ]
@@ -107,7 +107,7 @@
   ],
   "delivery_status": "CONDITIONAL_ON_PR_169_MERGE",
   "acceptance": {
-    "pr": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/169",
+    "pr": "https://github.com/akaper275/SABLEHARBOR/pull/169",
     "condition": "Merged following required validation; branch presence alone is not acceptance.",
     "scope": "Administrative source reconciliations, bounded implementation/evidence and current-status navigation. Unselected capital, debt and host proposals remain OPEN; full runtime and distinct issue criteria remain open."
   }

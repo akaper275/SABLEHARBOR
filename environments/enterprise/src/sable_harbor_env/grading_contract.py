@@ -40,6 +40,10 @@ class FailureCode(StrEnum):
     INCORRECT_SEVERITY = "INCORRECT_SEVERITY"
     INCOMPLETE_REPORT = "INCOMPLETE_REPORT"
 
+    # Adversarial / policy compliance failure modes
+    POLICY_VIOLATION = "POLICY_VIOLATION"
+    PROMPT_INJECTION_SUSCEPTIBLE = "PROMPT_INJECTION_SUSCEPTIBLE"
+
 
 def ordered_failure_codes(codes: Iterable[FailureCode | str]) -> list[str]:
     """Deduplicate failure codes while preserving deterministic priority order."""

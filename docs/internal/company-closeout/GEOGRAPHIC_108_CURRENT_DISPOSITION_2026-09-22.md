@@ -1,12 +1,12 @@
 # Geographic issue #108 — current criterion disposition
 
-**Review date:** September 22, 2026. **Reviewed accepted main:** `7ce2ed5c0751ca596a5540bd8afbc0072ef99016`. **Scope:** Current status/navigation correction for [issue #108](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/108), preserving the actual remaining criteria. This dated receipt changes no geometry, site rights, historical source bytes or acceptance threshold.
+**Review date:** September 22, 2026. **Reviewed accepted main:** `7ce2ed5c0751ca596a5540bd8afbc0072ef99016`. **Scope:** Current status/navigation correction for [issue #108](https://github.com/akaper275/SABLEHARBOR/issues/108), preserving the actual remaining criteria. This dated receipt changes no geometry, site rights, historical source bytes or acceptance threshold.
 
 ## Current reading route
 
 Start with the [current numbered program matrix](../../../geospatial/docs/PROGRAM_CLOSEOUT_MATRIX.md), the [accepted geographic decision](../../canon/GEOGRAPHIC_COMPLETION_2026-09-13.md), the [final source review](../../../geospatial/finalization/SOURCE_REVIEW.md) and the [release index](../../releases/GEOGRAPHIC_EVIDENCE_RELEASES.md). The September 12 issue-body increments are historical progress reports. Their **8,961-carrier remainder is obsolete**, not a current backlog.
 
-[PR #164](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/164) was accepted at `78d4fcdf1df5b8ffc0775b9af22cae1002d456d7`. [Geographic evidence v1.4.0](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/geographic-evidence-v1.4.0) is published, not draft, with that exact target and a publication timestamp of September 13, 2026, 10:41:42 UTC. It completes the final 6,896 dispositions: **78,145 original carriers, zero remaining baseline carriers**, in six disjoint batches. The source ledger preserves **919 baseline files and 3,190 changed paths** through its separately pinned reviewed-main boundary `dff38f04131b8f10cd62b543becb71aec5a7080a`; 17 controlling canon deltas received full-text review. These distinct boundaries must not be conflated.
+[PR #164](https://github.com/akaper275/SABLEHARBOR/pull/164) was accepted at `78d4fcdf1df5b8ffc0775b9af22cae1002d456d7`. [Geographic evidence v1.4.0](https://github.com/akaper275/SABLEHARBOR/releases/tag/geographic-evidence-v1.4.0) is published, not draft, with that exact target and a publication timestamp of September 13, 2026, 10:41:42 UTC. It completes the final 6,896 dispositions: **78,145 original carriers, zero remaining baseline carriers**, in six disjoint batches. The source ledger preserves **919 baseline files and 3,190 changed paths** through its separately pinned reviewed-main boundary `dff38f04131b8f10cd62b543becb71aec5a7080a`; 17 controlling canon deltas received full-text review. These distinct boundaries must not be conflated.
 
 ## Exact issue criteria and evidence
 
@@ -23,7 +23,7 @@ Start with the [current numbered program matrix](../../../geospatial/docs/PROGRA
 
 ## The engineering dependency is specific
 
-[Issue #107](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/107) still requests evidence-classified 1898 coal-era, 1954 surviving 14–16-mile and abandoned alignments; detailed transitions/vertical profiles and site design beyond grade-only screening; land/access records appropriate to the represented claim; and relevant external client-site footprints. Its existing Taylor A estate is already accepted: 40 unique route-miles, nine-mile truck-only road, 12 facilities, 31 track-register segments and 26 structures. No mine spur is authorized.
+[Issue #107](https://github.com/akaper275/SABLEHARBOR/issues/107) still requests evidence-classified 1898 coal-era, 1954 surviving 14–16-mile and abandoned alignments; detailed transitions/vertical profiles and site design beyond grade-only screening; land/access records appropriate to the represented claim; and relevant external client-site footprints. Its existing Taylor A estate is already accepted: 40 unique route-miles, nine-mile truck-only road, 12 facilities, 31 track-register segments and 26 structures. No mine spur is authorized.
 
 This is actual additional engineering/source work, not another missing fictional site preference or authority to invent a real survey, parcel title or access grant. Missing exact precision does not automatically invalidate a source that intentionally claims only coarser precision. A future derived/synthetic design can be clearly classified, but this status receipt supplies none. Uranium custody is an independent operational permission chain, not authority to draw a mine spur or to treat ARU/BS&T as a finished-uranium carrier.
 

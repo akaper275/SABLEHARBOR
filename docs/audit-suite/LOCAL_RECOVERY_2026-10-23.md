@@ -8,7 +8,7 @@ These dates are operational and import dates, not fictional company events.
 
 ## Preserve the failed stages
 
-[Public issue #222](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/222)
+[Public issue #222](https://github.com/akaper275/SABLEHARBOR/issues/222)
 records the earlier Btrfs `ENOSPC` incident. CLEAN had 115 complete chained access
 log entries while its persisted head still recorded 114. The original instructor
 Key request returned HTTP 503. The subsequent failed stop's actual `WAIT.json`
@@ -44,21 +44,21 @@ auditors only; the all-role and restart claims belong to the earlier lifecycle.
 ## Accepted private evidence and retrieval
 
 The recovery evidence is in the owner-approved private
-[Alexandria repository](https://github.com/SquirmyWormy275/SABLEHARBOR-ALEXANDRIA-CONTROL).
+[Alexandria repository](https://github.com/akaper275/SABLEHARBOR-ALEXANDRIA-CONTROL).
 Private access is required. Public company records remain available independently
 through the [CLEAN/MESSY intake guide](CLEAN_MESSY_INTAKE.md).
 
-- [Private PR #49](https://github.com/SquirmyWormy275/SABLEHARBOR-ALEXANDRIA-CONTROL/pull/49)
+- [Private PR #49](https://github.com/akaper275/SABLEHARBOR-ALEXANDRIA-CONTROL/pull/49)
   accepted commit `ac5ad3a5d233eafe0a68d08821a69964f4602854`.
-- The [accepted successor source](https://github.com/SquirmyWormy275/SABLEHARBOR-ALEXANDRIA-CONTROL/tree/ac5ad3a5d233eafe0a68d08821a69964f4602854/docs/delivery/sableharbor-workrooms-2026-10-23/visible-ui-lifecycle-successor-2026-10-23)
+- The [accepted successor source](https://github.com/akaper275/SABLEHARBOR-ALEXANDRIA-CONTROL/tree/ac5ad3a5d233eafe0a68d08821a69964f4602854/docs/delivery/sableharbor-workrooms-2026-10-23/visible-ui-lifecycle-successor-2026-10-23)
   identifies the frozen tested head `8d62c2eba55f42d30e98c25807ad1a12ce43008b`.
-- [Published recovery release](https://github.com/SquirmyWormy275/SABLEHARBOR-ALEXANDRIA-CONTROL/releases/tag/sableharbor-workroom-post-visible-ui-recovery-2026-10-23),
+- [Published recovery release](https://github.com/akaper275/SABLEHARBOR-ALEXANDRIA-CONTROL/releases/tag/sableharbor-workroom-post-visible-ui-recovery-2026-10-23),
   release ID 422428660, retains the failed first attempt separately from the
   verified attempt 2. Its recorded fresh retrieval checked all 262 selected
   archive members against the source manifest; the four original assets remained
   unchanged. This is the selected recovery scope, not the whole company universe.
-- Hosted [current-company source and integration](https://github.com/SquirmyWormy275/SABLEHARBOR-ALEXANDRIA-CONTROL/actions/runs/40047830621)
-  and [private Control case](https://github.com/SquirmyWormy275/SABLEHARBOR-ALEXANDRIA-CONTROL/actions/runs/40047832894)
+- Hosted [current-company source and integration](https://github.com/akaper275/SABLEHARBOR-ALEXANDRIA-CONTROL/actions/runs/40047830621)
+  and [private Control case](https://github.com/akaper275/SABLEHARBOR-ALEXANDRIA-CONTROL/actions/runs/40047832894)
   checks succeeded on that exact tested head. These are dated checks, not new
   checks of a later workstation session.
 
@@ -85,7 +85,7 @@ status and credential expiry before use; the October 20 seven-day credentials
 are historical, not a perpetual access grant.
 
 Responsiveness remains OPEN: the earlier 30-second timeout and slower retries are
-retained. The separate [Daedalus browser/provider investigation (#48)](https://github.com/SquirmyWormy275/SABLEHARBOR-ALEXANDRIA-CONTROL/issues/48)
+retained. The separate [Daedalus browser/provider investigation (#48)](https://github.com/akaper275/SABLEHARBOR-ALEXANDRIA-CONTROL/issues/48)
 remains OPEN for missing follow-up and stale analysis. It is distinct from the
 workroom instructor Key HTTP 503 incident above; these operating receipts do not
 resolve that investigation or infer its cause. Neither software tests

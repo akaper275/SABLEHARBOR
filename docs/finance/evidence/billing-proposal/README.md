@@ -6,7 +6,7 @@ This is a concrete dataset for one separately labelled reconstructed invoice: `I
 
 ## Preserved accounting evidence
 
-The [pinned packet source](https://github.com/SquirmyWormy275/SABLEHARBOR/blob/59201ccfa6a302e19c766694b3160fe8e9b942a4/docs/finance/evidence/SH-FIN-HUMAN-001/source.json) has SHA-256 `c4833cfc6f28db6cd3edcae761b0e2d8f463a20de79f1d6fd5b0c517f8f829b7` at commit `59201ccfa6a302e19c766694b3160fe8e9b942a4`. Its native origin is business-operations-v1.0.0, source `57cfa1b1c483ccf1f8b15d82c4cbdadbeef8063e`; the proposal records release and member hashes. The packet commit is provenance for these extracted rows, not an assertion about its approval state.
+The [pinned packet source](https://github.com/akaper275/SABLEHARBOR/blob/59201ccfa6a302e19c766694b3160fe8e9b942a4/docs/finance/evidence/SH-FIN-HUMAN-001/source.json) has SHA-256 `c4833cfc6f28db6cd3edcae761b0e2d8f463a20de79f1d6fd5b0c517f8f829b7` at commit `59201ccfa6a302e19c766694b3160fe8e9b942a4`. Its native origin is business-operations-v1.0.0, source `57cfa1b1c483ccf1f8b15d82c4cbdadbeef8063e`; the proposal records release and member hashes. The packet commit is provenance for these extracted rows, not an assertion about its approval state.
 
 - Original invoice amount: **USD 1,740,000.0000**; source issue month **1**; source due date **February 28, 2027**.
 - Contract FF-003: 140 seats, 12-month initial term, monthly subscription USD 145,000. Source invoice amount remains unchanged.
@@ -50,4 +50,4 @@ Review the names, invented addresses, contact strings, PO and documentary date a
 
 Only after that review may a separate reconstruction consume the accepted fields, with its synthetic status visible and source/proposed lineage retained. Keep this PR draft; no shared catalog or financial-source mutation is part of this proposal. The small [manifest](manifest.json) identifies this dataset and its Markdown review surface. Future integration can add discovery metadata without turning proposed fields into booked evidence.
 
-Controlling boundaries: [maintainer authority](../../../../MAINTAINERS.md), [finance handoff](../../../handoffs/FINANCE_HUMAN_EVIDENCE_COMPLETION.md), [Foundry Field dossier](../../../business-lines/FOUNDRY_FIELD.md), [identity inventory](../../../../assets/brand/README.md), and [Foundry/Foundry Field legal-form boundary](../../../organization/FOUNDRY_AND_FOUNDRY_FIELD.md). Existing logos and financial release bytes remain unchanged.
+Controlling boundaries: [maintainer authority](../../../../MAINTAINERS.md), [Foundry Field dossier](../../../business-lines/FOUNDRY_FIELD.md), [identity inventory](../../../../assets/brand/README.md), and [Foundry/Foundry Field legal-form boundary](../../../organization/FOUNDRY_AND_FOUNDRY_FIELD.md). Existing logos and financial release bytes remain unchanged.

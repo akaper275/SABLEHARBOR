@@ -19,7 +19,7 @@ This is not merely a fictional company created to support one SOC 2 demonstratio
 
 The private canonical repository is:
 
-`https://github.com/SquirmyWormy275/SABLEHARBOR`
+`https://github.com/akaper275/SABLEHARBOR`
 
 The repository should become the durable source of truth for Sable Harbor. NAILEX is a separate proprietary project and should consume deliberate, versioned exports or benchmark packages from Sable Harbor rather than silently reaching into the entire lore repository.
 

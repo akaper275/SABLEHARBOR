@@ -32,7 +32,7 @@ The available connector cannot create Git tags, publish GitHub releases, delete 
 ## Local validation command set
 
 ```bash
-git clone git@github.com:SquirmyWormy275/SABLEHARBOR.git sableharbor-main-validate
+git clone git@github.com:akaper275/SABLEHARBOR.git sableharbor-main-validate
 cd sableharbor-main-validate
 git checkout main
 python scripts/validate_governance_j2.py

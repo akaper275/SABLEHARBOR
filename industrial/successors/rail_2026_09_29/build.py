@@ -136,7 +136,10 @@ def network_successor(old_network: dict, features: dict, spec: dict) -> dict:
 
 
 def spatial_screen(network: dict, old_screen: dict, spec: dict) -> dict:
-    water = json.loads((SOURCE / "geography/wyoming_waterbodies.geojson").read_text())
+    water_path = SOURCE / "geography/wyoming_waterbodies.geojson"
+    if not water_path.is_file():
+        water_path = ROOT / "geospatial/reference/wyoming_waterbodies.geojson"
+    water = json.loads(water_path.read_text())
     polygons = unary_union(
         [transform(MAP_FWD.transform, shape(f["geometry"])) for f in water["features"]]
     )

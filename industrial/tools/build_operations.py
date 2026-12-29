@@ -20,6 +20,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 BASE = Path(__file__).resolve().parents[1]
+GEO_REF = BASE.parent / "geospatial" / "reference"
 SOURCE = BASE / "source"
 DEFAULT_OUT = BASE / "generated" / "operations"
 MOUNTAIN = ZoneInfo("America/Denver")
@@ -171,7 +172,10 @@ def geography_verification() -> dict:
     profiles = json.loads((directory / "derived_ground_profiles.json").read_text())
     routes = {f["id"]: f for f in network["features"]}
     findings = []
-    with rasterio.open(directory / "wyoming_screening_dem.tif") as raster:
+    dem_path = directory / "wyoming_screening_dem.tif"
+    if not dem_path.is_file():
+        dem_path = GEO_REF / "wyoming_screening_dem.tif"
+    with rasterio.open(dem_path) as raster:
         project = Transformer.from_crs(4326, raster.crs, always_xy=True)
         inverse = ~raster.transform
         pixels = raster.read(1)
@@ -210,7 +214,10 @@ def geography_verification() -> dict:
             map_coordinates(pixels, [[row - 0.5], [col - 0.5]], order=1, mode="nearest")[0]
         )
     project12 = Transformer.from_crs(4326, 26912, always_xy=True)
-    water = json.loads((directory / "wyoming_waterbodies.geojson").read_text())
+    water_path = directory / "wyoming_waterbodies.geojson"
+    if not water_path.is_file():
+        water_path = GEO_REF / "wyoming_waterbodies.geojson"
+    water = json.loads(water_path.read_text())
     polygons = unary_union(
         [transform(project12.transform, shape(f["geometry"])) for f in water["features"]]
     )
@@ -724,7 +731,10 @@ def regional_map(out: Path, data: dict, source_dir: Path = SOURCE) -> None:
         ("wamsutter_highways.geojson", "#c8b18b", 2),
         ("wamsutter_fra_rail.geojson", "#7e888c", 2),
     ]:
-        for feature in json.loads((source_dir / "geography" / file).read_text())["features"]:
+        ref_path = source_dir / "geography" / file
+        if not ref_path.is_file():
+            ref_path = GEO_REF / file
+        for feature in json.loads(ref_path.read_text())["features"]:
             for line in reference_lines(feature["geometry"]):
                 visible = [
                     screen(p) for p in line if -108.43 < p[0] < -107.82 and 41.66 < p[1] < 42.29

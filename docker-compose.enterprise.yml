@@ -1,0 +1,200 @@
+# Hardened enterprise Compose stack for SABLE HARBOR RLVR runtime.
+# Prerequisites (do NOT commit secrets to git):
+#   export SABLE_DOMAIN=env.example.internal
+#   mkdir -p ./secrets
+#   openssl rand -base64 36 > ./secrets/sable_manager_token
+#   openssl rand -base64 24 > ./secrets/postgres_password
+#   chmod 0600 ./secrets/*
+# Run:
+#   docker compose -f docker-compose.enterprise.yml up -d --build
+#
+# Base images are pinned to explicit patch versions. For production release
+# builds, additionally pin each image by immutable registry @sha256 digest.
+
+name: sable-harbor-enterprise
+
+services:
+  postgres:
+    image: postgres:16.8-alpine
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sable_harbor}
+      POSTGRES_USER: ${POSTGRES_USER:-sable_harbor}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /var/run/postgresql:size=16m,mode=0775
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sable_harbor} -d ${POSTGRES_DB:-sable_harbor}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+
+  sable-harbor:
+    build:
+      context: ./environments/enterprise
+      dockerfile: Dockerfile
+    image: sable-harbor-env:0.5.0
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      SABLE_STATE_DIR: /var/lib/sable-harbor
+      SABLE_HOST: 0.0.0.0
+      SABLE_PORT: "8790"
+      SABLE_MAX_EPISODES: ${SABLE_MAX_EPISODES:-5000}
+      SABLE_MANAGER_TOKEN_FILE: /run/secrets/sable_manager_token
+      SABLE_POSTGRES_HOST: postgres
+      SABLE_POSTGRES_PORT: "5432"
+      SABLE_POSTGRES_DB: ${POSTGRES_DB:-sable_harbor}
+      SABLE_POSTGRES_USER: ${POSTGRES_USER:-sable_harbor}
+      SABLE_POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - sable_manager_token
+      - postgres_password
+    volumes:
+      - sable_state:/var/lib/sable-harbor
+    tmpfs:
+      - /tmp:size=128m,mode=1777,noexec,nosuid,nodev
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - backend
+      - edge
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8790/health', timeout=3).read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+
+  caddy:
+    image: caddy:2.9.1-alpine
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    environment:
+      SABLE_DOMAIN: ${SABLE_DOMAIN:-localhost}
+    ports:
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTP_PORT:-80}:80"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+        mode: 0444
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    tmpfs:
+      - /tmp:size=32m,mode=1777,noexec,nosuid,nodev
+    depends_on:
+      sable-harbor:
+        condition: service_healthy
+    networks:
+      - edge
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:2019/config/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
+        reservations:
+          cpus: "0.1"
+          memory: 64M
+
+configs:
+  caddyfile:
+    content: |
+      {
+        auto_https on
+      }
+
+      {$$SABLE_DOMAIN:localhost} {
+        encode zstd gzip
+
+        header {
+          Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+          X-Content-Type-Options "nosniff"
+          X-Frame-Options "DENY"
+          Referrer-Policy "no-referrer"
+          -Server
+        }
+
+        request_body {
+          max_size 16MB
+        }
+
+        reverse_proxy sable-harbor:8790 {
+          health_uri /health
+          health_interval 15s
+          health_timeout 5s
+        }
+      }
+
+secrets:
+  sable_manager_token:
+    file: ${SABLE_MANAGER_TOKEN_FILE:-./secrets/sable_manager_token}
+  postgres_password:
+    file: ${POSTGRES_PASSWORD_FILE:-./secrets/postgres_password}
+
+volumes:
+  pgdata:
+  sable_state:
+  caddy_data:
+  caddy_config:
+
+networks:
+  backend:
+    driver: bridge
+    internal: true
+  edge:
+    driver: bridge

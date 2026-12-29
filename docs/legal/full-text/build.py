@@ -33,7 +33,7 @@ def markdown_parser(source, revision):
         if href and not urlsplit(href).scheme and not href.startswith("#"):
             target = posixpath.normpath(posixpath.join(posixpath.dirname(source), href))
             token.attrSet(
-                "href", f"https://github.com/SquirmyWormy275/SABLEHARBOR/blob/{revision}/{target}"
+                "href", f"https://github.com/akaper275/SABLEHARBOR/blob/{revision}/{target}"
             )
         if default_link:
             return default_link(tokens, idx, options, env)
@@ -75,7 +75,7 @@ def render_html(record, revision, css):
 <body><header class="edition-header"><img src="{logo_uri}" alt="{html.escape(str(brand))}"><span>LEGAL RECORDS<br>FULL SOURCE EDITION</span></header>
 <aside class="edition-note"><p><strong>Draft publication design · exact-file review required</strong></p><p>Complete source text follows. The source’s own status and limitations remain in force; this edition does not establish execution, filing or approval.</p></aside>
 <article id="source-content" data-document-id="{html.escape(record["id"])}">{body}</article>
-<aside class="source-identity"><strong>Edition provenance</strong><br>{html.escape(record["id"])}<br>Source: <a href="https://github.com/SquirmyWormy275/SABLEHARBOR/blob/{revision}/{source}">{html.escape(source)}</a><br>Source revision: {revision}<br>Source SHA-256: {record["source_sha256"]}</aside>
+<aside class="source-identity"><strong>Edition provenance</strong><br>{html.escape(record["id"])}<br>Source: <a href="https://github.com/akaper275/SABLEHARBOR/blob/{revision}/{source}">{html.escape(source)}</a><br>Source revision: {revision}<br>Source SHA-256: {record["source_sha256"]}</aside>
 </body></html>
 '''
     return payload, {"path": str(logo.relative_to(ROOT)), "sha256": sha(logo)}

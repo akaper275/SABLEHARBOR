@@ -26,7 +26,7 @@ The controlled-publication build rendered one new document and retained all 117 
 
 ## Executed build validation
 
-[Build run 34565946941](https://github.com/SquirmyWormy275/SABLEHARBOR/actions/runs/34565946941) completed successfully and committed its generated representations to the isolated leadership branch.
+[Build run 34565946941](https://github.com/akaper275/SABLEHARBOR/actions/runs/34565946941) completed successfully and committed its generated representations to the isolated leadership branch.
 
 Passed: governance/J2 validation, institutional catalog validation, organization coverage and source matching, repository hygiene, business records, Ruff formatting and linting, whitespace checks, exact approved roster, correction handling, residual role preservation, prior artwork preservation, footers, and migration/export idempotence.
 

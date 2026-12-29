@@ -2,7 +2,7 @@
 
 **Review date:** September 11, 2026. **State:** Comparative development assessment; no imported framework requirements, new compliance commitment or change to corporate authority.
 
-**Compared revisions:** Sable Harbor CCF preparation `1766b20` ([PR #125](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/125)); Compliance Atlas [`4a6e1e8b1bb0e4111d11630e80e888a648d45aed`](https://github.com/shashankvaidya99/compliance-atlas/tree/4a6e1e8b1bb0e4111d11630e80e888a648d45aed).
+**Compared revisions:** Sable Harbor CCF preparation `1766b20` ([PR #125](https://github.com/akaper275/SABLEHARBOR/pull/125)); Compliance Atlas [`4a6e1e8b1bb0e4111d11630e80e888a648d45aed`](https://github.com/shashankvaidya99/compliance-atlas/tree/4a6e1e8b1bb0e4111d11630e80e888a648d45aed).
 
 ## Conclusion
 

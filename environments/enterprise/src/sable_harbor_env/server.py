@@ -51,7 +51,14 @@ class TrainingRun(Strict):
     evaluation_episodes: int = Field(default=100, ge=1, le=200)
 
 
-def create_app(state: Path, manager_token: str, *, max_episodes: int = 5000) -> FastAPI:
+def create_app(
+    state: Path,
+    manager_token: str,
+    *,
+    max_episodes: int = 5000,
+    enable_metrics: bool = False,
+    metrics_registry=None,
+) -> FastAPI:
     if len(manager_token) < 32:
         raise ValueError("manager token must contain at least 32 characters")
     state = Path(state).resolve()
@@ -345,4 +352,10 @@ def create_app(state: Path, manager_token: str, *, max_episodes: int = 5000) -> 
     from .tool_server import install_tool_api
 
     install_tool_api(app, connect, manager, bearer, max_episodes)
+    if enable_metrics or metrics_registry is not None:
+        from .metrics import MetricsRegistry, install_metrics_endpoint
+
+        registry = metrics_registry if metrics_registry is not None else MetricsRegistry()
+        app.state.metrics = registry
+        install_metrics_endpoint(app, registry)
     return app

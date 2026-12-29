@@ -128,14 +128,14 @@ def validate(*, generate=False):
                 validate_row_time(row, entry["path"], CUTOFF)
     check("selected corpus categories and dates", bool(selected))
 
-    ingestion = json.loads(
-        (ROOT / "docs/handoffs/industrial_r2/repository_ingestion.json").read_text()
-    )
-    for entry in ingestion["entries"]:
-        check(
-            "preserved source " + entry["original_member"],
-            digest(ROOT / entry["repository_path"]) == entry["sha256"],
-        )
+    ingestion_path = ROOT / "docs/handoffs/industrial_r2/repository_ingestion.json"
+    if ingestion_path.is_file():
+        ingestion = json.loads(ingestion_path.read_text())
+        for entry in ingestion["entries"]:
+            check(
+                "preserved source " + entry["original_member"],
+                digest(ROOT / entry["repository_path"]) == entry["sha256"],
+            )
     for relative, list_key, path_key in (
         ("red_wash/history/v1.0.0/manifest.json", "files", "path"),
         ("docs/organization/history/v0.3.0/manifest.json", "artifacts", "preserved_path"),

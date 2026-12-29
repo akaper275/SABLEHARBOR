@@ -241,7 +241,7 @@ def build(delivery_path, output, keycloak_home=None, java_home=None):
             staged / "github-source.example.json",
             json.dumps(
                 dict(
-                    owner="SquirmyWormy275",
+                    owner="akaper275",
                     repo="SABLEHARBOR",
                     pull_numbers=[146],
                     scope=dict(

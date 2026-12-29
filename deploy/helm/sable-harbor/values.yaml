@@ -1,0 +1,128 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/akaper275/sable-harbor-env
+  pullPolicy: IfNotPresent
+  # Override with immutable digest in production (e.g. "0.5.0@sha256:...").
+  tag: "0.5.0"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automountServiceAccountToken: false
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 8790
+
+config:
+  host: "0.0.0.0"
+  port: "8790"
+  stateDir: "/var/lib/sable-harbor"
+  maxEpisodes: "5000"
+  postgresHost: "postgres"
+  postgresPort: "5432"
+  postgresDb: "sable_harbor"
+  postgresUser: "sable_harbor"
+
+# Zero hardcoded secrets: either point to a pre-created Secret (recommended:
+# External Secrets Operator / Sealed Secrets) or pass values via --set at install time.
+secret:
+  create: false
+  existingSecret: "sable-harbor-secrets"
+  managerTokenKey: "manager-token"
+  postgresPasswordKey: "postgres-password"
+  managerToken: ""
+  postgresPassword: ""
+
+persistence:
+  enabled: true
+  storageClassName: ""
+  size: 10Gi
+  accessModes:
+    - ReadWriteOnce
+
+probes:
+  path: /health
+  startup:
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    failureThreshold: 12
+    timeoutSeconds: 3
+  readiness:
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 3
+  liveness:
+    initialDelaySeconds: 15
+    periodSeconds: 20
+    failureThreshold: 3
+    timeoutSeconds: 5
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "2"
+    memory: 2Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 8
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+networkPolicy:
+  enabled: true
+  ingressNamespaceSelector:
+    kubernetes.io/metadata.name: ingress-nginx
+  monitoringNamespaceSelector:
+    kubernetes.io/metadata.name: monitoring
+  postgresPodSelector:
+    app.kubernetes.io/name: postgresql
+  postgresPort: 5432
+
+metrics:
+  serviceMonitor:
+    enabled: true
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s
+    labels: {}
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

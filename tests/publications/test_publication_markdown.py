@@ -58,7 +58,7 @@ def render_content(markdown: str) -> PublicationContent:
 class PublicationMarkdownTests(unittest.TestCase):
     def test_publication_links_resolve_from_source_location(self) -> None:
         source_url = (
-            "https://github.com/SquirmyWormy275/SABLEHARBOR/blob/main/"
+            "https://github.com/akaper275/SABLEHARBOR/blob/main/"
             "docs/governance/REPOSITORY_DELIVERY_AND_PACKAGING_POLICY.md"
         )
         content = PublicationContent()
@@ -73,7 +73,7 @@ class PublicationMarkdownTests(unittest.TestCase):
         self.assertEqual(
             content.links,
             [
-                "https://github.com/SquirmyWormy275/SABLEHARBOR/blob/main/"
+                "https://github.com/akaper275/SABLEHARBOR/blob/main/"
                 "docs/canon/DECISION_REGISTER_ADDENDUM_2026-09-06_CLOSEOUT.md",
                 source_url + "#delivery",
                 "https://example.org/evidence",

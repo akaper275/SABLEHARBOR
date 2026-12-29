@@ -2,7 +2,7 @@
 
 ## Current disposition — September 15, 2026
 
-[PR #158](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/158) merged as
+[PR #158](https://github.com/akaper275/SABLEHARBOR/pull/158) merged as
 `db1c3b8d76d9c169c703d7af643d8dcc44ad4519`, accepting implementation and the
 explicitly pinned v0.4 designs. It did not adopt all proposed legal terms or
 establish execution. [PR #138's later billing adoption](../../canon/FOUNDRY_FIELD_BILLING_ADOPTION_2026-09-13.md)

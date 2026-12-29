@@ -16,7 +16,7 @@ source delivery is in Git; no workstation service, local SQLite database or
 credential is needed for the exercise. Python dependencies are in `pyproject.toml`.
 
 ```sh
-git clone https://github.com/SquirmyWormy275/SABLEHARBOR.git
+git clone https://github.com/akaper275/SABLEHARBOR.git
 cd SABLEHARBOR
 git rev-parse HEAD
 uv sync
@@ -57,7 +57,7 @@ answer key. Keep the completed submission and the Git commit used to produce it.
 ## Grade after submission
 
 An owner-authorized independent system can clone the **private**
-`SquirmyWormy275/SABLEHARBOR-ALEXANDRIA-CONTROL` repository after completing the
+`akaper275/SABLEHARBOR-ALEXANDRIA-CONTROL` repository after completing the
 exercise. Its `alexandria_workbench.soc_audit_grader` command holds the private
 expected outcomes and the scripted grade/replay workflow. See its
 `docs/soc-program-pilot/README.md`. Access to that private repository requires

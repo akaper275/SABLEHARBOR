@@ -3,7 +3,7 @@
 **Date:** September 9, 2026
 **Accepted predecessor:** PR #109 Advisory/Atlas decisions and PR #110 current business/publication alignment (`aa6ce865ab08194a17db7fad59e8fce9eadd8b0c`).
 
-Accepted through [PR #111](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/111), main commit `689cd0121b6257ce1f790faff49ee9c6b9233b51`. All seven PR workflows passed on reviewed head `d1b0cefb1d38120da90d4f6091f5fc7068474582`. Issue #12 closed on merge. Main workflow `34330009419` built and reproduced the complete release, verified its source identity and checksums, and published [business-finance-v1.0.0](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/business-finance-v1.0.0).
+Accepted through [PR #111](https://github.com/akaper275/SABLEHARBOR/pull/111), main commit `689cd0121b6257ce1f790faff49ee9c6b9233b51`. All seven PR workflows passed on reviewed head `d1b0cefb1d38120da90d4f6091f5fc7068474582`. Issue #12 closed on merge. Main workflow `34330009419` built and reproduced the complete release, verified its source identity and checksums, and published [business-finance-v1.0.0](https://github.com/akaper275/SABLEHARBOR/releases/tag/business-finance-v1.0.0).
 
 ## Implemented
 
