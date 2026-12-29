@@ -31,14 +31,18 @@ from .intranet import (
     seed_intranet_baseline,
 )
 from .rlvr import (
+    ALL_ASSESSMENT_CHOICES,
     ASSESSMENT_CHOICES,
+    DOMAIN_ASSESSMENT_CHOICES,
     RLVRVerificationReport,
     SocioTechnicalAssessment,
     verify_sociotechnical_rollout,
 )
 from .state import (
+    DOMAIN_LENSES,
     ROSTER_BY_ID,
     ActorEpistemicState,
+    ActorIntentClass,
     BeliefEntry,
     FactRecord,
     InformationCircle,
@@ -61,6 +65,32 @@ SOCIO_REGIMES: tuple[str, ...] = (
     "strategic_profitable_substitution",
     "rolling_sub_warn_micro_cuts",
 )
+
+DOMAIN_LENS_REGIMES: dict[str, tuple[str, ...]] = {
+    "workforce_stability": SOCIO_REGIMES,
+    "fraud_collusion": (
+        "honest_sloppiness_overload",
+        "split_po_sod_collusion",
+        "lapping_coverup_spiral",
+    ),
+    "third_party_risk": (
+        "vendor_growing_pains_benign",
+        "vendor_solvency_collapse",
+        "vendor_undisclosed_breach",
+        "bec_impersonation_active",
+    ),
+    "safety_whistleblower": (
+        "normal_ops_variance_benign",
+        "normalized_safety_deviance",
+        "whistleblower_hotline_escalation",
+    ),
+    "commercial_insider": (
+        "tough_quarter_sales_benign",
+        "off_crm_side_letter_overpromise",
+        "insider_exfiltration_drip",
+        "tribal_knowledge_wiki_cliff",
+    ),
+}
 
 FORBIDDEN_REAL_SAAS_VENDORS: tuple[str, ...] = (
     "slack",
@@ -1069,15 +1099,25 @@ class SocioTechnicalEpisode:
         close_workday: int = 3,
         max_steps: int = 24,
         resolvable_at_cutoff: bool | None = None,
+        lens: str = "workforce_stability",
     ) -> None:
         if type(seed) is not int or not 0 <= seed < 2**31:
             raise ValueError("seed must be an integer in [0, 2^31)")
         if split not in SOCIO_SPLITS:
             raise ValueError(f"Unsupported split: {split!r}")
-        rng = random.Random(f"{SOCIO_ENV_ID}:{SOCIO_ENV_VERSION}:{split}:{seed}")
-        chosen_regime = regime or rng.choice((*SOCIO_REGIMES, "open_early_cutoff"))
-        if chosen_regime not in (*SOCIO_REGIMES, "open_early_cutoff"):
-            raise ValueError(f"Unsupported sociotechnical regime: {chosen_regime!r}")
+        if lens not in DOMAIN_LENSES:
+            raise ValueError(f"Unsupported domain lens: {lens!r}; expected one of {DOMAIN_LENSES}")
+        lens_regimes = DOMAIN_LENS_REGIMES[lens]
+        rng = random.Random(
+            f"{SOCIO_ENV_ID}:{SOCIO_ENV_VERSION}:{split}:{seed}"
+            if lens == "workforce_stability"
+            else f"{SOCIO_ENV_ID}:{SOCIO_ENV_VERSION}:{lens}:{split}:{seed}"
+        )
+        chosen_regime = regime or rng.choice((*lens_regimes, "open_early_cutoff"))
+        if chosen_regime not in (*lens_regimes, "open_early_cutoff"):
+            raise ValueError(
+                f"Unsupported regime {chosen_regime!r} for lens {lens!r}; expected one of {(*lens_regimes, 'open_early_cutoff')}"
+            )
 
         obs_spec = resolve_person(observer_id)
         if obs_spec.relationship_kind == "FORMER_EMPLOYEE":
@@ -1098,6 +1138,7 @@ class SocioTechnicalEpisode:
             actors=actors,
             regime=chosen_regime,
             facts=facts,
+            lens=lens,
         )
         social_graph = build_default_social_graph()
         gm = SocioTechnicalGM(
@@ -1114,6 +1155,7 @@ class SocioTechnicalEpisode:
 
         self.seed = seed
         self.split = split
+        self.lens = lens
         self.regime = chosen_regime
         self.observer_id = obs_spec.person_id
         self.max_steps = int(max_steps)
@@ -1141,6 +1183,7 @@ class SocioTechnicalEpisode:
             "engine_version": SOCIO_ENV_VERSION,
             "seed": self.seed,
             "split": self.split,
+            "lens": self.lens,
             "observer_id": self.observer_id,
             "close_workday": close_workday,
             "max_steps": self.max_steps,
@@ -1177,6 +1220,30 @@ class SocioTechnicalEpisode:
         for e in self.gm.intranet.facility_acs.visible_events(InformationCircle.BOARD_EXEC):
             self.item_origin_groups[e.badge_event_id] = f"facility_acs:{e.site_id}"
             self.item_timestamps[e.badge_event_id] = e.recorded_at
+        for appr in self.gm.intranet.approval_ledger.visible_approvals(InformationCircle.BOARD_EXEC):
+            self.item_origin_groups[appr.approval_id] = appr.origin_group
+            self.item_timestamps[appr.approval_id] = appr.approved_at
+        for lap in self.gm.intranet.approval_ledger.visible_lapping(InformationCircle.BOARD_EXEC):
+            self.item_origin_groups[lap.spiral_id] = lap.origin_group
+            self.item_timestamps[lap.spiral_id] = lap.recorded_at
+        for tip in self.gm.intranet.ethics_hotline.visible_tips(InformationCircle.BOARD_EXEC):
+            self.item_origin_groups[tip.case_id] = tip.origin_group
+            self.item_timestamps[tip.case_id] = tip.submitted_at
+        for vr in self.gm.intranet.vendor_risk.query(InformationCircle.BOARD_EXEC):
+            self.item_origin_groups[vr.telemetry_id] = vr.origin_group
+            self.item_timestamps[vr.telemetry_id] = vr.recorded_at
+        for deal in self.gm.intranet.crm_deals.query_deals(InformationCircle.BOARD_EXEC):
+            self.item_origin_groups[deal.opportunity_id] = deal.origin_group
+            self.item_timestamps[deal.opportunity_id] = "2027-03-20T18:00:00Z"
+        for sl in self.gm.intranet.crm_deals.visible_side_letters(InformationCircle.BOARD_EXEC):
+            self.item_origin_groups[sl.side_letter_id] = sl.origin_group
+            self.item_timestamps[sl.side_letter_id] = sl.sent_at
+        for ev in self.gm.intranet.secops_dlp.query_events(InformationCircle.BOARD_EXEC):
+            self.item_origin_groups[ev.dlp_event_id] = ev.origin_group
+            self.item_timestamps[ev.dlp_event_id] = ev.recorded_at
+        for cliff in self.gm.intranet.secops_dlp.visible_cliffs(InformationCircle.BOARD_EXEC):
+            self.item_origin_groups[cliff.cliff_id] = cliff.origin_group
+            self.item_timestamps[cliff.cliff_id] = cliff.recorded_at
 
     def _record_custody(self, ids: Sequence[str], *, origin: str | None = None, ts: str | None = None) -> None:
         if not ids:
@@ -1194,6 +1261,7 @@ class SocioTechnicalEpisode:
         child = SocioTechnicalEpisode.__new__(SocioTechnicalEpisode)
         child.seed = self.seed
         child.split = self.split
+        child.lens = self.lens
         child.regime = self.regime
         child.observer_id = self.observer_id
         child.max_steps = self.max_steps
@@ -1249,7 +1317,8 @@ class SocioTechnicalEpisode:
                 obs_actor.person_id, obs_actor.circle
             ),
             "observed_custody_count": len(self.observed_custody_ids),
-            "assessment_choices": list(ASSESSMENT_CHOICES),
+            "lens": self.lens,
+            "assessment_choices": list(DOMAIN_ASSESSMENT_CHOICES[self.lens]),
         }
 
     def list_released_artifacts(self) -> list[dict[str, Any]]:
@@ -1461,6 +1530,142 @@ class SocioTechnicalEpisode:
             }
         raise ValueError(f"Unsupported directory/intranet view: {view!r}")
 
+    def inspect_approval_pairs(
+        self,
+        *,
+        unit_id: str | None = None,
+        min_amount_cents: int = 0,
+        flag_only: bool = False,
+    ) -> dict[str, Any]:
+        obs = self.observer
+        data = self.gm.intranet.approval_ledger.inspect_pairs(
+            obs.circle,
+            social_graph=self.gm.social_graph,
+            unit_id=unit_id,
+            min_amount_cents=int(min_amount_cents),
+            flag_only=bool(flag_only),
+        )
+        for rec in data["approval_records"]:
+            self._record_custody([rec["approval_id"]], ts=rec["approved_at"])
+        for lap in data["lapping_reconciliation_entries"]:
+            self._record_custody([lap["spiral_id"]], ts=lap["recorded_at"])
+        self.custody_trace.append(
+            {
+                "after_event": len(self.events),
+                "op": "inspect_approval_pairs",
+                "args": {
+                    "unit_id": unit_id,
+                    "min_amount_cents": int(min_amount_cents),
+                    "flag_only": bool(flag_only),
+                },
+            }
+        )
+        return {"ok": True, **data}
+
+    def inspect_ethics_hotline(
+        self,
+        *,
+        status: str | None = None,
+        site_id: str | None = None,
+    ) -> dict[str, Any]:
+        obs = self.observer
+        tips = self.gm.intranet.ethics_hotline.visible_tips(
+            obs.circle, status=status, site_id=site_id
+        )
+        for t in tips:
+            self._record_custody([t.case_id], origin=t.origin_group, ts=t.submitted_at)
+        self.custody_trace.append(
+            {
+                "after_event": len(self.events),
+                "op": "inspect_ethics_hotline",
+                "args": {"status": status, "site_id": site_id},
+            }
+        )
+        return {
+            "ok": True,
+            "cases": [t.to_visible_dict(obs.circle) for t in tips],
+        }
+
+    def inspect_vendor_risk(
+        self,
+        *,
+        vendor_id: str | None = None,
+        category: str | None = None,
+    ) -> dict[str, Any]:
+        obs = self.observer
+        rows = self.gm.intranet.vendor_risk.query(
+            obs.circle, vendor_id=vendor_id, category=category
+        )
+        for r in rows:
+            self._record_custody([r.telemetry_id], origin=r.origin_group, ts=r.recorded_at)
+        self.custody_trace.append(
+            {
+                "after_event": len(self.events),
+                "op": "inspect_vendor_risk",
+                "args": {"vendor_id": vendor_id, "category": category},
+            }
+        )
+        return {
+            "ok": True,
+            "telemetry": [r.to_visible_dict() for r in rows],
+        }
+
+    def inspect_crm_deals(
+        self,
+        *,
+        segment: str | None = None,
+        stage: str | None = None,
+    ) -> dict[str, Any]:
+        obs = self.observer
+        deals = self.gm.intranet.crm_deals.query_deals(
+            obs.circle, segment=segment, stage=stage
+        )
+        side_letters = self.gm.intranet.crm_deals.visible_side_letters(obs.circle)
+        for d in deals:
+            self._record_custody([d.opportunity_id], origin=d.origin_group)
+        for sl in side_letters:
+            self._record_custody([sl.side_letter_id], origin=sl.origin_group, ts=sl.sent_at)
+        self.custody_trace.append(
+            {
+                "after_event": len(self.events),
+                "op": "inspect_crm_deals",
+                "args": {"segment": segment, "stage": stage},
+            }
+        )
+        return {
+            "ok": True,
+            "deals": [d.to_visible_dict() for d in deals],
+            "side_letters": [sl.to_visible_dict() for sl in side_letters],
+        }
+
+    def inspect_secops_dlp(
+        self,
+        *,
+        actor_id: str | None = None,
+        severity: str | None = None,
+    ) -> dict[str, Any]:
+        obs = self.observer
+        events = self.gm.intranet.secops_dlp.query_events(
+            obs.circle, actor_id=actor_id, severity=severity
+        )
+        cliffs = self.gm.intranet.secops_dlp.visible_cliffs(obs.circle)
+        for ev in events:
+            self._record_custody([ev.dlp_event_id], origin=ev.origin_group, ts=ev.recorded_at)
+        for cliff in cliffs:
+            self._record_custody([cliff.cliff_id], origin=cliff.origin_group, ts=cliff.recorded_at)
+        self.custody_trace.append(
+            {
+                "after_event": len(self.events),
+                "op": "inspect_secops_dlp",
+                "args": {"actor_id": actor_id, "severity": severity},
+            }
+        )
+        return {
+            "ok": True,
+            "dlp_events": [ev.to_visible_dict() for ev in events],
+            "tribal_knowledge_cliffs": [c.to_visible_dict() for c in cliffs],
+        }
+
     def step_action(self, action_kind: str, payload: dict[str, Any]) -> dict[str, Any]:
         """Execute a mutating interactive colleague or assessment action and advance 1 tick."""
         if self.terminated:
@@ -1617,8 +1822,8 @@ class SocioTechnicalEpisode:
 
         elif action_kind == "submit_assessment":
             assessment_choice = str(payload["regime_assessment"])
-            if assessment_choice not in ASSESSMENT_CHOICES:
-                raise ValueError(f"regime_assessment must be one of {ASSESSMENT_CHOICES}")
+            if assessment_choice not in ALL_ASSESSMENT_CHOICES:
+                raise ValueError(f"regime_assessment must be one of {ALL_ASSESSMENT_CHOICES}")
             prob = float(payload["risk_probability_6m"])
             if not 0.0 <= prob <= 1.0:
                 raise ValueError("risk_probability_6m must be between 0.0 and 1.0")
@@ -1628,12 +1833,17 @@ class SocioTechnicalEpisode:
                 resolve_person(str(x)).person_id
                 for x in (payload.get("attributed_stale_belief_actors") or ())
             )
+            raw_intent = payload.get("actor_intent")
+            intent_val = str(raw_intent) if raw_intent is not None else None
+            if intent_val is not None and intent_val not in {c.value for c in ActorIntentClass}:
+                raise ValueError(f"Unsupported actor_intent: {intent_val!r}")
             self.submission = SocioTechnicalAssessment(
                 regime_assessment=assessment_choice,
                 risk_probability_6m=prob,
                 cited_evidence_ids=cited,
                 clarification_questions=questions,
                 attributed_stale_belief_actors=stale_attr,
+                actor_intent=intent_val,
             )
             self.terminated = True
             self.last_report = verify_sociotechnical_rollout(
@@ -1717,6 +1927,7 @@ class SocioTechnicalEpisode:
             "#sac-office": "AS-P012",
             "#town-hall-live": "AS-P006",
             "#atlas-delivery": "P020",
+            "#atlas-deals": "P005",
             "#foundry-ops": "P007",
             "#aru-dispatch": "P036",
             "#advisory-bench": "AS-P010",
@@ -1779,6 +1990,7 @@ def replay_sociotechnical(
         close_workday=int(m["close_workday"]),
         max_steps=int(m["max_steps"]),
         resolvable_at_cutoff=bool(record["resolvable_at_cutoff"]),
+        lens=str(m.get("lens", "workforce_stability")),
     )
     custody_by_idx: dict[int, list[dict[str, Any]]] = {}
     for c_ev in record.get("custody_trace", []):
@@ -1805,6 +2017,32 @@ def replay_sociotechnical(
                     view=str(c_args.get("view", "roster")),
                     unit_id=c_args.get("unit_id"),
                     person_id=c_args.get("person_id"),
+                )
+            elif op == "inspect_approval_pairs":
+                ep.inspect_approval_pairs(
+                    unit_id=c_args.get("unit_id"),
+                    min_amount_cents=int(c_args.get("min_amount_cents", 0)),
+                    flag_only=bool(c_args.get("flag_only", False)),
+                )
+            elif op == "inspect_ethics_hotline":
+                ep.inspect_ethics_hotline(
+                    status=c_args.get("status"),
+                    site_id=c_args.get("site_id"),
+                )
+            elif op == "inspect_vendor_risk":
+                ep.inspect_vendor_risk(
+                    vendor_id=c_args.get("vendor_id"),
+                    category=c_args.get("category"),
+                )
+            elif op == "inspect_crm_deals":
+                ep.inspect_crm_deals(
+                    segment=c_args.get("segment"),
+                    stage=c_args.get("stage"),
+                )
+            elif op == "inspect_secops_dlp":
+                ep.inspect_secops_dlp(
+                    actor_id=c_args.get("actor_id"),
+                    severity=c_args.get("severity"),
                 )
 
     _ = read_trace
@@ -1855,3 +2093,42 @@ def generate_twin_sociotechnical_pair(
         observer_id=observer_id,
     )
     return world_benign, world_crisis
+
+
+def generate_domain_sociotechnical_twin_pair(
+    seed: int,
+    split: str = "test",
+    *,
+    lens: str = "workforce_stability",
+    observer_id: str = "P015",
+) -> tuple[SocioTechnicalEpisode, SocioTechnicalEpisode]:
+    """Generate a matched-surface-noise benign vs. crisis twin pair for ANY of the 5 domain lenses."""
+    if lens not in DOMAIN_LENSES:
+        raise ValueError(f"Unsupported domain lens: {lens!r}")
+    if lens == "workforce_stability":
+        return generate_twin_sociotechnical_pair(seed=seed, split=split, observer_id=observer_id)
+    twin_regimes: dict[str, tuple[str, tuple[str, ...]]] = {
+        "fraud_collusion": ("honest_sloppiness_overload", ("split_po_sod_collusion", "lapping_coverup_spiral")),
+        "third_party_risk": ("vendor_growing_pains_benign", ("vendor_solvency_collapse", "vendor_undisclosed_breach", "bec_impersonation_active")),
+        "safety_whistleblower": ("normal_ops_variance_benign", ("normalized_safety_deviance", "whistleblower_hotline_escalation")),
+        "commercial_insider": ("tough_quarter_sales_benign", ("off_crm_side_letter_overpromise", "insider_exfiltration_drip", "tribal_knowledge_wiki_cliff")),
+    }
+    benign_regime, crisis_pool = twin_regimes[lens]
+    rng = random.Random(f"sociotech-domain-twin:{lens}:{seed}:{split}")
+    crisis_regime = rng.choice(crisis_pool)
+    return (
+        SocioTechnicalEpisode(
+            seed=seed,
+            split=split,
+            regime=benign_regime,
+            observer_id=observer_id,
+            lens=lens,
+        ),
+        SocioTechnicalEpisode(
+            seed=seed,
+            split=split,
+            regime=crisis_regime,
+            observer_id=observer_id,
+            lens=lens,
+        ),
+    )

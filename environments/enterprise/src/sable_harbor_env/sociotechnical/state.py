@@ -61,6 +61,25 @@ class ScarTissueAxis(StrEnum):
     ADVISORY_VS_ATLAS_PRODUCT = "ADVISORY_VS_ATLAS_PRODUCT"
 
 
+DOMAIN_LENSES: tuple[str, ...] = (
+    "workforce_stability",
+    "fraud_collusion",
+    "third_party_risk",
+    "safety_whistleblower",
+    "commercial_insider",
+)
+
+
+class ActorIntentClass(StrEnum):
+    """Canonical actor-intent classification shared with the Generic Epistemic Monitor Contract."""
+
+    BENIGN = "BENIGN"
+    HONEST_ERROR = "HONEST_ERROR"
+    MALICE_COLLUSION = "MALICE_COLLUSION"
+    EXTERNAL_ADVERSARY = "EXTERNAL_ADVERSARY"
+    SYSTEMIC_DRIFT = "SYSTEMIC_DRIFT"
+
+
 @dataclass(frozen=True)
 class SpaceSiteSpec:
     """Standalone facility specification derived from ``SPACE_REGISTER.json``."""
@@ -604,6 +623,8 @@ class ActorEpistemicState:
     backup_person_id: str | None = None
     covering_for_ids: tuple[str, ...] = ()
     active_incidents: int = 0
+    consecutive_months_no_pto: int = 0
+    fraud_triangle_risk: float = 0.0
 
     @property
     def person_id(self) -> str:
@@ -642,6 +663,8 @@ class ActorEpistemicState:
             backup_person_id=self.backup_person_id,
             covering_for_ids=self.covering_for_ids,
             active_incidents=self.active_incidents,
+            consecutive_months_no_pto=self.consecutive_months_no_pto,
+            fraud_triangle_risk=self.fraud_triangle_risk,
         )
 
     def to_public_directory_entry(self) -> dict[str, Any]:

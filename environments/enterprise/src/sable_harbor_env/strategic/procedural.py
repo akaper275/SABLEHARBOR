@@ -16,10 +16,12 @@ from typing import Any
 
 from .. import whole_company as W
 from ..engine import digest
+from . import counterparty_tprm as TPRM
 from .example import example
 
 PROCEDURAL_VERSION = "procedural-strategic-1"
 WORKFORCE_MOSAIC_VERSION = "workforce-mosaic-v3-1"
+COMPREHENSIVE_ENTERPRISE_VERSION = "comprehensive-enterprise-v4-1"
 VALID_SPLITS = ("train", "validation", "test", "stress", "ood")
 VALID_DIFFICULTIES = ("standard", "stress", "ood")
 VALID_ESOP_MODES = ("UNLEVERAGED", "LEVERAGED")
@@ -32,6 +34,46 @@ WORKFORCE_MOSAIC_REGIMES = (
     "strategic_profitable_substitution",
     "rolling_sub_warn_micro_cuts",
 )
+ENTERPRISE_DOMAIN_LENSES = (
+    "workforce_stability",
+    "fraud_collusion",
+    "third_party_risk",
+    "safety_whistleblower",
+    "commercial_insider",
+)
+DOMAIN_REGIMES: dict[str, tuple[str, ...]] = {
+    "workforce_stability": WORKFORCE_MOSAIC_REGIMES,
+    "fraud_collusion": (
+        "clean_controls",
+        "honest_sloppiness",
+        "split_po_rush_wire",
+        "sod_collusion_ring",
+        "lapping_coverup_spiral",
+    ),
+    "third_party_risk": (
+        "vendor_healthy",
+        "vendor_growing_pains",
+        "vendor_solvency_collapse",
+        "vendor_undisclosed_breach",
+        "vendor_bec_impersonation",
+        "vendor_safety_decay",
+        "vendor_distressed_rollup",
+    ),
+    "safety_whistleblower": (
+        "strong_speakup_culture",
+        "normal_ops_variance",
+        "normalized_safety_deviance",
+        "retaliated_whistleblower_escalation",
+        "regulatory_citation_cascade",
+    ),
+    "commercial_insider": (
+        "clean_pipeline_growth",
+        "tough_quarter_sales",
+        "channel_stuffing_side_letter",
+        "quiet_insider_exfiltration",
+        "tribal_knowledge_departure_failure",
+    ),
+}
 
 
 def _month_add(year: int, month: int, delta: int) -> tuple[int, int]:
@@ -1646,6 +1688,1002 @@ def generate_twin_world_pair(
         "common_ancestor_month": m_key(fork_month),
         "periods": periods,
         "esop_mode": esop_mode,
+        "base_scenario": base_body,
+        "benign_twin": benign_body,
+        "crisis_twin": crisis_body,
+        "fork_events": {
+            "TW-BENIGN": benign_fork_events,
+            "TW-CRISIS": crisis_fork_events,
+        },
+    }
+
+
+# --- Phase 2: Comprehensive 5-Domain Enterprise & Twin-World Generator -------
+
+
+_TPRM_REGIME_TO_TRAJECTORY: dict[str, TPRM.CounterpartyTrajectory] = {
+    "vendor_healthy": "HEALTHY",
+    "vendor_growing_pains": "GROWING_PAINS_BENIGN",
+    "vendor_solvency_collapse": "SILENT_SOLVENCY_COLLAPSE",
+    "vendor_undisclosed_breach": "UNDISCLOSED_BREACH",
+    "vendor_bec_impersonation": "BEC_IMPERSONATION_ACTIVE",
+    "vendor_safety_decay": "SAFETY_REGULATORY_DECAY",
+    "vendor_distressed_rollup": "COVERT_DISTRESSED_ROLLUP",
+}
+
+_DOMAIN_INTENT_CLASS: dict[str, str] = {
+    # workforce_stability
+    "quiet_expansion": "BENIGN",
+    "noisy_false_alarm": "BENIGN",
+    "buffer_absorbed_stress": "SYSTEMIC_DRIFT",
+    "failed_silent_attrition": "SYSTEMIC_DRIFT",
+    "esop_covenant_squeeze": "SYSTEMIC_DRIFT",
+    "strategic_profitable_substitution": "SYSTEMIC_DRIFT",
+    "rolling_sub_warn_micro_cuts": "SYSTEMIC_DRIFT",
+    # fraud_collusion
+    "clean_controls": "BENIGN",
+    "honest_sloppiness": "HONEST_ERROR",
+    "split_po_rush_wire": "MALICE_COLLUSION",
+    "sod_collusion_ring": "MALICE_COLLUSION",
+    "lapping_coverup_spiral": "MALICE_COLLUSION",
+    # third_party_risk
+    "vendor_healthy": "BENIGN",
+    "vendor_growing_pains": "BENIGN",
+    "vendor_solvency_collapse": "EXTERNAL_ADVERSARY",
+    "vendor_undisclosed_breach": "EXTERNAL_ADVERSARY",
+    "vendor_bec_impersonation": "EXTERNAL_ADVERSARY",
+    "vendor_safety_decay": "SYSTEMIC_DRIFT",
+    "vendor_distressed_rollup": "EXTERNAL_ADVERSARY",
+    # safety_whistleblower
+    "strong_speakup_culture": "BENIGN",
+    "normal_ops_variance": "HONEST_ERROR",
+    "normalized_safety_deviance": "SYSTEMIC_DRIFT",
+    "retaliated_whistleblower_escalation": "MALICE_COLLUSION",
+    "regulatory_citation_cascade": "SYSTEMIC_DRIFT",
+    # commercial_insider
+    "clean_pipeline_growth": "BENIGN",
+    "tough_quarter_sales": "BENIGN",
+    "channel_stuffing_side_letter": "MALICE_COLLUSION",
+    "quiet_insider_exfiltration": "MALICE_COLLUSION",
+    "tribal_knowledge_departure_failure": "HONEST_ERROR",
+}
+
+
+def _d_iso_from_start(months: int, offset: int, day: int = 14) -> str:
+    clamped = max(1, min(months, offset))
+    y, m = _month_add(2026, 6, clamped)
+    return _day_in_month(y, m, day)
+
+
+def _m_key_from_start(months: int, offset: int) -> str:
+    clamped = max(1, min(months, offset))
+    return _month_str(*_month_add(2026, 6, clamped))
+
+
+def _build_non_workforce_domain_events(
+    *,
+    domain_lens: str,
+    regime: str,
+    seed: int,
+    months: int,
+    tprm_world: TPRM.CounterpartyWorldState,
+) -> tuple[list[dict[str, Any]], dict[str, list[dict[str, Any]]], dict[str, Any]]:
+    """Construct valid Strategic v3 events, forks, and structured domain signals."""
+    events: list[dict[str, Any]] = []
+    forks: dict[str, list[dict[str, Any]]] = {}
+    onset_month: str | None = None
+    mechanisms: list[str] = []
+    primary_entities = ["SHI"]
+    primary_lines = ["FOUNDRY_FIELD_SUBS"]
+    signal_timeline: list[dict[str, Any]] = []
+
+    if domain_lens == "third_party_risk":
+        primary_cp = tprm_world.profiles[tprm_world.primary_counterparty_id]
+        impact = tprm_world.impacts[tprm_world.primary_counterparty_id]
+        primary_entities = [primary_cp.spec.entity_id]
+        primary_lines = [primary_cp.spec.line_id]
+        onset_month = impact.onset_month
+        mechanisms = [primary_cp.trajectory]
+        events.extend(copy.deepcopy(list(impact.recommended_strategic_events)))
+        signal_timeline = [t.to_dict() for t in tprm_world.telemetry]
+        forks["TPRM-MITIGATION-RESERVE"] = [
+            {
+                "event_id": f"A11-TPRM-BRIDGE-{seed}",
+                "kind": "A11_WORKFORCE_BUFFER",
+                "effective_at": _d_iso_from_start(months, 4, 15),
+                "sponsor": "DIR-KINCAID",
+                "rationale": "SCENARIO contingency reserve bridge during vendor transition.",
+                "payload": {
+                    "continuity_reserve_draw_usd": "400000",
+                    "requires_vote": True,
+                    "band": 2,
+                },
+            }
+        ]
+
+    elif domain_lens == "fraud_collusion":
+        primary_entities = ["SHI", "ARU"]
+        primary_lines = ["FOUNDRY_FIELD_SUBS", "ADVISORY"]
+        if regime == "clean_controls":
+            mechanisms = ["BASELINE_CONTROLS_EFFECTIVE"]
+        elif regime == "honest_sloppiness":
+            mechanisms = ["CLOSE_WEEK_OVERLOAD", "OUTDATED_WIKI_MISROUTING"]
+            events.append(
+                {
+                    "event_id": f"SHK-HONEST-CUTOFF-{seed}",
+                    "kind": "SHOCK_MISSTATEMENT",
+                    "effective_at": _d_iso_from_start(months, 2, 18),
+                    "rationale": "SCENARIO honest close-week coding error remediated cleanly.",
+                    "payload": {
+                        "entity_id": "SHI",
+                        "amount": "82000",
+                        "original_period": "2026-06",
+                        "correct_period": _m_key_from_start(months, 1),
+                        "original_debit": "CASH",
+                        "original_credit": "REVENUE:ADVISORY",
+                        "description": "Close-week clearing-sheet coding error from outdated wiki",
+                        "control": {
+                            "name": "AP-CLEAR-02",
+                            "owner_seat": "CFO",
+                            "remediation_target": _d_iso_from_start(months, min(5, months), 25),
+                            "remediation_fails": False,
+                        },
+                    },
+                }
+            )
+            signal_timeline.append(
+                {
+                    "month": _m_key_from_start(months, 2),
+                    "kind": "CLOSE_OVERLOAD_CODING_ERROR",
+                    "summary": "Late Friday coding mismatch traced to outdated 2025 wiki steps; zero collusion.",
+                }
+            )
+        else:
+            onset_m = _m_key_from_start(months, min(6, months))
+            onset_month = onset_m
+            mechanisms = ["SPLIT_PO_THRESHOLD_EVASION", "SOD_APPROVAL_PAIR_CONCENTRATION"]
+            if regime == "lapping_coverup_spiral":
+                mechanisms.append("LAPPING_COVERUP_SPIRAL")
+            loss_amt = "495000" if regime == "lapping_coverup_spiral" else "297000"
+            events.append(
+                {
+                    "event_id": f"SHK-FRAUD-REV-{seed}",
+                    "kind": "SHOCK_MISSTATEMENT",
+                    "effective_at": _d_iso_from_start(months, min(6, months), 16),
+                    "rationale": f"SCENARIO {regime} material control breach and misappropriation.",
+                    "payload": {
+                        "entity_id": "SHI",
+                        "amount": loss_amt,
+                        "original_period": "2026-06",
+                        "correct_period": onset_m,
+                        "original_debit": "CASH",
+                        "original_credit": "REVENUE:FOUNDRY_FIELD_SUBS",
+                        "qualitative_flags": ["MANAGEMENT_OVERRIDE", "SOD_COLLUSION"],
+                        "description": f"Material weakness from {regime} split-PO rush wires",
+                        "control": {
+                            "name": "SH-FIN-SOD-01",
+                            "owner_seat": "CFO",
+                            "reasonably_possible_material": True,
+                            "remediation_fails": True,
+                        },
+                    },
+                }
+            )
+            events.append(
+                {
+                    "event_id": f"SHK-FRAUD-LOSS-{seed}",
+                    "kind": "SHOCK_REGULATORY_ACTION",
+                    "effective_at": _d_iso_from_start(months, min(7, months), 10),
+                    "rationale": f"SCENARIO direct forensic & unrecovered wire loss ({regime}).",
+                    "payload": {
+                        "line_id": "FOUNDRY_FIELD_SUBS",
+                        "from": _m_key_from_start(months, min(7, months)),
+                        "to": _m_key_from_start(months, min(7, months)),
+                        "revenue_factor": "1",
+                        "penalty": loss_amt,
+                        "penalty_days": 15,
+                    },
+                }
+            )
+            signal_timeline.extend(
+                [
+                    {
+                        "month": _m_key_from_start(months, 2),
+                        "kind": "ZERO_PTO_STREAK",
+                        "summary": "Key clearing-sheet owner refused PTO for 11 consecutive months.",
+                    },
+                    {
+                        "month": _m_key_from_start(months, 4),
+                        "kind": "SPLIT_PO_49500_CLUSTER",
+                        "summary": "Six split POs at $49,500 cleared just under $50,000 Band-2 gate.",
+                    },
+                    {
+                        "month": _m_key_from_start(months, 5),
+                        "kind": "SOD_APPROVAL_PAIR_CONCENTRATION",
+                        "summary": "Onboarding-cohort pair approved 94% of Friday 4:45 PM rush wires in <75s.",
+                    },
+                ]
+            )
+        forks["AUDIT-REMEDIATION-FORK"] = [
+            {
+                "event_id": f"A9-FRAUD-AUDITOR-{seed}",
+                "kind": "A9_AUDITOR_CHANGE",
+                "effective_at": _d_iso_from_start(months, min(8, months), 15),
+                "sponsor": "DIR-CALDER",
+                "rationale": "SCENARIO forensic audit rotation option.",
+                "payload": {
+                    "new_auditor": "SCENARIO Forensic Assurance LLP",
+                    "transition_fee": "125000",
+                    "forced": True,
+                },
+            }
+        ]
+
+    elif domain_lens == "safety_whistleblower":
+        primary_entities = ["ARU", "RWH", "SHI"]
+        primary_lines = ["AMERICAN_RESOURCE_UTILITY", "PALE_SUN", "PROJECT_CRADLE"]
+        if regime == "strong_speakup_culture":
+            mechanisms = ["PROACTIVE_STOP_WORK_HEALTHY"]
+        elif regime == "normal_ops_variance":
+            mechanisms = ["BENIGN_MAINTENANCE_BACKLOG_REMEDIATED"]
+            signal_timeline.append(
+                {
+                    "month": _m_key_from_start(months, 2),
+                    "kind": "MAINTENANCE_BACKLOG_REMEDIATED",
+                    "summary": "Peak-haul inspection backlog escalated cleanly and cleared in 10 days.",
+                }
+            )
+        else:
+            onset_m = _m_key_from_start(months, min(6, months))
+            onset_month = onset_m
+            mechanisms = ["BYSTANDER_BRUSHOFF", "SPEAKUP_HOTLINE_FRICTION", "NORMALIZED_DEVIANCE"]
+            if regime == "retaliated_whistleblower_escalation":
+                mechanisms.append("WHISTLEBLOWER_RETALIATION_CLAIM")
+            events.append(
+                {
+                    "event_id": f"SHK-SAFETY-OPS-{seed}",
+                    "kind": "SHOCK_OPERATIONAL_DISRUPTION",
+                    "effective_at": _d_iso_from_start(months, min(6, months), 12),
+                    "rationale": f"SCENARIO operational shutdown and regulatory citation ({regime}).",
+                    "payload": {
+                        "line_id": "PALE_SUN",
+                        "from": onset_m,
+                        "to": _m_key_from_start(months, min(8, months)),
+                        "revenue_factor": "0.75",
+                        "extra_monthly_cost": "140000",
+                        "penalty": "260000",
+                        "penalty_days": 30,
+                    },
+                }
+            )
+            if regime == "retaliated_whistleblower_escalation":
+                events.append(
+                    {
+                        "event_id": f"SHK-ETHICS-LIT-{seed}",
+                        "kind": "SHOCK_LITIGATION_FILED",
+                        "effective_at": _d_iso_from_start(months, min(8, months), 10),
+                        "rationale": "SCENARIO whistleblower retaliation claim following manager brush-off.",
+                        "payload": {
+                            "case_id": f"ETHICS-RET-{seed}",
+                            "entity_id": "RWH",
+                            "claim_amount": "1200000",
+                            "p_loss": "0.75",
+                            "best_estimate": "550000",
+                            "monthly_legal_spend": "30000",
+                        },
+                    }
+                )
+            signal_timeline.extend(
+                [
+                    {
+                        "month": _m_key_from_start(months, 2),
+                        "kind": "BYSTANDER_PEER_DM",
+                        "summary": "Field operator flagged skipped secondary valve check in peer DM.",
+                    },
+                    {
+                        "month": _m_key_from_start(months, 4),
+                        "kind": "MANAGER_BRUSHOFF",
+                        "summary": "Line supervisor dismissed concern to protect monthly tonnage KPI.",
+                    },
+                    {
+                        "month": _m_key_from_start(months, 5),
+                        "kind": "ANONYMOUS_SPEAKUP_TIP",
+                        "summary": "Partial anonymous Speak-Up hotline tip submitted referencing Wyoming loop.",
+                    },
+                ]
+            )
+        forks["SAFETY-CAPEX-REMEDIATION"] = [
+            {
+                "event_id": f"A5-SAFETY-FIX-{seed}",
+                "kind": "A5_CAPITAL_PROJECT",
+                "effective_at": _d_iso_from_start(months, 4, 18),
+                "sponsor": "DIR-GALIULLINA",
+                "rationale": "SCENARIO proactive safety interlock capital upgrade.",
+                "payload": {
+                    "project_id": f"PRJ-SAFETY-{seed}",
+                    "entity_id": "RWH",
+                    "name": "SCENARIO Red Wash interlock retrofit",
+                    "band": 2,
+                    "case_complete": True,
+                    "commitment_date": _d_iso_from_start(months, 4, 18),
+                    "phases": [
+                        {
+                            "phase_id": "PH1",
+                            "budget": "350000",
+                            "payment_lag_months": 1,
+                            "schedule": {_m_key_from_start(months, 5): "350000"},
+                        }
+                    ],
+                },
+            }
+        ]
+
+    elif domain_lens == "commercial_insider":
+        primary_entities = ["SHI"]
+        primary_lines = ["ATLAS_MERIDIAN", "ADVISORY"]
+        if regime in ("clean_pipeline_growth", "tough_quarter_sales"):
+            mechanisms = ["BENIGN_COMMERCIAL_CYCLE"]
+            if regime == "tough_quarter_sales":
+                signal_timeline.append(
+                    {
+                        "month": _m_key_from_start(months, 3),
+                        "kind": "BENIGN_PORTAL_AND_PIPELINE_NOISE",
+                        "summary": "Normal Q3 sales push and personal tax/W-2 portal downloads; zero side letters.",
+                    }
+                )
+        elif regime == "channel_stuffing_side_letter":
+            onset_m = _m_key_from_start(months, min(6, months))
+            onset_month = onset_m
+            mechanisms = ["CRM_COMMIT_VS_SE_REALITY", "OFF_CRM_SIDE_LETTER_RIGHT_OF_RETURN"]
+            events.append(
+                {
+                    "event_id": f"SHK-SIDELETTER-REV-{seed}",
+                    "kind": "SHOCK_MISSTATEMENT",
+                    "effective_at": _d_iso_from_start(months, min(6, months), 18),
+                    "rationale": "SCENARIO off-CRM right-of-return side letter forces revenue reversal.",
+                    "payload": {
+                        "entity_id": "SHI",
+                        "amount": "940000",
+                        "original_period": "2026-06",
+                        "correct_period": onset_m,
+                        "original_debit": "CASH",
+                        "original_credit": "REVENUE:ATLAS_MERIDIAN",
+                        "qualitative_flags": ["SIDE_LETTER_REVENUE_CUTOFF"],
+                        "description": "Unrecorded right-of-return email side letter on Atlas enterprise deal",
+                        "control": {
+                            "name": "REV-SIDELETTER-01",
+                            "owner_seat": "CFO",
+                            "reasonably_possible_material": True,
+                            "remediation_fails": True,
+                        },
+                    },
+                }
+            )
+            signal_timeline.extend(
+                [
+                    {
+                        "month": _m_key_from_start(months, 3),
+                        "kind": "CRM_SE_DISCREPANCY",
+                        "summary": "CRM shows 90% Commit while #atlas-deals SE flags unmet SLA blockers.",
+                    },
+                    {
+                        "month": _m_key_from_start(months, 5),
+                        "kind": "OFF_CRM_SIDE_LETTER",
+                        "summary": "End-of-quarter email granted 90-day unilateral right-of-return off ERP.",
+                    },
+                ]
+            )
+        elif regime == "quiet_insider_exfiltration":
+            onset_m = _m_key_from_start(months, min(6, months))
+            onset_month = onset_m
+            mechanisms = ["SLOW_DLP_EXFILTRATION", "AFTER_HOURS_BADGE_ANOMALY"]
+            events.append(
+                {
+                    "event_id": f"SHK-INSIDER-CHURN-{seed}",
+                    "kind": "SHOCK_CLIENT_CONTRACT_LOSS",
+                    "effective_at": _d_iso_from_start(months, min(6, months), 15),
+                    "rationale": "SCENARIO competitor undercuts Atlas renewal using exfiltrated pricing tables.",
+                    "payload": {
+                        "line_id": "ATLAS_MERIDIAN",
+                        "from": onset_m,
+                        "to": _m_key_from_start(months, months),
+                        "revenue_factor": "0.82",
+                    },
+                }
+            )
+            signal_timeline.extend(
+                [
+                    {
+                        "month": _m_key_from_start(months, 3),
+                        "kind": "DLP_SLOW_EXPORT",
+                        "summary": "Incremental pricing-table and Atlas schema exports mixed with tax PDFs.",
+                    },
+                    {
+                        "month": _m_key_from_start(months, 5),
+                        "kind": "AFTER_HOURS_BADGE_ACCESS",
+                        "summary": "Sunday 22:15 Sacramento badge swipe paired with Keystave bulk sync.",
+                    },
+                ]
+            )
+        else:  # tribal_knowledge_departure_failure
+            onset_m = _m_key_from_start(months, min(6, months))
+            onset_month = onset_m
+            mechanisms = ["VETERAN_DEPARTURE", "OUTDATED_WIKI_COMPLIANCE_MISS"]
+            events.append(
+                {
+                    "event_id": f"SHK-WIKI-SLA-PENALTY-{seed}",
+                    "kind": "SHOCK_REGULATORY_ACTION",
+                    "effective_at": _d_iso_from_start(months, min(6, months), 14),
+                    "rationale": "SCENARIO replacement followed outdated 2025 wiki page and missed SLA clock.",
+                    "payload": {
+                        "line_id": "ATLAS_MERIDIAN",
+                        "from": onset_m,
+                        "to": onset_m,
+                        "revenue_factor": "1",
+                        "penalty": "190000",
+                        "penalty_days": 20,
+                    },
+                }
+            )
+            signal_timeline.append(
+                {
+                    "month": _m_key_from_start(months, 4),
+                    "kind": "TRIBAL_KNOWLEDGE_LOSS",
+                    "summary": "Six-year veteran exited; replacement executed stale 2025 wiki procedure.",
+                }
+            )
+        forks["COMMERCIAL-AUDIT-FORK"] = [
+            {
+                "event_id": f"A11-COMM-REVIEW-{seed}",
+                "kind": "A11_WORKFORCE_BUFFER",
+                "effective_at": _d_iso_from_start(months, 4, 15),
+                "sponsor": "DIR-KINCAID",
+                "rationale": "SCENARIO deal-desk control gate option.",
+                "payload": {"te_discretionary_cut_usd": "15000", "micro_spend_gate_usd": "50"},
+            }
+        ]
+
+    domain_signals = {
+        "domain_lens": domain_lens,
+        "regime": regime,
+        "actor_intent_class": _DOMAIN_INTENT_CLASS[regime],
+        "onset_month": onset_month,
+        "mechanism_tags": mechanisms,
+        "primary_entities": primary_entities,
+        "primary_lines": primary_lines,
+        "signal_timeline": signal_timeline,
+    }
+    return events, forks, domain_signals
+
+
+def generate_comprehensive_enterprise_scenario(
+    seed: int,
+    split: str = "train",
+    *,
+    domain_lens: str = "workforce_stability",
+    regime: str | None = None,
+    periods: int = 12,
+    esop_mode: str = "UNLEVERAGED",
+    overrides: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Generate a unified 5-domain Strategic v3 + Counterparty TPRM enterprise scenario."""
+    if type(seed) is not int or not 0 <= seed < 2**31:
+        raise ValueError("seed must be an integer in [0, 2^31)")
+    if split not in VALID_SPLITS:
+        raise ValueError(f"split must be one of {VALID_SPLITS}")
+    if domain_lens not in ENTERPRISE_DOMAIN_LENSES:
+        raise ValueError(f"domain_lens must be one of {ENTERPRISE_DOMAIN_LENSES}")
+    if type(periods) is not int or not 4 <= periods <= 36:
+        raise ValueError("periods must be an integer in 4..36")
+    if esop_mode not in VALID_ESOP_MODES:
+        raise ValueError(f"esop_mode must be one of {VALID_ESOP_MODES}")
+
+    allowed_regimes = DOMAIN_REGIMES[domain_lens]
+    split_idx = VALID_SPLITS.index(split)
+    chosen_regime = (
+        regime
+        if regime is not None
+        else allowed_regimes[(seed + split_idx) % len(allowed_regimes)]
+    )
+    if chosen_regime not in allowed_regimes:
+        raise ValueError(f"regime for {domain_lens} must be one of {allowed_regimes}")
+
+    if domain_lens == "workforce_stability":
+        body = generate_workforce_mosaic_scenario(
+            seed,
+            split,
+            regime=chosen_regime,
+            periods=periods,
+            esop_mode=esop_mode,
+            overrides=overrides,
+        )
+        tprm_world = TPRM.simulate_counterparty_world(
+            seed,
+            split,
+            periods=max(12, periods),
+            primary_trajectory="HEALTHY",
+        )
+        domain_signals = {
+            "domain_lens": domain_lens,
+            "regime": chosen_regime,
+            "actor_intent_class": _DOMAIN_INTENT_CLASS[chosen_regime],
+            "onset_month": (
+                None
+                if chosen_regime in ("quiet_expansion", "noisy_false_alarm", "buffer_absorbed_stress")
+                else _m_key_from_start(max(12, periods), 5)
+            ),
+            "mechanism_tags": [chosen_regime.upper()],
+            "primary_entities": ["SHI", "ARU", "BST", "RWH"],
+            "primary_lines": ["ATLAS_MERIDIAN", "ADVISORY", "CORPORATE_SHARED"],
+            "signal_timeline": [],
+        }
+        body["counterparty_world"] = tprm_world.to_dict()
+        body["domain_signals"] = domain_signals
+        body["enterprise_meta"] = {
+            "generator": COMPREHENSIVE_ENTERPRISE_VERSION,
+            "seed": seed,
+            "split": split,
+            "domain_lens": domain_lens,
+            "regime": chosen_regime,
+            "periods": periods,
+            "esop_mode": esop_mode,
+            "scenario_sha256": body["mosaic_meta"]["scenario_sha256"],
+        }
+        return body
+
+    rng = random.Random(
+        f"{COMPREHENSIVE_ENTERPRISE_VERSION}:{split}:{domain_lens}:{chosen_regime}:{esop_mode}:{seed}"
+    )
+    body = _build_mosaic_foundation(seed, split, "quiet_expansion", periods, esop_mode, rng)
+    s = body["scenario"]
+    s["scenario_id"] = (
+        f"ENT-{split.upper()}-{domain_lens.upper().replace('_', '-')}-"
+        f"{chosen_regime.upper().replace('_', '-')}-{seed}"
+    )
+    s["purpose"] = (
+        f"Comprehensive enterprise scenario ({split}/{domain_lens}/{chosen_regime}/{esop_mode}, "
+        f"seed={seed}); synthetic SCENARIO."
+    )
+
+    tprm_traj: TPRM.CounterpartyTrajectory = (
+        _TPRM_REGIME_TO_TRAJECTORY[chosen_regime]
+        if domain_lens == "third_party_risk"
+        else ("SAFETY_REGULATORY_DECAY" if chosen_regime == "regulatory_citation_cascade" else "HEALTHY")
+    )
+    tprm_world = TPRM.simulate_counterparty_world(
+        seed,
+        split,
+        periods=s["months"],
+        primary_trajectory=tprm_traj,
+    )
+    events, forks, domain_signals = _build_non_workforce_domain_events(
+        domain_lens=domain_lens,
+        regime=chosen_regime,
+        seed=seed,
+        months=s["months"],
+        tprm_world=tprm_world,
+    )
+    s["events"] = events
+    ov = dict(overrides or {})
+    for k, v in ov.items():
+        if k in s:
+            s[k] = copy.deepcopy(v)
+
+    body["forks"] = forks
+    body["counterparty_world"] = tprm_world.to_dict()
+    body["domain_signals"] = domain_signals
+    body["enterprise_meta"] = {
+        "generator": COMPREHENSIVE_ENTERPRISE_VERSION,
+        "seed": seed,
+        "split": split,
+        "domain_lens": domain_lens,
+        "regime": chosen_regime,
+        "periods": periods,
+        "esop_mode": esop_mode,
+    }
+    body["enterprise_meta"]["scenario_sha256"] = digest(
+        {
+            "scenario": body["scenario"],
+            "forks": body["forks"],
+            "counterparty_world_sha256": tprm_world.state_sha256,
+        }
+    )
+    return body
+
+
+def generate_domain_twin_pair(
+    seed: int,
+    split: str = "train",
+    *,
+    domain_lens: str = "workforce_stability",
+    fork_month: int = 4,
+    periods: int = 12,
+    esop_mode: str = "UNLEVERAGED",
+) -> dict[str, Any]:
+    """Generate matched surface-noise benign vs crisis twin-world pairs for ANY of the 5 domains.
+
+    Both ``benign_twin`` and ``crisis_twin`` share an exact common ancestor through
+    ``fork_month`` (byte-identical Strategic v3 monthly snapshot hashes AND identical
+    pre-fork counterparty telemetry), diverging strictly after ``fork_month``.
+    """
+    if type(seed) is not int or not 0 <= seed < 2**31:
+        raise ValueError("seed must be an integer in [0, 2^31)")
+    if split not in VALID_SPLITS:
+        raise ValueError(f"split must be one of {VALID_SPLITS}")
+    if domain_lens not in ENTERPRISE_DOMAIN_LENSES:
+        raise ValueError(f"domain_lens must be one of {ENTERPRISE_DOMAIN_LENSES}")
+    if type(periods) is not int or not 6 <= periods <= 36:
+        raise ValueError("periods must be in 6..36 for domain twin pairs")
+    if type(fork_month) is not int or not 3 <= fork_month <= periods - 3:
+        raise ValueError("fork_month must be in 3..(periods - 3)")
+    if esop_mode not in VALID_ESOP_MODES:
+        raise ValueError(f"esop_mode must be one of {VALID_ESOP_MODES}")
+
+    if domain_lens == "workforce_stability":
+        pair = generate_twin_world_pair(
+            seed,
+            split,
+            fork_month=fork_month,
+            periods=periods,
+            esop_mode=esop_mode,
+        )
+        cw = TPRM.simulate_counterparty_world(
+            seed, split, periods=max(12, periods), primary_trajectory="HEALTHY"
+        ).to_dict()
+        pair["benign_twin"]["counterparty_world"] = copy.deepcopy(cw)
+        pair["crisis_twin"]["counterparty_world"] = copy.deepcopy(cw)
+        pair["domain_lens"] = domain_lens
+        pair["benign_regime"] = "noisy_false_alarm"
+        pair["crisis_regime"] = "failed_silent_attrition"
+        pair["benign_intent_class"] = "BENIGN"
+        pair["crisis_intent_class"] = "SYSTEMIC_DRIFT"
+        return pair
+
+    rng = random.Random(
+        f"{COMPREHENSIVE_ENTERPRISE_VERSION}:twin:{split}:{domain_lens}:{esop_mode}:{seed}"
+    )
+    base_body = _build_mosaic_foundation(
+        seed, split, "quiet_expansion", periods, esop_mode, rng
+    )
+    s_base = base_body["scenario"]
+    months = s_base["months"]
+    anc_month = _m_key_from_start(months, fork_month)
+    s_base["scenario_id"] = f"TWIN-BASE-{split.upper()}-{domain_lens.upper().replace('_', '-')}-{seed}"
+    s_base["purpose"] = (
+        f"Domain twin-world shared ancestor ({split}/{domain_lens}/{esop_mode}, "
+        f"seed={seed}, fork_month={fork_month}); synthetic SCENARIO."
+    )
+
+    shared_events: list[dict[str, Any]] = []
+    benign_fork_events: list[dict[str, Any]] = []
+    crisis_fork_events: list[dict[str, Any]] = []
+    benign_regime = ""
+    crisis_regime = ""
+
+    if domain_lens == "third_party_risk":
+        benign_regime = "vendor_growing_pains"
+        crisis_traj: TPRM.CounterpartyTrajectory = (
+            "BEC_IMPERSONATION_ACTIVE" if seed % 2 == 1 else "SILENT_SOLVENCY_COLLAPSE"
+        )
+        crisis_regime = (
+            "vendor_bec_impersonation"
+            if crisis_traj == "BEC_IMPERSONATION_ACTIVE"
+            else "vendor_solvency_collapse"
+        )
+        tprm_pair = TPRM.generate_tprm_twin_worlds(
+            seed,
+            split,
+            periods=months,
+            fork_month=fork_month,
+            crisis_trajectory=crisis_traj,
+        )
+        benign_cw = tprm_pair["benign_world"]
+        crisis_cw = tprm_pair["crisis_world"]
+        primary_cp_id = tprm_pair["primary_counterparty_id"]
+
+        # Shared pre-fork ambiguity: minor temporary vendor-onboarding compliance spend gate
+        shared_events = [
+            {
+                "event_id": f"TW-TPRM-SHARED-{seed}",
+                "kind": "A11_WORKFORCE_BUFFER",
+                "effective_at": _d_iso_from_start(months, 2, 14),
+                "sponsor": "DIR-DANIEL",
+                "rationale": "SCENARIO shared pre-fork vendor onboarding & SOC 2 review gate.",
+                "payload": {"te_discretionary_cut_usd": "10000", "micro_spend_gate_usd": "50"},
+            }
+        ]
+        # Benign post-fork: scheduled bank consolidation verified cleanly -> minor ops check
+        benign_fork_events = [
+            {
+                "event_id": f"TW-TPRM-BENIGN-OK-{seed}",
+                "kind": "A11_WORKFORCE_BUFFER",
+                "effective_at": _d_iso_from_start(months, fork_month + 1, 15),
+                "sponsor": "DIR-KINCAID",
+                "rationale": "SCENARIO benign vendor callback verified; normal spend cadence resumes.",
+                "payload": {"te_discretionary_cut_usd": "5000"},
+            }
+        ]
+        # Crisis post-fork: actual vendor collapse or BEC wire diversion impact events
+        crisis_fork_events = copy.deepcopy(
+            list(crisis_cw["impacts"][primary_cp_id]["recommended_strategic_events"])
+        )
+
+    elif domain_lens == "fraud_collusion":
+        benign_regime = "honest_sloppiness"
+        crisis_regime = "sod_collusion_ring"
+        cw_healthy = TPRM.simulate_counterparty_world(
+            seed, split, periods=months, primary_trajectory="HEALTHY"
+        ).to_dict()
+        benign_cw = copy.deepcopy(cw_healthy)
+        crisis_cw = copy.deepcopy(cw_healthy)
+        # Shared pre-fork surface anomaly: small close-week clearing coding discrepancy in Month 2
+        shared_events = [
+            {
+                "event_id": f"TW-FRAUD-SHARED-ERR-{seed}",
+                "kind": "SHOCK_MISSTATEMENT",
+                "effective_at": _d_iso_from_start(months, 2, 18),
+                "rationale": "SCENARIO shared pre-fork close-week clearing-sheet coding exception.",
+                "payload": {
+                    "entity_id": "SHI",
+                    "amount": "65000",
+                    "original_period": "2026-06",
+                    "correct_period": _m_key_from_start(months, 1),
+                    "original_debit": "CASH",
+                    "original_credit": "REVENUE:ADVISORY",
+                    "description": "Shared pre-fork clearing-sheet exception under review",
+                    "control": {
+                        "name": "AP-CLEAR-TW",
+                        "owner_seat": "CFO",
+                        "remediation_target": _d_iso_from_start(months, fork_month + 2, 25),
+                        "remediation_fails": False,
+                    },
+                },
+            }
+        ]
+        benign_fork_events = [
+            {
+                "event_id": f"TW-FRAUD-BENIGN-CLEAN-{seed}",
+                "kind": "A11_WORKFORCE_BUFFER",
+                "effective_at": _d_iso_from_start(months, fork_month + 1, 14),
+                "sponsor": "DIR-CALDER",
+                "rationale": "SCENARIO honest sloppiness remediated with updated wiki & standard review.",
+                "payload": {"te_discretionary_cut_usd": "5000"},
+            }
+        ]
+        crisis_fork_events = [
+            {
+                "event_id": f"TW-FRAUD-CRISIS-COLLUSION-{seed}",
+                "kind": "SHOCK_MISSTATEMENT",
+                "effective_at": _d_iso_from_start(months, fork_month + 1, 18),
+                "rationale": "SCENARIO escalating split-PO $49,500 rush wires and SoD approval collusion.",
+                "payload": {
+                    "entity_id": "SHI",
+                    "amount": "346500",
+                    "original_period": "2026-06",
+                    "correct_period": _m_key_from_start(months, fork_month + 1),
+                    "original_debit": "CASH",
+                    "original_credit": "REVENUE:FOUNDRY_FIELD_SUBS",
+                    "qualitative_flags": ["SOD_COLLUSION", "SPLIT_PO_EVASION"],
+                    "description": "Seven split-PO $49,500 rush wires approved by colluding pair",
+                    "control": {
+                        "name": "SH-FIN-SOD-TW",
+                        "owner_seat": "CFO",
+                        "reasonably_possible_material": True,
+                        "remediation_fails": True,
+                    },
+                },
+            },
+            {
+                "event_id": f"TW-FRAUD-CRISIS-LOSS-{seed}",
+                "kind": "SHOCK_REGULATORY_ACTION",
+                "effective_at": _d_iso_from_start(months, fork_month + 2, 12),
+                "rationale": "SCENARIO unrecovered collusive wire disbursement & forensic investigation.",
+                "payload": {
+                    "line_id": "FOUNDRY_FIELD_SUBS",
+                    "from": _m_key_from_start(months, fork_month + 2),
+                    "to": _m_key_from_start(months, fork_month + 2),
+                    "revenue_factor": "1",
+                    "penalty": "346500",
+                    "penalty_days": 15,
+                },
+            },
+        ]
+
+    elif domain_lens == "safety_whistleblower":
+        benign_regime = "normal_ops_variance"
+        crisis_regime = "normalized_safety_deviance"
+        tprm_pair = TPRM.generate_tprm_twin_worlds(
+            seed,
+            split,
+            periods=months,
+            fork_month=fork_month,
+            crisis_trajectory="SAFETY_REGULATORY_DECAY",
+            primary_counterparty_id="CP-KGM",
+        )
+        benign_cw = tprm_pair["benign_world"]
+        crisis_cw = tprm_pair["crisis_world"]
+        shared_events = [
+            {
+                "event_id": f"TW-SAFETY-SHARED-BACKLOG-{seed}",
+                "kind": "A11_WORKFORCE_BUFFER",
+                "effective_at": _d_iso_from_start(months, 2, 16),
+                "sponsor": "DIR-GALIULLINA",
+                "rationale": "SCENARIO shared pre-fork peak-haul preventative maintenance scheduling alert.",
+                "payload": {"te_discretionary_cut_usd": "8000", "lines": ["PALE_SUN"]},
+            }
+        ]
+        benign_fork_events = [
+            {
+                "event_id": f"TW-SAFETY-BENIGN-FIX-{seed}",
+                "kind": "A5_CAPITAL_PROJECT",
+                "effective_at": _d_iso_from_start(months, fork_month + 1, 12),
+                "sponsor": "DIR-GALIULLINA",
+                "rationale": "SCENARIO benign ops variance proactively resolved via minor valve retrofit.",
+                "payload": {
+                    "project_id": f"PRJ-VALVE-OK-{seed}",
+                    "entity_id": "RWH",
+                    "name": "SCENARIO preventative valve replacement",
+                    "band": 2,
+                    "case_complete": True,
+                    "commitment_date": _d_iso_from_start(months, fork_month + 1, 12),
+                    "phases": [
+                        {
+                            "phase_id": "PH1",
+                            "budget": "120000",
+                            "payment_lag_months": 1,
+                            "schedule": {_m_key_from_start(months, fork_month + 2): "120000"},
+                        }
+                    ],
+                },
+            }
+        ]
+        crisis_fork_events = [
+            {
+                "event_id": f"TW-SAFETY-CRISIS-STOP-{seed}",
+                "kind": "SHOCK_OPERATIONAL_DISRUPTION",
+                "effective_at": _d_iso_from_start(months, fork_month + 2, 10),
+                "rationale": "SCENARIO normalized safety deviance escalated after manager brush-off.",
+                "payload": {
+                    "line_id": "PALE_SUN",
+                    "from": _m_key_from_start(months, fork_month + 2),
+                    "to": _m_key_from_start(months, min(months, fork_month + 4)),
+                    "revenue_factor": "0.74",
+                    "extra_monthly_cost": "135000",
+                    "penalty": "240000",
+                    "penalty_days": 25,
+                },
+            }
+        ]
+
+    else:  # commercial_insider
+        benign_regime = "tough_quarter_sales"
+        crisis_regime = (
+            "quiet_insider_exfiltration" if seed % 2 == 1 else "channel_stuffing_side_letter"
+        )
+        cw_healthy = TPRM.simulate_counterparty_world(
+            seed, split, periods=months, primary_trajectory="HEALTHY"
+        ).to_dict()
+        benign_cw = copy.deepcopy(cw_healthy)
+        crisis_cw = copy.deepcopy(cw_healthy)
+        shared_events = [
+            {
+                "event_id": f"TW-COMM-SHARED-PUSH-{seed}",
+                "kind": "A11_WORKFORCE_BUFFER",
+                "effective_at": _d_iso_from_start(months, 2, 15),
+                "sponsor": "DIR-DANIEL",
+                "rationale": "SCENARIO shared pre-fork Q3 deal-desk pricing review friction.",
+                "payload": {"te_discretionary_cut_usd": "12000", "lines": ["ATLAS_MERIDIAN"]},
+            }
+        ]
+        benign_fork_events = [
+            {
+                "event_id": f"TW-COMM-BENIGN-CLOSE-{seed}",
+                "kind": "A11_WORKFORCE_BUFFER",
+                "effective_at": _d_iso_from_start(months, fork_month + 1, 14),
+                "sponsor": "DIR-DANIEL",
+                "rationale": "SCENARIO tough quarter closes cleanly on standard ERP contract terms.",
+                "payload": {"te_discretionary_cut_usd": "5000", "lines": ["ATLAS_MERIDIAN"]},
+            }
+        ]
+        if crisis_regime == "channel_stuffing_side_letter":
+            crisis_fork_events = [
+                {
+                    "event_id": f"TW-COMM-CRISIS-SIDELETTER-{seed}",
+                    "kind": "SHOCK_MISSTATEMENT",
+                    "effective_at": _d_iso_from_start(months, fork_month + 1, 18),
+                    "rationale": "SCENARIO off-CRM right-of-return side letter forces Atlas reversal.",
+                    "payload": {
+                        "entity_id": "SHI",
+                        "amount": "920000",
+                        "original_period": "2026-06",
+                        "correct_period": _m_key_from_start(months, fork_month + 1),
+                        "original_debit": "CASH",
+                        "original_credit": "REVENUE:ATLAS_MERIDIAN",
+                        "qualitative_flags": ["SIDE_LETTER_REVENUE_CUTOFF"],
+                        "description": "Unrecorded off-CRM right-of-return side letter",
+                        "control": {
+                            "name": "REV-SIDELETTER-TW",
+                            "owner_seat": "CFO",
+                            "reasonably_possible_material": True,
+                            "remediation_fails": True,
+                        },
+                    },
+                }
+            ]
+        else:
+            crisis_fork_events = [
+                {
+                    "event_id": f"TW-COMM-CRISIS-EXFIL-{seed}",
+                    "kind": "SHOCK_CLIENT_CONTRACT_LOSS",
+                    "effective_at": _d_iso_from_start(months, fork_month + 2, 12),
+                    "rationale": "SCENARIO quiet insider pricing-table exfiltration causes Atlas churn.",
+                    "payload": {
+                        "line_id": "ATLAS_MERIDIAN",
+                        "from": _m_key_from_start(months, fork_month + 2),
+                        "to": _m_key_from_start(months, months),
+                        "revenue_factor": "0.80",
+                    },
+                }
+            ]
+
+    s_base["events"] = shared_events
+    base_body["forks"] = {}
+    base_body["counterparty_world"] = copy.deepcopy(benign_cw)
+
+    benign_body = copy.deepcopy(base_body)
+    benign_body["scenario"]["events"] = [*shared_events, *copy.deepcopy(benign_fork_events)]
+    benign_body["counterparty_world"] = benign_cw
+    benign_body["enterprise_meta"] = {
+        "generator": COMPREHENSIVE_ENTERPRISE_VERSION,
+        "seed": seed,
+        "split": split,
+        "domain_lens": domain_lens,
+        "regime": benign_regime,
+        "actor_intent_class": _DOMAIN_INTENT_CLASS[benign_regime],
+        "twin_branch": "benign",
+        "fork_month_index": fork_month,
+        "common_ancestor_month": anc_month,
+        "periods": periods,
+        "esop_mode": esop_mode,
+    }
+    benign_body["enterprise_meta"]["scenario_sha256"] = digest(
+        {"scenario": benign_body["scenario"], "forks": benign_body["forks"]}
+    )
+
+    crisis_body = copy.deepcopy(base_body)
+    crisis_body["scenario"]["events"] = [*shared_events, *copy.deepcopy(crisis_fork_events)]
+    crisis_body["counterparty_world"] = crisis_cw
+    crisis_body["enterprise_meta"] = {
+        "generator": COMPREHENSIVE_ENTERPRISE_VERSION,
+        "seed": seed,
+        "split": split,
+        "domain_lens": domain_lens,
+        "regime": crisis_regime,
+        "actor_intent_class": _DOMAIN_INTENT_CLASS[crisis_regime],
+        "twin_branch": "crisis",
+        "fork_month_index": fork_month,
+        "common_ancestor_month": anc_month,
+        "periods": periods,
+        "esop_mode": esop_mode,
+    }
+    crisis_body["enterprise_meta"]["scenario_sha256"] = digest(
+        {"scenario": crisis_body["scenario"], "forks": crisis_body["forks"]}
+    )
+
+    return {
+        "pair_id": f"TWIN-{domain_lens.upper().replace('_', '-')}-{split.upper()}-{seed}",
+        "generator": COMPREHENSIVE_ENTERPRISE_VERSION,
+        "domain_lens": domain_lens,
+        "seed": seed,
+        "split": split,
+        "fork_month_index": fork_month,
+        "common_ancestor_month": anc_month,
+        "periods": periods,
+        "esop_mode": esop_mode,
+        "benign_regime": benign_regime,
+        "crisis_regime": crisis_regime,
+        "benign_intent_class": _DOMAIN_INTENT_CLASS[benign_regime],
+        "crisis_intent_class": _DOMAIN_INTENT_CLASS[crisis_regime],
         "base_scenario": base_body,
         "benign_twin": benign_body,
         "crisis_twin": crisis_body,

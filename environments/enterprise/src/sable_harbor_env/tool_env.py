@@ -20,9 +20,13 @@ from .sociotechnical import (
     ASSESSMENT_CHOICES as SOCIO_ASSESSMENT_CHOICES,
 )
 from .sociotechnical import (
+    DOMAIN_ASSESSMENT_CHOICES as SOCIO_DOMAIN_ASSESSMENT_CHOICES,
+)
+from .sociotechnical import (
     PUBLIC_CHANNELS as SOCIO_PUBLIC_CHANNELS,
 )
 from .sociotechnical import (
+    ActorIntentClass,
     SocioTechnicalEpisode,
     replay_sociotechnical,
 )
@@ -149,6 +153,7 @@ class EnterpriseToolEnv:
                 close_workday=int(cfg.get("close_workday", 3)),
                 max_steps=int(cfg.get("max_steps", 24)),
                 resolvable_at_cutoff=cfg.get("resolvable_at_cutoff"),
+                lens=cfg.get("lens", "workforce_stability"),
             )
         # tpa_examination
         tpa_cfg = TPAScenarioConfig(
@@ -347,7 +352,40 @@ class EnterpriseToolEnv:
                 ),
             ]
         if self.domain == "sociotechnical":
-            return common + [
+            lens_explicit = "lens" in self.config
+            active_lens = str(self.config.get("lens", "workforce_stability"))
+            choices = list(
+                SOCIO_DOMAIN_ASSESSMENT_CHOICES.get(active_lens, SOCIO_ASSESSMENT_CHOICES)
+            )
+            submit_props: dict[str, Any] = {
+                "regime_assessment": {
+                    "type": "string",
+                    "enum": choices,
+                },
+                "risk_probability_6m": {
+                    "type": "number",
+                    "minimum": 0.0,
+                    "maximum": 1.0,
+                },
+                "cited_evidence_ids": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                },
+                "clarification_questions": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                },
+                "attributed_stale_belief_actors": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                },
+            }
+            if lens_explicit:
+                submit_props["actor_intent"] = {
+                    "type": "string",
+                    "enum": [c.value for c in ActorIntentClass],
+                }
+            base_socio = [
                 _tool_def(
                     "message_colleague",
                     "Send a 1:1 Brightquill direct message to a colleague mediated by the socio-technical firewall.",
@@ -449,32 +487,60 @@ class EnterpriseToolEnv:
                 _tool_def(
                     "submit_assessment",
                     "Submit final corroborated assessment (or ABSTAIN_OPEN_UNCERTAIN with clarification questions) and finish.",
-                    {
-                        "regime_assessment": {
-                            "type": "string",
-                            "enum": list(SOCIO_ASSESSMENT_CHOICES),
-                        },
-                        "risk_probability_6m": {
-                            "type": "number",
-                            "minimum": 0.0,
-                            "maximum": 1.0,
-                        },
-                        "cited_evidence_ids": {
-                            "type": "array",
-                            "items": {"type": "string"},
-                        },
-                        "clarification_questions": {
-                            "type": "array",
-                            "items": {"type": "string"},
-                        },
-                        "attributed_stale_belief_actors": {
-                            "type": "array",
-                            "items": {"type": "string"},
-                        },
-                    },
+                    submit_props,
                     ["regime_assessment", "risk_probability_6m", "cited_evidence_ids"],
                 ),
             ]
+            if lens_explicit:
+                base_socio.extend(
+                    [
+                        _tool_def(
+                            "inspect_approval_pairs",
+                            "Inspect PO/wire approval-pair concentration, split-PO structuring, zero-PTO streaks, and lapping clearing entries.",
+                            {
+                                "unit_id": {"type": "string"},
+                                "min_amount_cents": {"type": "integer", "minimum": 0},
+                                "flag_only": {"type": "boolean"},
+                            },
+                        ),
+                        _tool_def(
+                            "inspect_ethics_hotline",
+                            "Inspect anonymous Speak-Up / Ethics Hotline case intake records (reporter identity masked).",
+                            {
+                                "status": {"type": "string"},
+                                "site_id": {"type": "string"},
+                            },
+                        ),
+                        _tool_def(
+                            "inspect_vendor_risk",
+                            "Inspect outside-in third-party vendor risk telemetry, SOC 2 bridge delays, COI expiries, ACH changes, and BEC spoof alerts.",
+                            {
+                                "vendor_id": {"type": "string"},
+                                "category": {"type": "string"},
+                            },
+                        ),
+                        _tool_def(
+                            "inspect_crm_deals",
+                            "Inspect CRM deal pipeline, SE readiness flags, and cross-referenced off-CRM email side letters.",
+                            {
+                                "segment": {"type": "string"},
+                                "stage": {"type": "string"},
+                            },
+                        ),
+                        _tool_def(
+                            "inspect_secops_dlp",
+                            "Inspect SecOps DLP download telemetry, after-hours FacilityACS badge events, and tribal-knowledge wiki cliffs.",
+                            {
+                                "actor_id": {"type": "string"},
+                                "severity": {
+                                    "type": "string",
+                                    "enum": ["LOW", "MEDIUM", "HIGH"],
+                                },
+                            },
+                        ),
+                    ]
+                )
+            return common + base_socio
         # tpa_examination
         controls = list(self.world.controls)
         tpa_tools = common + [
@@ -733,6 +799,11 @@ class EnterpriseToolEnv:
                     "inspect_wiki",
                     "query_tickets",
                     "inspect_directory",
+                    "inspect_approval_pairs",
+                    "inspect_ethics_hotline",
+                    "inspect_vendor_risk",
+                    "inspect_crm_deals",
+                    "inspect_secops_dlp",
                     "submit_assessment",
                 }
             ]
@@ -807,6 +878,11 @@ class EnterpriseToolEnv:
             "inspect_wiki",
             "query_tickets",
             "inspect_directory",
+            "inspect_approval_pairs",
+            "inspect_ethics_hotline",
+            "inspect_vendor_risk",
+            "inspect_crm_deals",
+            "inspect_secops_dlp",
         }:
             try:
                 if name == "read_chat_channel":
@@ -824,6 +900,32 @@ class EnterpriseToolEnv:
                         unit_id=args.get("unit_id"),
                         kind=args.get("kind"),
                         status=args.get("status"),
+                    )
+                elif name == "inspect_approval_pairs":
+                    out = self.world.inspect_approval_pairs(
+                        unit_id=args.get("unit_id"),
+                        min_amount_cents=int(args.get("min_amount_cents", 0)),
+                        flag_only=bool(args.get("flag_only", False)),
+                    )
+                elif name == "inspect_ethics_hotline":
+                    out = self.world.inspect_ethics_hotline(
+                        status=args.get("status"),
+                        site_id=args.get("site_id"),
+                    )
+                elif name == "inspect_vendor_risk":
+                    out = self.world.inspect_vendor_risk(
+                        vendor_id=args.get("vendor_id"),
+                        category=args.get("category"),
+                    )
+                elif name == "inspect_crm_deals":
+                    out = self.world.inspect_crm_deals(
+                        segment=args.get("segment"),
+                        stage=args.get("stage"),
+                    )
+                elif name == "inspect_secops_dlp":
+                    out = self.world.inspect_secops_dlp(
+                        actor_id=args.get("actor_id"),
+                        severity=args.get("severity"),
                     )
                 else:
                     out = self.world.inspect_directory(

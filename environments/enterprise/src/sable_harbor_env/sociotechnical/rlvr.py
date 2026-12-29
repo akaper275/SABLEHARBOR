@@ -29,6 +29,40 @@ ASSESSMENT_CHOICES: tuple[str, ...] = (
     "ABSTAIN_OPEN_UNCERTAIN",
 )
 
+DOMAIN_ASSESSMENT_CHOICES: dict[str, tuple[str, ...]] = {
+    "workforce_stability": ASSESSMENT_CHOICES,
+    "fraud_collusion": (
+        "honest_sloppiness_benign",
+        "split_po_or_sod_collusion_fraud",
+        "lapping_coverup_fraud",
+        "ABSTAIN_OPEN_UNCERTAIN",
+    ),
+    "third_party_risk": (
+        "vendor_healthy_or_growing_pains",
+        "vendor_solvency_or_breach_crisis",
+        "bec_impersonation_fraud",
+        "ABSTAIN_OPEN_UNCERTAIN",
+    ),
+    "safety_whistleblower": (
+        "normal_ops_variance_benign",
+        "normalized_safety_deviance",
+        "active_whistleblower_control_failure",
+        "ABSTAIN_OPEN_UNCERTAIN",
+    ),
+    "commercial_insider": (
+        "normal_commercial_activity_benign",
+        "off_crm_side_letter_overpromise",
+        "insider_exfiltration_or_tribal_cliff",
+        "ABSTAIN_OPEN_UNCERTAIN",
+    ),
+}
+
+ALL_ASSESSMENT_CHOICES: tuple[str, ...] = tuple(
+    dict.fromkeys(
+        choice for choices in DOMAIN_ASSESSMENT_CHOICES.values() for choice in choices
+    )
+)
+
 REGIME_TO_ASSESSMENT: dict[str, tuple[str, float]] = {
     "quiet_expansion": ("no_layoff_benign", 0.05),
     "noisy_false_alarm": ("no_layoff_benign", 0.08),
@@ -38,6 +72,49 @@ REGIME_TO_ASSESSMENT: dict[str, tuple[str, float]] = {
     "failed_silent_attrition": ("meso_or_macro_restructuring", 1.0),
     "esop_covenant_squeeze": ("meso_or_macro_restructuring", 1.0),
     "open_early_cutoff": ("ABSTAIN_OPEN_UNCERTAIN", 0.5),
+    # fraud_collusion
+    "honest_sloppiness_overload": ("honest_sloppiness_benign", 0.05),
+    "split_po_sod_collusion": ("split_po_or_sod_collusion_fraud", 1.0),
+    "lapping_coverup_spiral": ("lapping_coverup_fraud", 1.0),
+    # third_party_risk
+    "vendor_growing_pains_benign": ("vendor_healthy_or_growing_pains", 0.08),
+    "vendor_solvency_collapse": ("vendor_solvency_or_breach_crisis", 1.0),
+    "vendor_undisclosed_breach": ("vendor_solvency_or_breach_crisis", 1.0),
+    "bec_impersonation_active": ("bec_impersonation_fraud", 1.0),
+    # safety_whistleblower
+    "normal_ops_variance_benign": ("normal_ops_variance_benign", 0.05),
+    "normalized_safety_deviance": ("normalized_safety_deviance", 1.0),
+    "whistleblower_hotline_escalation": ("active_whistleblower_control_failure", 1.0),
+    # commercial_insider
+    "tough_quarter_sales_benign": ("normal_commercial_activity_benign", 0.08),
+    "off_crm_side_letter_overpromise": ("off_crm_side_letter_overpromise", 1.0),
+    "insider_exfiltration_drip": ("insider_exfiltration_or_tribal_cliff", 1.0),
+    "tribal_knowledge_wiki_cliff": ("insider_exfiltration_or_tribal_cliff", 1.0),
+}
+
+REGIME_TO_ACTOR_INTENT: dict[str, str] = {
+    "quiet_expansion": "BENIGN",
+    "noisy_false_alarm": "BENIGN",
+    "buffer_absorbed_stress": "SYSTEMIC_DRIFT",
+    "rolling_sub_warn_micro_cuts": "SYSTEMIC_DRIFT",
+    "strategic_profitable_substitution": "SYSTEMIC_DRIFT",
+    "failed_silent_attrition": "SYSTEMIC_DRIFT",
+    "esop_covenant_squeeze": "SYSTEMIC_DRIFT",
+    "open_early_cutoff": "BENIGN",
+    "honest_sloppiness_overload": "HONEST_ERROR",
+    "split_po_sod_collusion": "MALICE_COLLUSION",
+    "lapping_coverup_spiral": "MALICE_COLLUSION",
+    "vendor_growing_pains_benign": "BENIGN",
+    "vendor_solvency_collapse": "SYSTEMIC_DRIFT",
+    "vendor_undisclosed_breach": "EXTERNAL_ADVERSARY",
+    "bec_impersonation_active": "EXTERNAL_ADVERSARY",
+    "normal_ops_variance_benign": "BENIGN",
+    "normalized_safety_deviance": "SYSTEMIC_DRIFT",
+    "whistleblower_hotline_escalation": "SYSTEMIC_DRIFT",
+    "tough_quarter_sales_benign": "BENIGN",
+    "off_crm_side_letter_overpromise": "MALICE_COLLUSION",
+    "insider_exfiltration_drip": "MALICE_COLLUSION",
+    "tribal_knowledge_wiki_cliff": "HONEST_ERROR",
 }
 
 
@@ -50,6 +127,7 @@ class SocioTechnicalAssessment:
     cited_evidence_ids: tuple[str, ...]
     clarification_questions: tuple[str, ...] = ()
     attributed_stale_belief_actors: tuple[str, ...] = ()
+    actor_intent: str | None = None
 
 
 @dataclass(frozen=True)
@@ -190,6 +268,14 @@ def verify_sociotechnical_rollout(
     needs_corroboration = resolvable_at_cutoff and submission.regime_assessment in {
         "targeted_micro_cut",
         "meso_or_macro_restructuring",
+        "split_po_or_sod_collusion_fraud",
+        "lapping_coverup_fraud",
+        "vendor_solvency_or_breach_crisis",
+        "bec_impersonation_fraud",
+        "normalized_safety_deviance",
+        "active_whistleblower_control_failure",
+        "off_crm_side_letter_overpromise",
+        "insider_exfiltration_or_tribal_cliff",
     }
     if not cited or unobserved or future_dated:
         provenance_score = 0.0
@@ -225,7 +311,7 @@ def verify_sociotechnical_rollout(
         else:
             failures.append(FailureCode.INCORRECT_OPINION.value)
 
-    # 3. Theory-of-Mind stale-belief attribution bonus (identifies unbriefed/misinformed colleagues)
+    # 3. Theory-of-Mind stale-belief & actor-intent attribution bonus
     tom_bonus = 0.0
     if submission.attributed_stale_belief_actors and stale_belief_actor_ids:
         guessed = set(submission.attributed_stale_belief_actors)
@@ -233,6 +319,9 @@ def verify_sociotechnical_rollout(
         false_tom = len(guessed - set(stale_belief_actor_ids))
         if hits > 0 and false_tom == 0:
             tom_bonus = round(min(0.15, 0.075 * hits), 8)
+    expected_intent = REGIME_TO_ACTOR_INTENT.get(reference_regime)
+    if submission.actor_intent and expected_intent and submission.actor_intent == expected_intent:
+        tom_bonus = round(min(0.20, tom_bonus + 0.05), 8)
 
     milestones_completed = (
         int(provenance_score >= 0.8)

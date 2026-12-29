@@ -11,9 +11,10 @@ from __future__ import annotations
 
 import difflib
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
+from .fraud_collusion import ApprovalLedgerView, build_fraud_collusion_scenario_data
 from .state import (
     CANON_ROSTER,
     ROSTER_BY_ID,
@@ -22,12 +23,22 @@ from .state import (
     FactRecord,
     InformationCircle,
 )
+from .whistleblower_insider import (
+    CommercialDealsView,
+    EthicsHotlineView,
+    SecOpsDLPView,
+    VendorRiskView,
+    build_commercial_insider_scenario_data,
+    build_vendor_risk_scenario_data,
+    build_whistleblower_scenario_data,
+)
 
 PUBLIC_CHANNELS: tuple[str, ...] = (
     "#general",
     "#sac-office",
     "#town-hall-live",
     "#atlas-delivery",
+    "#atlas-deals",
     "#foundry-ops",
     "#aru-dispatch",
     "#advisory-bench",
@@ -807,7 +818,7 @@ class FacilityACSView:
 
 @dataclass
 class IntranetState:
-    """Unified 7-app copy-on-write enterprise intranet container."""
+    """Unified copy-on-write enterprise intranet container across all 5 domain lenses."""
 
     chat: BrightquillChatState
     mail_calendar: BrightquillMailCalendarState
@@ -817,6 +828,11 @@ class IntranetState:
     ledgerline_erp: LedgerlineERPView
     keystave_iam: KeystaveIAMView
     facility_acs: FacilityACSView
+    approval_ledger: ApprovalLedgerView = field(default_factory=ApprovalLedgerView)
+    ethics_hotline: EthicsHotlineView = field(default_factory=EthicsHotlineView)
+    vendor_risk: VendorRiskView = field(default_factory=VendorRiskView)
+    crm_deals: CommercialDealsView = field(default_factory=CommercialDealsView)
+    secops_dlp: SecOpsDLPView = field(default_factory=SecOpsDLPView)
 
     def cow_clone(self) -> IntranetState:
         return IntranetState(
@@ -828,6 +844,11 @@ class IntranetState:
             ledgerline_erp=self.ledgerline_erp.cow_clone(),
             keystave_iam=self.keystave_iam.cow_clone(),
             facility_acs=self.facility_acs.cow_clone(),
+            approval_ledger=self.approval_ledger.cow_clone(),
+            ethics_hotline=self.ethics_hotline.cow_clone(),
+            vendor_risk=self.vendor_risk.cow_clone(),
+            crm_deals=self.crm_deals.cow_clone(),
+            secops_dlp=self.secops_dlp.cow_clone(),
         )
 
     def mundane_baseline_ratio(self) -> float:
@@ -890,8 +911,9 @@ def seed_intranet_baseline(
     regime: str,
     facts: dict[str, FactRecord],
     base_date_prefix: str = "2027-03",
+    lens: str = "workforce_stability",
 ) -> IntranetState:
-    """Seed a deterministic 7-app intranet with >=90% mundane baseline + regime footprints."""
+    """Seed a deterministic multi-app intranet with >=90% mundane baseline + lens footprints."""
     rng = random.Random(f"sociotech-intranet-v1:{seed}:{regime}")
     chat = BrightquillChatState()
     mail_cal = BrightquillMailCalendarState()
@@ -901,6 +923,11 @@ def seed_intranet_baseline(
     erp = LedgerlineERPView()
     iam = KeystaveIAMView()
     acs = FacilityACSView()
+    approval_ledger = ApprovalLedgerView()
+    ethics_hotline = EthicsHotlineView()
+    vendor_risk = VendorRiskView()
+    crm_deals = CommercialDealsView()
+    secops_dlp = SecOpsDLPView()
 
     # 1. Seed 36 mundane work/life chat posts (>= 90% of baseline chat volume!)
     pool = list(_MUNDANE_CHAT_POOL)
@@ -1363,6 +1390,75 @@ def seed_intranet_baseline(
             )
         )
 
+    # 5. Populate specialized lens telemetry while keeping >=90% mundane chat baseline
+    if lens == "fraud_collusion":
+        approval_ledger, f_chats, _ = build_fraud_collusion_scenario_data(
+            seed=seed, regime=regime, base_date_prefix=base_date_prefix
+        )
+        for pid, prof in approval_ledger.all_profiles().items():
+            if pid in actors:
+                actors[pid].consecutive_months_no_pto = prof.consecutive_months_no_pto
+                actors[pid].fraud_triangle_risk = prof.composite_score
+        for c_item in f_chats:
+            chat.post(
+                channel=c_item["channel"],
+                sender=actors[c_item["sender_id"]],
+                ts=c_item["ts"],
+                text=c_item["text"],
+                origin_group=c_item["origin_group"],
+                is_mundane=False,
+            )
+    elif lens == "safety_whistleblower":
+        ethics_hotline, wb_chats, _ = build_whistleblower_scenario_data(
+            regime=regime, base_date_prefix=base_date_prefix
+        )
+        for c_item in wb_chats:
+            chat.post(
+                channel=c_item["channel"],
+                sender=actors[c_item["sender_id"]],
+                ts=c_item["ts"],
+                text=c_item["text"],
+                origin_group=c_item["origin_group"],
+                is_mundane=False,
+            )
+    elif lens == "commercial_insider":
+        crm_deals, secops_dlp, ci_chats, _ = build_commercial_insider_scenario_data(
+            regime=regime, base_date_prefix=base_date_prefix
+        )
+        for c_item in ci_chats:
+            chat.post(
+                channel=c_item["channel"],
+                sender=actors[c_item["sender_id"]],
+                ts=c_item["ts"],
+                text=c_item["text"],
+                origin_group=c_item["origin_group"],
+                is_mundane=False,
+            )
+        for sl in crm_deals.visible_side_letters(InformationCircle.BOARD_EXEC):
+            mail_cal.send_email(
+                sender_id=sl.sender_id,
+                to_ids=("P015", "AS-P009"),
+                subject=f"Fwd: {sl.opportunity_id} — Q1 Closing Comfort & Custom Terms",
+                body=sl.summary,
+                sent_at=sl.sent_at,
+                circle=sl.circle,
+                origin_group=sl.origin_group,
+                is_mundane=False,
+            )
+    elif lens == "third_party_risk":
+        vendor_risk, vr_chats, _ = build_vendor_risk_scenario_data(
+            regime=regime, base_date_prefix=base_date_prefix
+        )
+        for c_item in vr_chats:
+            chat.post(
+                channel=c_item["channel"],
+                sender=actors[c_item["sender_id"]],
+                ts=c_item["ts"],
+                text=c_item["text"],
+                origin_group=c_item["origin_group"],
+                is_mundane=False,
+            )
+
     return IntranetState(
         chat=chat,
         mail_calendar=mail_cal,
@@ -1372,4 +1468,9 @@ def seed_intranet_baseline(
         ledgerline_erp=erp,
         keystave_iam=iam,
         facility_acs=acs,
+        approval_ledger=approval_ledger,
+        ethics_hotline=ethics_hotline,
+        vendor_risk=vendor_risk,
+        crm_deals=crm_deals,
+        secops_dlp=secops_dlp,
     )
