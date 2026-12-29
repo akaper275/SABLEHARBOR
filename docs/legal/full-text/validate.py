@@ -170,7 +170,7 @@ def validate_links(root, path, raw):
     parser.feed(raw)
     for link in parser.links:
         url = urlsplit(link)
-        if url.netloc == "github.com" and url.path.startswith("/akaper275/SABLEHARBOR/blob/"):
+        if url.netloc == "github.com" and url.path.startswith("/SquirmyWormy275/SABLEHARBOR/blob/"):
             revision, _, relative = unquote(url.path).split("/blob/", 1)[1].partition("/")
             result = subprocess.run(
                 ["git", "cat-file", "-e", f"{revision}:{relative}"], cwd=root, capture_output=True
