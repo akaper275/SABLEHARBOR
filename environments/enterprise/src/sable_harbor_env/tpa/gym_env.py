@@ -18,7 +18,7 @@ import copy
 import math
 import random
 from statistics import mean
-from typing import Any
+from typing import Any, cast
 
 from ..engine import digest
 from ..grading_contract import cap_failed_reward
@@ -191,6 +191,7 @@ class TPAExaminationEpisode:
         self.events: list[dict[str, Any]] = []
         self._last_report: dict[str, Any] | None = None
         self._last_grade: dict[str, Any] | None = None
+        self._last_client_fulfillment: str | None = None
 
         self.manifest = {
             "environment_id": "SableHarbor/TPAExamination-v1",
@@ -281,14 +282,16 @@ class TPAExaminationEpisode:
                 aid = self._cell_artifact_id(cid, p)
                 entry = self.workpapers.latest_entry(cid, p)
                 ev = self.workpapers.deficiencies.get((cid, p))
-                art = self.evidence_store.released.get(aid)
+                cell_art = self.evidence_store.released.get(aid)
                 cell_states.append(
                     {
                         "control_id": cid,
                         "period": p,
                         "requested": aid in self.evidence_store.requested,
-                        "released": art is not None,
-                        "population_size": art.population_definition.get("size", 0) if art else 0,
+                        "released": cell_art is not None,
+                        "population_size": (
+                            cell_art.population_definition.get("size", 0) if cell_art else 0
+                        ),
                         "population_declared": (cid, p) in self.workpapers.populations,
                         "sampled": (cid, p) in self.workpapers.samples,
                         "tested": entry is not None,
@@ -569,7 +572,7 @@ class TPAExaminationEpisode:
         spec = self.actions[action]
         invalid = not self._is_legal(spec)
         note: str | None = None
-        self._last_client_fulfillment: str | None = None
+        self._last_client_fulfillment = None
         if invalid:
             self.invalid_actions += 1
             reward = -0.15
@@ -832,7 +835,7 @@ def masked_random_auditor_action(obs: dict[str, Any], rng: random.Random) -> int
     legal = obs["legal_actions"]
     if not legal:
         raise ValueError("No legal actions in non-terminal TPA episode")
-    return rng.choice(legal)
+    return int(rng.choice(legal))
 
 
 def evaluate_tpa_policy(
@@ -1061,12 +1064,12 @@ class TPAExaminationEnv:
             }
         )
         self.episode: TPAExaminationEpisode | None = None
-        self.np_random = None
+        self.np_random: Any = None
 
     def reset(self, *, seed: int | None = None, options: dict | None = None):
         import gymnasium as gym
 
-        gym.Env.reset(self, seed=seed)
+        gym.Env.reset(cast(Any, self), seed=seed)
         chosen = seed if seed is not None else int(self.np_random.integers(0, 2**31))
         cfg = TPAScenarioConfig(
             suite_name=self.suite_name,
@@ -1083,7 +1086,7 @@ class TPAExaminationEnv:
         )
         self.episode = TPAExaminationEpisode(cfg)
         raw = self.episode.observation()
-        encoded = _encode_gym_observation(raw, self.action_space.n)
+        encoded = _encode_gym_observation(raw, int(self.action_space.n))
         return encoded, {
             "action_mask": encoded["action_mask"].copy(),
             "replay_hash": self.episode.head,
@@ -1097,7 +1100,7 @@ class TPAExaminationEnv:
         if isinstance(action, bool) or not isinstance(action, (int, np.integer)):
             raise ValueError("action must be a discrete integer")
         result = self.episode.step(int(action))
-        encoded = _encode_gym_observation(result["observation"], self.action_space.n)
+        encoded = _encode_gym_observation(result["observation"], int(self.action_space.n))
         info = {**result["info"], "action_mask": encoded["action_mask"].copy()}
         return encoded, float(result["reward"]), bool(result["terminated"]), False, info
 

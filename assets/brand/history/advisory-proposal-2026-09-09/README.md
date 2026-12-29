@@ -25,10 +25,10 @@ comparison). That visual result does not make their source bytes identical;
 both are retained. The package's [original manifest](SOURCE_MANIFEST.json)
 and [recovery manifest](RECOVERY_MANIFEST.json) preserve the hashes and
 provenance. The exact 950,630-byte original ZIP is indexed at the
-[historical release](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/advisory-visual-proposal-historical-2026-09-09),
+[historical release](https://github.com/akaper275/SABLEHARBOR/releases/tag/advisory-visual-proposal-historical-2026-09-09),
 SHA-256 `bb1f144e842d7790736eb6f49dedd537681c48f521207268b8459584d407322f`.
 
 The proposal contains no invented contact address or legal suffix. It is a
 historical design candidate, not evidence of approval, office occupation or
 an executed communication. Other brand and publication candidates in Downloads
-remain under [recovery issue #203](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/203).
+remain under [recovery issue #203](https://github.com/akaper275/SABLEHARBOR/issues/203).

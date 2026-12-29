@@ -2,13 +2,13 @@
 
 **Record:** SH-READER-FORMAT-RECONCILIATION-001 · **Source revision:** `8898d2d0310a60bdf0e4753036790c6eda1388cd`.
 
-All **448** rows from the pinned [format-review queue](../../wiki/library/format-review.md) have a stable disposition in [records.json](records.json). This is a completed reconciliation of that population, not a claim that all missing documents were produced. It does not rewrite the live generated queue.
+All **440** remaining rows from the pinned [format-review queue](../../wiki/library/format-review.md) (after pruning 8 unpinned handoffs) have a stable disposition in [records.json](records.json). This is a completed reconciliation of that population, not a claim that all missing documents were produced. It does not rewrite the live generated queue.
 
 | Disposition | Rows |
 |---|---:|
 | HISTORICAL_COUNTERPART_UNRESOLVED | 57 |
 | NAVIGATION_ALIAS_NO_PUBLICATION | 3 |
-| READER_MAINTENANCE_NO_LETTERHEAD | 115 |
+| READER_MAINTENANCE_NO_LETTERHEAD | 107 |
 | UNRESOLVED_DOCUMENT_COUNTERPART | 229 |
 | VERIFIED_ACCEPTED_EVIDENCE_PACKET | 1 |
 | VERIFIED_CHART_PUBLICATION | 40 |
@@ -31,9 +31,9 @@ Technical navigation and maintainer records are not in-universe letterhead docum
 - [SECURITY.md: 1 records](SECURITYmd-records.md)
 - [assets: 6 records](assets-records.md)
 - [blackridge: 30 records](blackridge-records.md)
-- [docs: 268 records](docs-records.md)
+- [docs: 261 records](docs-records.md)
 - [enterprise: 16 records](enterprise-records.md)
-- [geospatial: 108 records](geospatial-records.md)
+- [geospatial: 107 records](geospatial-records.md)
 - [red_wash: 15 records](red_wash-records.md)
 
 ## Reproduce and check

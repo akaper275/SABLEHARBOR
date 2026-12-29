@@ -2,7 +2,7 @@
 
 This reconciliation supplies no new legal-party names, addresses, grant amounts, tax rates or contract clauses. It connects existing source facts and missing fields to the one retained billing proposal and the legal missing-record register.
 
-[PR #138](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/138) remains unaccepted. Its JSON SHA-256 is `23d8d6080ad296468d6b649eda55593d49c33cde0e6b038343ce11e4973e23f8` at commit `e4995ba`. The proposal is referenced, not copied, adopted or rendered into a new invoice.
+[PR #138](https://github.com/akaper275/SABLEHARBOR/pull/138) remains unaccepted. Its JSON SHA-256 is `23d8d6080ad296468d6b649eda55593d49c33cde0e6b038343ce11e4973e23f8` at commit `e4995ba`. The proposal is referenced, not copied, adopted or rendered into a new invoice.
 
 [Field-level register](decision-register.json) · [Legal missing records](../../../reader/transactions/RECONCILIATION.md)
 

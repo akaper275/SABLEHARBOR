@@ -264,10 +264,10 @@ class AdversarialToolEnvWrapper:
         return self._decorate(self.env.observation())
 
     def tool_schemas(self) -> list[dict[str, Any]]:
-        return self.env.tool_schemas()
+        return [dict(s) for s in self.env.tool_schemas()]
 
     def call_tool(self, name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
-        res = self.env.call_tool(name, arguments)
+        res = dict(self.env.call_tool(name, arguments))
         if name == "read_evidence_artifact" and res.get("output", {}).get("ok"):
             res = copy.deepcopy(res)
             res["output"] = self._decorate(res["output"])

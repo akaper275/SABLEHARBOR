@@ -1,7 +1,7 @@
 """Persistent whole-company episodes with manager and role-bound actor credentials."""
 
 import threading
-from typing import Literal
+from typing import Literal, get_args
 
 from fastapi import Depends, HTTPException
 from pydantic import Field, model_validator
@@ -89,7 +89,7 @@ def install_whole_company_api(app, connect, manager, bearer, max_episodes):
             "actions": list(ACTIONS),
             "roles": sorted(set(ROLES.values())),
             "periods": {"min": 1, "max": 12},
-            "policies": list(Evaluate.model_fields["policy"].annotation.__args__),
+            "policies": list(get_args(Evaluate.model_fields["policy"].annotation)),
             "classification": "SCENARIO_NOT_COMPANY_CANON",
             "authority": "Source-bound simulated seats; scheduler explicitly coordinates all seats",
         }
@@ -125,6 +125,7 @@ def install_whole_company_api(app, connect, manager, bearer, max_episodes):
         with connect() as db:
             db.execute("BEGIN IMMEDIATE")
             world, role = store.get_with_role(db, episode_id, token)
+            assert role is not None
             prior = store.check_role_request(db, episode_id, role, body.request_id, encoded)
             if prior is not None:
                 return prior

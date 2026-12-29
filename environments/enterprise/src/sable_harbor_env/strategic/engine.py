@@ -16,13 +16,14 @@ import random
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal
-from typing import Any
+from typing import Any, cast
 
 from . import ledger as L
 from . import workforce_esop as W3
 from .ledger import ZERO, Journal, Ledger, Line, cents
 from .schema import Event, Scenario, ScenarioError, check_payload_namespaces, money
-from .workforce_esop import INFORMATION_CIRCLES, events_visible_to
+from .workforce_esop import INFORMATION_CIRCLES as INFORMATION_CIRCLES
+from .workforce_esop import events_visible_to as events_visible_to
 
 ENGINE_VERSION = "alexandria-company-paths/2"
 ENGINE_V3_VERSION = "alexandria-company-paths/3"
@@ -1153,9 +1154,7 @@ def info_set(st: State, when: date, snapshots: dict | None, apply=None) -> dict:
     }
     if st.v3_active:
         out_info["info.disclosure_gaps"] = sum(
-            1
-            for g in st.flags.get("DISCLOSURE_GAPS", [])
-            if g.get("date", "") <= when.isoformat()
+            1 for g in st.flags.get("DISCLOSURE_GAPS", []) if g.get("date", "") <= when.isoformat()
         )
         out_info.update(W3.compute_v3_info_metrics(base_state, when, closed))
     return out_info
@@ -1200,7 +1199,7 @@ def plan_ebitda(st: State, since: str, through: str, entity: str | None) -> Deci
 def evaluate(pred: dict, ctx: dict) -> bool:
     ((key, arg),) = pred.items()
     if key == "const":
-        return arg
+        return bool(arg)
     if key == "all":
         return all(evaluate(p, ctx) for p in arg)
     if key == "any":
@@ -1215,14 +1214,16 @@ def evaluate(pred: dict, ctx: dict) -> bool:
     left = ctx[metric]
     if isinstance(left, Decimal) or isinstance(value, (int, float)) and not isinstance(value, bool):
         left, value = Decimal(str(left)), Decimal(str(value))
-    return {
-        "==": left == value,
-        "!=": left != value,
-        "<": left < value,
-        "<=": left <= value,
-        ">": left > value,
-        ">=": left >= value,
-    }[op]
+    return bool(
+        {
+            "==": left == value,
+            "!=": left != value,
+            "<": left < value,
+            "<=": left <= value,
+            ">": left > value,
+            ">=": left >= value,
+        }[op]
+    )
 
 
 def st_month_unknown(ctx):
@@ -1232,7 +1233,7 @@ def st_month_unknown(ctx):
 def _rationale(director: dict, matter_class: str) -> str:
     for inc in director["incentives"]:
         if inc["matter_class"] == matter_class:
-            return inc["rationale"]
+            return str(inc["rationale"])
     return "no declared incentive"
 
 
@@ -1240,9 +1241,9 @@ def seat_occupant(st: State, seat_id: str, on: date) -> str | None:
     seat = st.seats[seat_id]
     for h in seat["history"]:
         if (h["start"] is None or h["start"] <= on) and on < h["end"]:
-            return h["person"]
+            return cast("str | None", h["person"])
     if seat["start"] is None or seat["start"] <= on:
-        return seat["person"]
+        return cast("str | None", seat["person"])
     return None
 
 
@@ -1273,7 +1274,7 @@ def decide(st: State, e: Event, matter: dict, ctx: dict) -> dict:
     committee_votes = {}
     for c in matter.get("route", []):
         members = [d for d in st.directors.values() if c in d["committees"]]
-        votes = []
+        votes: list[tuple[str, str, str | None]] = []
         for d in sorted(members, key=lambda d: d["director_id"]):
             if d["director_id"] in recusals:
                 votes.append((d["director_id"], "RECUSED", None))
@@ -1504,7 +1505,7 @@ def _ctx(st: State, e: Event, matter: dict, info: dict) -> dict:
 def _ceo_director(st: State) -> str | None:
     for d in st.directors.values():
         if d.get("is_ceo"):
-            return d["director_id"]
+            return str(d["director_id"])
     return None
 
 
@@ -1618,11 +1619,16 @@ def _a5_project(st: State, e: Event, snapshots) -> None:
         )
         for ph in phases[1:]:
             gate = ph.get("gate") or {}
+
+            def _apply_phase_probe(t: State, _phase_id: str = ph["phase_id"]) -> None:
+                apply(t)
+                _activate_phase(t, pid, _phase_id)
+
             info = info_set(
                 st,
                 e.effective_at,
                 snapshots,
-                lambda t, ph=ph: (apply(t), _activate_phase(t, pid, ph["phase_id"])),
+                _apply_phase_probe,
             )
             need = D(gate.get("min_headroom", "0"))
             got = info["info.projected_min_headroom_after"]
@@ -2909,10 +2915,10 @@ def invariants(st: State, key: str) -> list[str]:
         ):
             f.append(f"IC_NO_AGREEMENT {j.journal_id}")
     for iid, ins in st.instruments.items():
-        bal = -st.ledger.balances(entity=ins["borrower"], through=key).get(f"DEBT:{iid}", ZERO)
-        if bal != ins["principal"]:
-            f.append(f"DEBT_ROLLFORWARD {iid} ledger {bal} != instrument {ins['principal']}")
-    accrued = {}
+        debt_bal = -st.ledger.balances(entity=ins["borrower"], through=key).get(f"DEBT:{iid}", ZERO)
+        if debt_bal != ins["principal"]:
+            f.append(f"DEBT_ROLLFORWARD {iid} ledger {debt_bal} != instrument {ins['principal']}")
+    accrued: dict[str, Decimal] = {}
     for ins in st.instruments.values():
         accrued[ins["borrower"]] = accrued.get(ins["borrower"], ZERO) + ins["posted_accrued"]
     for ent, amt in accrued.items():
@@ -3091,7 +3097,7 @@ class PathResult:
 
     @property
     def head(self) -> str:
-        return self.chain[-1][1]
+        return str(self.chain[-1][1])
 
 
 def run(
@@ -3120,7 +3126,7 @@ def run(
             "opening": state_view(st),
         }
     )
-    chain = [(L.month_key(scenario.start), parent, None)]
+    chain: list[tuple[str, str, str | None]] = [(L.month_key(scenario.start), parent, None)]
     snaps = {L.month_key(scenario.start): parent}
     k = L.month_key(scenario.start)
     for _ in range(scenario.months):

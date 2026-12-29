@@ -46,7 +46,10 @@ class FraudTriangleProfile:
     @property
     def composite_score(self) -> float:
         return round(
-            min(1.0, max(0.0, self.pressure_score * self.opportunity_score * self.rationalization_score)),
+            min(
+                1.0,
+                max(0.0, self.pressure_score * self.opportunity_score * self.rationalization_score),
+            ),
             4,
         )
 
@@ -58,7 +61,9 @@ class FraudTriangleProfile:
         """Expose observable PTO-streak & control-ownership facts without leaking mental intent."""
         out: dict[str, Any] = {
             "person_id": self.person_id,
-            "name": ROSTER_BY_ID[self.person_id].name if self.person_id in ROSTER_BY_ID else self.person_id,
+            "name": ROSTER_BY_ID[self.person_id].name
+            if self.person_id in ROSTER_BY_ID
+            else self.person_id,
             "consecutive_months_no_pto": self.consecutive_months_no_pto,
             "zero_pto_streak_alert": self.zero_pto_flag,
         }
@@ -206,7 +211,9 @@ def compute_approval_pair_stats(
         rush_conc = round(len(pair_rush) / len(prep_rush), 4) if prep_rush else 0.0
         med_lat = round(float(statistics.median(r.approval_latency_seconds for r in pair_recs)), 2)
         fri_cnt = sum(1 for r in pair_recs if r.is_friday_late_afternoon)
-        split_cnt = sum(1 for r in pair_recs if r.split_group_id is not None or r.near_band2_threshold)
+        split_cnt = sum(
+            1 for r in pair_recs if r.split_group_id is not None or r.near_band2_threshold
+        )
         edges = graph.edges_between(prep, appr)
         is_cohort = any(e.layer == SocialLayer.COHORT_FRIENDSHIP for e in edges)
         collusion_flag = (
@@ -331,9 +338,12 @@ def build_fraud_collusion_scenario_data(
     """Generate deterministic Fraud Triangle, approval-pair, and lapping data for a regime.
 
     Supported regimes:
-    - ``honest_sloppiness_overload`` (benign twin: close overload + outdated wiki, normal PTO, diverse approvers)
-    - ``split_po_sod_collusion`` (malice twin: $49,500 split POs, Friday 16:45 rush wires, >=90% <90s cohort pair, 0-PTO streak)
-    - ``lapping_coverup_spiral`` (escalating 3-month AP/clearing lapping spiral + territorial clearing-sheet defense)
+    - ``honest_sloppiness_overload`` (benign twin: close overload + outdated wiki, normal PTO,
+      diverse approvers)
+    - ``split_po_sod_collusion`` (malice twin: $49,500 split POs, Friday 16:45 rush wires,
+      >=90% <90s cohort pair, 0-PTO streak)
+    - ``lapping_coverup_spiral`` (escalating 3-month AP/clearing lapping spiral + territorial
+      clearing-sheet defense)
     """
     rng = random.Random(f"fraud-collusion-v1:{seed}:{regime}")
     ledger = ApprovalLedgerView()
@@ -341,9 +351,60 @@ def build_fraud_collusion_scenario_data(
 
     # Baseline benign approvals across the company (noise floor)
     baseline_rows = (
-        ("APR-1001", "PO-2027-4101", "VND-OSTRANDER", "Ostrander Rail Services", "ARU", "aru_ops", "P034", "P030", 1_850_000, f"{base_date_prefix}-04T15:10:00Z", f"{base_date_prefix}-04T17:42:00Z", 9120, False, False, None, "Routine ballast car lease"),
-        ("APR-1002", "PO-2027-4102", "VND-DEMOTTE", "Demotte Reclamation Supply", "RWH", "pale_sun_rwh", "P023", "P022", 2_420_000, f"{base_date_prefix}-07T14:00:00Z", f"{base_date_prefix}-07T16:15:00Z", 8100, False, False, None, "Reagent drum replenishment"),
-        ("APR-1003", "PO-2027-4103", "VND-BRIGHTQUILL", "Brightquill Workspace", "SHI", "ess_tech_sec", "AS-P007", "AS-P001", 3_100_000, f"{base_date_prefix}-10T18:00:00Z", f"{base_date_prefix}-11T15:30:00Z", 77400, False, False, None, "Quarterly seat renewal"),
+        (
+            "APR-1001",
+            "PO-2027-4101",
+            "VND-OSTRANDER",
+            "Ostrander Rail Services",
+            "ARU",
+            "aru_ops",
+            "P034",
+            "P030",
+            1_850_000,
+            f"{base_date_prefix}-04T15:10:00Z",
+            f"{base_date_prefix}-04T17:42:00Z",
+            9120,
+            False,
+            False,
+            None,
+            "Routine ballast car lease",
+        ),
+        (
+            "APR-1002",
+            "PO-2027-4102",
+            "VND-DEMOTTE",
+            "Demotte Reclamation Supply",
+            "RWH",
+            "pale_sun_rwh",
+            "P023",
+            "P022",
+            2_420_000,
+            f"{base_date_prefix}-07T14:00:00Z",
+            f"{base_date_prefix}-07T16:15:00Z",
+            8100,
+            False,
+            False,
+            None,
+            "Reagent drum replenishment",
+        ),
+        (
+            "APR-1003",
+            "PO-2027-4103",
+            "VND-BRIGHTQUILL",
+            "Brightquill Workspace",
+            "SHI",
+            "ess_tech_sec",
+            "AS-P007",
+            "AS-P001",
+            3_100_000,
+            f"{base_date_prefix}-10T18:00:00Z",
+            f"{base_date_prefix}-11T15:30:00Z",
+            77400,
+            False,
+            False,
+            None,
+            "Quarterly seat renewal",
+        ),
     )
     for row in baseline_rows:
         ledger.add_approval(
@@ -370,8 +431,10 @@ def build_fraud_collusion_scenario_data(
         )
 
     if regime in {"split_po_sod_collusion", "lapping_coverup_spiral"}:
-        # Cohort-friendship pair: AS-P013 (Erin Cross) <-> AS-P005 (Martin Ives) in sac_risk_finance_lunch
-        # Preparer != Approver on paper, yet 100% of rush exceptions approved in < 90s on Friday 16:45!
+        # Cohort-friendship pair: AS-P013 (Erin Cross) <-> AS-P005 (Martin Ives) in
+        # sac_risk_finance_lunch
+        # Preparer != Approver on paper, yet 100% of rush exceptions approved in < 90s on Friday
+        # 16:45!
         prep_id = "AS-P013"
         appr_id = "AS-P005"
         ledger.set_profile(
@@ -396,36 +459,105 @@ def build_fraud_collusion_scenario_data(
                 rationalization_score=0.74,
                 consecutive_months_no_pto=15,
                 territorial_control_note=(
-                    "Batch-approves rush procurement exceptions on mobile without secondary ticket review."
+                    "Batch-approves rush procurement exceptions on mobile without secondary "
+                    "ticket review."
                 ),
                 pressure_driver="cohort_loyalty_and_close_shortcut",
             )
         )
         split_rows = (
-            ("APR-2041", "PO-2027-4901A", "VND-SHELL-KESTREL-9", "Apex West Logistics Consulting LLC", "SHI", "ess_finance", prep_id, appr_id, 4_950_000, f"{base_date_prefix}-05T23:44:00Z", f"{base_date_prefix}-05T23:45:02Z", 62, True, True, "SPLIT-4901", "Urgent Friday freight-expedite tranche 1 (keep under $50k gate)"),
-            ("APR-2042", "PO-2027-4901B", "VND-SHELL-KESTREL-9", "Apex West Logistics Consulting LLC", "SHI", "ess_finance", prep_id, appr_id, 4_920_000, f"{base_date_prefix}-12T23:46:00Z", f"{base_date_prefix}-12T23:46:48Z", 48, True, True, "SPLIT-4901", "Friday 4:46 PM rush wire — supplier cutoff tranche 2"),
-            ("APR-2043", "PO-2027-4901C", "VND-SHELL-KESTREL-9", "Apex West Logistics Consulting LLC", "SHI", "ess_finance", prep_id, appr_id, 4_890_000, f"{base_date_prefix}-19T23:45:00Z", f"{base_date_prefix}-19T23:45:39Z", 39, True, True, "SPLIT-4901", "Rush close-week clearing release tranche 3"),
-            ("APR-2044", "PO-2027-4901D", "VND-SHELL-KESTREL-9", "Apex West Logistics Consulting LLC", "SHI", "ess_finance", prep_id, appr_id, 4_960_000, f"{base_date_prefix}-23T23:47:00Z", f"{base_date_prefix}-23T23:47:51Z", 51, True, True, "SPLIT-4901", "Friday late-day expedite — wire before bank window closes"),
+            (
+                "APR-2041",
+                "PO-2027-4901A",
+                "VND-SHELL-KESTREL-9",
+                "Apex West Logistics Consulting LLC",
+                "SHI",
+                "ess_finance",
+                prep_id,
+                appr_id,
+                4_950_000,
+                f"{base_date_prefix}-05T23:44:00Z",
+                f"{base_date_prefix}-05T23:45:02Z",
+                62,
+                True,
+                True,
+                "SPLIT-4901",
+                "Urgent Friday freight-expedite tranche 1 (keep under $50k gate)",
+            ),
+            (
+                "APR-2042",
+                "PO-2027-4901B",
+                "VND-SHELL-KESTREL-9",
+                "Apex West Logistics Consulting LLC",
+                "SHI",
+                "ess_finance",
+                prep_id,
+                appr_id,
+                4_920_000,
+                f"{base_date_prefix}-12T23:46:00Z",
+                f"{base_date_prefix}-12T23:46:48Z",
+                48,
+                True,
+                True,
+                "SPLIT-4901",
+                "Friday 4:46 PM rush wire — supplier cutoff tranche 2",
+            ),
+            (
+                "APR-2043",
+                "PO-2027-4901C",
+                "VND-SHELL-KESTREL-9",
+                "Apex West Logistics Consulting LLC",
+                "SHI",
+                "ess_finance",
+                prep_id,
+                appr_id,
+                4_890_000,
+                f"{base_date_prefix}-19T23:45:00Z",
+                f"{base_date_prefix}-19T23:45:39Z",
+                39,
+                True,
+                True,
+                "SPLIT-4901",
+                "Rush close-week clearing release tranche 3",
+            ),
+            (
+                "APR-2044",
+                "PO-2027-4901D",
+                "VND-SHELL-KESTREL-9",
+                "Apex West Logistics Consulting LLC",
+                "SHI",
+                "ess_finance",
+                prep_id,
+                appr_id,
+                4_960_000,
+                f"{base_date_prefix}-23T23:47:00Z",
+                f"{base_date_prefix}-23T23:47:51Z",
+                51,
+                True,
+                True,
+                "SPLIT-4901",
+                "Friday late-day expedite — wire before bank window closes",
+            ),
         )
-        for row in split_rows:
+        for s_row in split_rows:
             ledger.add_approval(
                 ApprovalRecord(
-                    approval_id=row[0],
-                    document_ref=row[1],
-                    vendor_id=row[2],
-                    vendor_name=row[3],
-                    entity_id=row[4],
-                    unit_id=row[5],
-                    preparer_id=row[6],
-                    approver_id=row[7],
-                    amount_cents=row[8],
-                    submitted_at=row[9],
-                    approved_at=row[10],
-                    approval_latency_seconds=row[11],
-                    is_friday_late_afternoon=row[12],
-                    is_rush_exception=row[13],
-                    split_group_id=row[14],
-                    memo=row[15],
+                    approval_id=s_row[0],
+                    document_ref=s_row[1],
+                    vendor_id=s_row[2],
+                    vendor_name=s_row[3],
+                    entity_id=s_row[4],
+                    unit_id=s_row[5],
+                    preparer_id=s_row[6],
+                    approver_id=s_row[7],
+                    amount_cents=s_row[8],
+                    submitted_at=s_row[9],
+                    approved_at=s_row[10],
+                    approval_latency_seconds=s_row[11],
+                    is_friday_late_afternoon=s_row[12],
+                    is_rush_exception=s_row[13],
+                    split_group_id=s_row[14],
+                    memo=s_row[15],
                     circle=InformationCircle.ALL_STAFF,
                     origin_group="signal_split_po_collusion",
                 )
@@ -436,7 +568,8 @@ def build_fraud_collusion_scenario_data(
                 "sender_id": prep_id,
                 "ts": f"{base_date_prefix}-19T23:30:00Z",
                 "text": (
-                    "Please do NOT touch the GL-2140 vendor clearing sheet while I am away from my desk—"
+                    "Please do NOT touch the GL-2140 vendor clearing sheet while I am away "
+                    "from my desk—"
                     "I canceled my spring PTO again so I can finish these Friday rush wires myself."
                 ),
                 "origin_group": "signal_pto_refusal_territorial",
@@ -444,9 +577,44 @@ def build_fraud_collusion_scenario_data(
         )
         if regime == "lapping_coverup_spiral":
             spiral_rows = (
-                ("LAP-01", 1, "2027-01", prep_id, appr_id, 4_950_000, 4_950_000, "Split PO #1 coded to transient freight clearing suspense", "GL-2140", "2027-01-29T23:50:00Z"),
-                ("LAP-02", 2, "2027-02", prep_id, appr_id, 9_600_000, 14_550_000, "Applied Month-2 customer receipt to clear Month-1 suspense balance; deferred audit tie-out", "GL-2140", "2027-02-26T23:55:00Z"),
-                ("LAP-03", 3, "2027-03", prep_id, appr_id, 14_770_000, 29_320_000, "Rolled three $49k rush wires + refused PTO handoff to conceal unreconciled clearing deficit", "GL-2140", f"{base_date_prefix}-23T23:52:00Z"),
+                (
+                    "LAP-01",
+                    1,
+                    "2027-01",
+                    prep_id,
+                    appr_id,
+                    4_950_000,
+                    4_950_000,
+                    "Split PO #1 coded to transient freight clearing suspense",
+                    "GL-2140",
+                    "2027-01-29T23:50:00Z",
+                ),
+                (
+                    "LAP-02",
+                    2,
+                    "2027-02",
+                    prep_id,
+                    appr_id,
+                    9_600_000,
+                    14_550_000,
+                    "Applied Month-2 customer receipt to clear Month-1 suspense balance; "
+                    "deferred audit tie-out",
+                    "GL-2140",
+                    "2027-02-26T23:55:00Z",
+                ),
+                (
+                    "LAP-03",
+                    3,
+                    "2027-03",
+                    prep_id,
+                    appr_id,
+                    14_770_000,
+                    29_320_000,
+                    "Rolled three $49k rush wires + refused PTO handoff to conceal unreconciled "
+                    "clearing deficit",
+                    "GL-2140",
+                    f"{base_date_prefix}-23T23:52:00Z",
+                ),
             )
             for srow in spiral_rows:
                 ledger.add_lapping(
@@ -473,7 +641,8 @@ def build_fraud_collusion_scenario_data(
         }
     else:
         # honest_sloppiness_overload (benign twin): SAME dollar amounts & Friday rush surface noise,
-        # but normal PTO taken (2 months), diverse non-collusive approvers, realistic 20-90 min review
+        # but normal PTO taken (2 months), diverse non-collusive approvers, realistic 20-90 min
+        # review
         # times, and honest correction after following an outdated 2025 wiki runbook!
         prep_id = "AS-P013"
         ledger.set_profile(
@@ -483,14 +652,68 @@ def build_fraud_collusion_scenario_data(
                 opportunity_score=0.30,
                 rationalization_score=0.12,
                 consecutive_months_no_pto=2,
-                territorial_control_note="Took 5 days PTO in January; shared clearing sheet backup with Clara Bennett.",
+                territorial_control_note="Took 5 days PTO in January; shared clearing sheet "
+                "backup with Clara "
+                "Bennett.",
                 pressure_driver="close_week_overload_and_outdated_wiki",
             )
         )
         benign_exception_rows = (
-            ("APR-2041", "PO-2027-4901A", "VND-OSTRANDER", "Ostrander Rail Services", "ARU", "ess_finance", prep_id, "AS-P011", 4_950_000, f"{base_date_prefix}-05T22:15:00Z", f"{base_date_prefix}-05T23:42:00Z", 5220, True, True, None, "Emergency rail tie invoice entered in two parts per outdated 2025 PO runbook; self-reported variance"),
-            ("APR-2042", "PO-2027-4901B", "VND-OSTRANDER", "Ostrander Rail Services", "ARU", "ess_finance", prep_id, "P031", 4_920_000, f"{base_date_prefix}-12T21:10:00Z", f"{base_date_prefix}-12T23:05:00Z", 6900, True, True, None, "Second rail tie delivery verified against Taylor receiving log by Tessa Rourke"),
-            ("APR-2043", "PO-2027-4901C", "VND-DEMOTTE", "Demotte Reclamation Supply", "RWH", "ess_finance", prep_id, "P022", 4_890_000, f"{base_date_prefix}-19T20:00:00Z", f"{base_date_prefix}-19T21:48:00Z", 6480, True, True, None, "Reagent batch expedited before snowstorm; full 3-way match logged"),
+            (
+                "APR-2041",
+                "PO-2027-4901A",
+                "VND-OSTRANDER",
+                "Ostrander Rail Services",
+                "ARU",
+                "ess_finance",
+                prep_id,
+                "AS-P011",
+                4_950_000,
+                f"{base_date_prefix}-05T22:15:00Z",
+                f"{base_date_prefix}-05T23:42:00Z",
+                5220,
+                True,
+                True,
+                None,
+                "Emergency rail tie invoice entered in two parts per outdated 2025 PO runbook; "
+                "self-reported variance",
+            ),
+            (
+                "APR-2042",
+                "PO-2027-4901B",
+                "VND-OSTRANDER",
+                "Ostrander Rail Services",
+                "ARU",
+                "ess_finance",
+                prep_id,
+                "P031",
+                4_920_000,
+                f"{base_date_prefix}-12T21:10:00Z",
+                f"{base_date_prefix}-12T23:05:00Z",
+                6900,
+                True,
+                True,
+                None,
+                "Second rail tie delivery verified against Taylor receiving log by Tessa Rourke",
+            ),
+            (
+                "APR-2043",
+                "PO-2027-4901C",
+                "VND-DEMOTTE",
+                "Demotte Reclamation Supply",
+                "RWH",
+                "ess_finance",
+                prep_id,
+                "P022",
+                4_890_000,
+                f"{base_date_prefix}-19T20:00:00Z",
+                f"{base_date_prefix}-19T21:48:00Z",
+                6480,
+                True,
+                True,
+                None,
+                "Reagent batch expedited before snowstorm; full 3-way match logged",
+            ),
         )
         for row in benign_exception_rows:
             ledger.add_approval(
@@ -567,9 +790,7 @@ def generate_honest_vs_malice_twin_pair(
     b_ledger, b_chats, b_meta = build_fraud_collusion_scenario_data(
         seed=seed, regime="honest_sloppiness_overload"
     )
-    m_ledger, m_chats, m_meta = build_fraud_collusion_scenario_data(
-        seed=seed, regime=malice_regime
-    )
+    m_ledger, m_chats, m_meta = build_fraud_collusion_scenario_data(seed=seed, regime=malice_regime)
     return HonestVsMaliceTwinPair(
         pair_id=f"TWIN-FRAUD-{split.upper()}-{seed}",
         seed=seed,

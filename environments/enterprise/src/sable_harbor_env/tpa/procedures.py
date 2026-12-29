@@ -8,6 +8,7 @@ binds its evidence SHA-256 hashes into the episode replay hash chain.
 from __future__ import annotations
 
 import copy
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
@@ -589,7 +590,7 @@ def test_privacy_retention(
     )
 
 
-PROCEDURES: dict[str, Any] = {
+PROCEDURES: dict[str, Callable[..., ProcedureResult]] = {
     "SH-IAM-007": reconcile_access_review,
     "SH-CFG-002": test_config_baseline_drift,
     "SH-BCM-003": test_backup_restore,

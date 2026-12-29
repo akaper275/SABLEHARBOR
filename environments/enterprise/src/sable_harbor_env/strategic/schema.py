@@ -643,14 +643,12 @@ class Scenario(Model):
             if self.esop.mode == "LEVERAGED":
                 inst_map = {i.instrument_id: i for i in self.instruments}
                 if self.esop.leveraged_loan_instrument_id not in inst_map:
-                    raise ValueError(
-                        f"unknown leveraged_loan_instrument_id {self.esop.leveraged_loan_instrument_id}"
-                    )
+                    loan_id = self.esop.leveraged_loan_instrument_id
+                    raise ValueError(f"unknown leveraged_loan_instrument_id {loan_id}")
         if self.liquidity_policy is not None:
             if self.liquidity_policy.continuity_reserve_entity not in ids:
-                raise ValueError(
-                    f"unknown continuity_reserve_entity {self.liquidity_policy.continuity_reserve_entity}"
-                )
+                res_ent = self.liquidity_policy.continuity_reserve_entity
+                raise ValueError(f"unknown continuity_reserve_entity {res_ent}")
             for ent in (
                 *self.liquidity_policy.entity_min_operating_cash.keys(),
                 *self.liquidity_policy.intercompany_upstream_consent_required,

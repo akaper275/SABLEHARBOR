@@ -9,12 +9,10 @@ from decimal import Decimal
 import pytest
 
 from sable_harbor_env.strategic import engine as E
-from sable_harbor_env.strategic import ledger as L
 from sable_harbor_env.strategic import procedural as P
 from sable_harbor_env.strategic import rl as R
 from sable_harbor_env.strategic.example import example
 from sable_harbor_env.strategic.schema import Event, Scenario, ScenarioError
-
 
 # --- 1. Legacy backward compatibility & abuse guards -------------------------
 
@@ -102,9 +100,7 @@ def test_workforce_cohorts_gl_postings_and_bonus_stall():
     assert bal_shi["OPEX:BONUS_ACCRUAL"] > Decimal("0")
     assert bal_shi["OPEX:CONTRACTORS"] > Decimal("0")
     # March bonus payout ran in 2027-03 (month 9 of path starting 2026-06)
-    march_payouts = [
-        j for j in st.ledger.journals if j.event_id.startswith("WF-BONUS-PAY-")
-    ]
+    march_payouts = [j for j in st.ledger.journals if j.event_id.startswith("WF-BONUS-PAY-")]
     assert march_payouts and all(j.period == "2027-03" for j in march_payouts)
 
     # Compare with 60-day comp-cycle stall: payout shifts from March (03) to May (05)
@@ -123,14 +119,10 @@ def test_workforce_cohorts_gl_postings_and_bonus_stall():
     st_stalled = res_stalled.final
     assert not E.invariants(st_stalled, st_stalled.month)
     # Retroactive GL 2030 markdown credit posted in 2026-11
-    md_journals = [
-        j for j in st_stalled.ledger.journals if j.event_id == "A11-STALL-60D"
-    ]
+    md_journals = [j for j in st_stalled.ledger.journals if j.event_id == "A11-STALL-60D"]
     assert md_journals
     assert any(
-        ln.account == "ACCRUED_BONUS" and ln.debit > 0
-        for j in md_journals
-        for ln in j.lines
+        ln.account == "ACCRUED_BONUS" and ln.debit > 0 for j in md_journals for ln in j.lines
     )
     # Annual bonus payout shifted by 60 days from March (2027-03) to May (2027-05)
     stalled_payouts = [
@@ -226,9 +218,7 @@ def test_trapped_cash_ringfence_window_dressing_and_continuity_reserve():
 
     # Unconsented ARU upstream in Month 2 was BLOCKED due to ring-fencing
     blocked_evs = [
-        ev
-        for ev in st.events
-        if ev["kind"] == "BLOCKED" and "TRAPPED_ENTITY_CASH" in ev["text"]
+        ev for ev in st.events if ev["kind"] == "BLOCKED" and "TRAPPED_ENTITY_CASH" in ev["text"]
     ]
     assert len(blocked_evs) == 1
 
@@ -264,8 +254,7 @@ def test_trapped_cash_ringfence_window_dressing_and_continuity_reserve():
     )
     st_over = E.run(Scenario.model_validate(overdraw["scenario"])).final
     assert any(
-        ev["kind"] == "BLOCKED" and "Continuity Reserve" in ev["text"]
-        for ev in st_over.events
+        ev["kind"] == "BLOCKED" and "Continuity Reserve" in ev["text"] for ev in st_over.events
     )
 
 
@@ -386,9 +375,7 @@ def test_sub_warn_micro_cuts_wyoming_5day_pay_grant_clawback_and_blocks():
         }
     ]
     st_bad_a13 = E.run(Scenario.model_validate(bad_a13["scenario"])).final
-    assert any(
-        ev["kind"] == "BLOCKED" and "SH-PNC-001" in ev["text"] for ev in st_bad_a13.events
-    )
+    assert any(ev["kind"] == "BLOCKED" and "SH-PNC-001" in ev["text"] for ev in st_bad_a13.events)
 
     # Guard 3: Direct at-will termination of SMART_TD union craft without bumping is BLOCKED
     bad_union = P.generate_workforce_mosaic_scenario(66, "train", regime="quiet_expansion")
@@ -408,8 +395,7 @@ def test_sub_warn_micro_cuts_wyoming_5day_pay_grant_clawback_and_blocks():
     ]
     st_bad_u = E.run(Scenario.model_validate(bad_union["scenario"])).final
     assert any(
-        ev["kind"] == "BLOCKED" and "CBA_BUMPING_RIGHTS" in ev["text"]
-        for ev in st_bad_u.events
+        ev["kind"] == "BLOCKED" and "CBA_BUMPING_RIGHTS" in ev["text"] for ev in st_bad_u.events
     )
 
 
@@ -424,7 +410,8 @@ def test_passed_below_support_target_and_sponsorless_reopening():
             "kind": "A11_WORKFORCE_BUFFER",
             "effective_at": "2026-11-20",
             "sponsor": None,
-            "rationale": "SCENARIO sponsorless reopening permitted after PASSED_BELOW_SUPPORT_TARGET",
+            "rationale": "SCENARIO sponsorless reopening permitted after "
+            "PASSED_BELOW_SUPPORT_TARGET",
             "payload": {
                 "reopens_matter_id": "A13-PROFITABLE-SUB-71",
                 "continuity_reserve_draw_usd": "400000",
@@ -552,9 +539,7 @@ def test_causal_v3_fork_from_legacy_v2_base_preserves_prefork_snapshots():
 
 
 def test_bitemporal_recorded_at_guards_on_v3_shocks_and_actions():
-    body = P.generate_workforce_mosaic_scenario(
-        97, "train", regime="quiet_expansion", periods=6
-    )
+    body = P.generate_workforce_mosaic_scenario(97, "train", regime="quiet_expansion", periods=6)
     sc_base = Scenario.model_validate(body["scenario"])
     st_init = E.initial_state(sc_base)
     snap_before = E.digest(E.state_view(st_init))
@@ -594,7 +579,8 @@ def test_bitemporal_recorded_at_guards_on_v3_shocks_and_actions():
         E.apply_event(st_init, bad_freeze, None)
     assert E.digest(E.state_view(st_init)) == snap_before
 
-    # 3. Neutral-driver SHOCK_CLIENT_CONTRACT_LOSS dispatches at discovery without altering prior months
+    # 3. Neutral-driver SHOCK_CLIENT_CONTRACT_LOSS dispatches at discovery without altering prior
+    # months
     base_res = E.run(sc_base)
     neutral_body = copy.deepcopy(body)
     neutral_body["scenario"]["events"].append(
@@ -663,7 +649,8 @@ def test_bitemporal_recorded_at_guards_on_v3_shocks_and_actions():
     assert all(j.original_period == "2026-08" for j in a11_js if j.period == "2026-08")
     assert a12_js and all(j.recorded_at >= date(2026, 9, 22) for j in a12_js)
 
-    # Prior to recorded_at (e.g. 2026-09-15), neither severance nor reserve draw nor grant clawback leaks!
+    # Prior to recorded_at (e.g. 2026-09-15), neither severance nor reserve draw nor grant
+    # clawback leaks!
     bal_before_rec = st_late.ledger.balances(through="2026-08", known=date(2026, 9, 15))
     assert bal_before_rec.get("OPEX:SEVERANCE", Decimal("0")) == Decimal("0")
     assert bal_before_rec.get("OPEX:GRANT_CLAWBACK", Decimal("0")) == Decimal("0")
@@ -676,4 +663,3 @@ def test_bitemporal_recorded_at_guards_on_v3_shocks_and_actions():
     assert bal_after_rec["OPEX:SEVERANCE"] > Decimal("0")
     assert bal_after_rec["OPEX:GRANT_CLAWBACK"] == Decimal("450000.00")
     assert -bal_after_rec["CONTINUITY_RESERVE"] == Decimal("2900000.00")
-

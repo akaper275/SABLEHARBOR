@@ -4,6 +4,7 @@ import argparse
 import json
 import random
 from pathlib import Path
+from typing import Any
 
 from .cli import write
 from .whole_company import ACTIONS, LINES, VERSION, WholeCompanyWorld, fork, replay
@@ -44,6 +45,7 @@ def main(argv=None):
             cmd.add_argument("--output", required=True)
     args = parser.parse_args(argv)
     try:
+        result: dict[str, Any]
         if args.command == "catalog":
             result = {
                 "version": VERSION,

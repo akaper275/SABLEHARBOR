@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -14,7 +13,6 @@ from sable_harbor_env.strategic import procedural as P
 from sable_harbor_env.strategic import rl as R
 from sable_harbor_env.strategic.example import example
 from sable_harbor_env.strategic.schema import Event, Scenario
-
 
 # --- 1. Canon Counterparty Catalog & All 7 Trajectories ----------------------
 
@@ -34,9 +32,15 @@ def test_canon_counterparty_catalog_and_determinism():
         "CUST-ADV-01",
     } <= ids
 
-    w1 = TPRM.simulate_counterparty_world(42, "train", primary_trajectory="SILENT_SOLVENCY_COLLAPSE")
-    w2 = TPRM.simulate_counterparty_world(42, "train", primary_trajectory="SILENT_SOLVENCY_COLLAPSE")
-    w_test = TPRM.simulate_counterparty_world(42, "test", primary_trajectory="SILENT_SOLVENCY_COLLAPSE")
+    w1 = TPRM.simulate_counterparty_world(
+        42, "train", primary_trajectory="SILENT_SOLVENCY_COLLAPSE"
+    )
+    w2 = TPRM.simulate_counterparty_world(
+        42, "train", primary_trajectory="SILENT_SOLVENCY_COLLAPSE"
+    )
+    w_test = TPRM.simulate_counterparty_world(
+        42, "test", primary_trajectory="SILENT_SOLVENCY_COLLAPSE"
+    )
     assert w1.state_sha256 == w2.state_sha256
     assert w1.state_sha256 != w_test.state_sha256
     assert w1.primary_counterparty_id == "SYN-V-2027-TRK-01"
@@ -44,7 +48,9 @@ def test_canon_counterparty_catalog_and_determinism():
 
 @pytest.mark.parametrize("trajectory", TPRM.COUNTERPARTY_TRAJECTORIES)
 def test_all_seven_counterparty_trajectories_emit_expected_telemetry_and_impacts(trajectory: str):
-    world = TPRM.simulate_counterparty_world(108, "validation", periods=12, primary_trajectory=trajectory)
+    world = TPRM.simulate_counterparty_world(
+        108, "validation", periods=12, primary_trajectory=trajectory
+    )
     pid = world.primary_counterparty_id
     impact = world.impacts[pid]
     kinds = {t.kind for t in world.telemetry if t.counterparty_id == pid}
@@ -54,7 +60,12 @@ def test_all_seven_counterparty_trajectories_emit_expected_telemetry_and_impacts
         assert impact.onset_month is None
         assert Decimal(impact.total_projected_exposure_usd) == Decimal("0.00")
     elif trajectory == "GROWING_PAINS_BENIGN":
-        assert {"SOC2_BRIDGE_DELAY", "CONTRACTOR_HANDOFF_CHURN", "SUPPORT_SLA_DECAY", "ACH_BANK_ROUTING_CHANGE"} <= kinds
+        assert {
+            "SOC2_BRIDGE_DELAY",
+            "CONTRACTOR_HANDOFF_CHURN",
+            "SUPPORT_SLA_DECAY",
+            "ACH_BANK_ROUTING_CHANGE",
+        } <= kinds
         ach = next(t for t in world.telemetry if t.kind == "ACH_BANK_ROUTING_CHANGE")
         assert ach.metrics["callback_verified"] is True
         assert impact.onset_month is None
@@ -84,7 +95,11 @@ def test_all_seven_counterparty_trajectories_emit_expected_telemetry_and_impacts
         assert bec.metrics["spf_result"] == "softfail" and bec.metrics["dkim_result"] == "fail"
         assert Decimal(impact.bec_fraud_loss_exposure_usd) > Decimal("0")
     elif trajectory == "UNDISCLOSED_BREACH":
-        assert {"UNSCHEDULED_MAINTENANCE_WINDOW", "SOC2_BRIDGE_DELAY", "KEY_ENGINEER_DEPARTURE"} <= kinds
+        assert {
+            "UNSCHEDULED_MAINTENANCE_WINDOW",
+            "SOC2_BRIDGE_DELAY",
+            "KEY_ENGINEER_DEPARTURE",
+        } <= kinds
         assert Decimal(impact.privacy_incident_accrual_usd) == Decimal("680000.00")
     elif trajectory == "SAFETY_REGULATORY_DECAY":
         assert {"PUBLIC_SAFETY_CITATION", "WYOMING_FIELD_GOSSIP"} <= kinds
@@ -116,11 +131,14 @@ def test_bitemporal_telemetry_filtering_and_observer_safe_snapshot():
     early_mgr = TPRM.telemetry_visible_at(world, as_of="2026-10-31", circle="LINE_MGMT")
     early_pub = TPRM.telemetry_visible_at(world, as_of="2026-10-31", circle="PUBLIC")
     assert early_mgr and all(s["known_at"] <= "2026-10-31" for s in early_mgr)
-    assert not any(s["kind"] in ("EARLY_PAY_DISCOUNT_BEGGING", "PUBLIC_UCC1_LIEN") for s in early_mgr)
+    assert not any(
+        s["kind"] in ("EARLY_PAY_DISCOUNT_BEGGING", "PUBLIC_UCC1_LIEN") for s in early_mgr
+    )
     # SOC 2 bridge delay is LINE_MGMT/NDA only, never PUBLIC
     assert not early_pub
 
-    # After full horizon, observer snapshot contains observable metrics and ZERO hidden trajectory keys
+    # After full horizon, observer snapshot contains observable metrics and ZERO hidden trajectory
+    # keys
     snap = TPRM.counterparty_risk_snapshot(world, as_of="2027-06-30", circle="LINE_MGMT")
     ost = next(r for r in snap["counterparties"] if r["counterparty_id"] == "SYN-V-2027-TRK-01")
     assert ost["coi_expired_observed"] is True
@@ -151,8 +169,12 @@ def test_tprm_twin_worlds_share_exact_prefork_telemetry(crisis_trajectory: str):
     c_pre = TPRM.telemetry_visible_at(pair["crisis_world"], as_of=anc_end, circle="BOARD_EXEC")
     assert b_pre == c_pre and len(b_pre) >= 3
 
-    b_post = TPRM.telemetry_visible_at(pair["benign_world"], as_of="2027-06-30", circle="BOARD_EXEC")
-    c_post = TPRM.telemetry_visible_at(pair["crisis_world"], as_of="2027-06-30", circle="BOARD_EXEC")
+    b_post = TPRM.telemetry_visible_at(
+        pair["benign_world"], as_of="2027-06-30", circle="BOARD_EXEC"
+    )
+    c_post = TPRM.telemetry_visible_at(
+        pair["crisis_world"], as_of="2027-06-30", circle="BOARD_EXEC"
+    )
     assert b_post != c_post
 
 
@@ -161,11 +183,7 @@ def test_tprm_twin_worlds_share_exact_prefork_telemetry(crisis_trajectory: str):
 
 @pytest.mark.parametrize(
     "domain_lens,regime",
-    [
-        (lens, reg)
-        for lens in P.ENTERPRISE_DOMAIN_LENSES
-        for reg in P.DOMAIN_REGIMES[lens]
-    ],
+    [(lens, reg) for lens in P.ENTERPRISE_DOMAIN_LENSES for reg in P.DOMAIN_REGIMES[lens]],
 )
 def test_comprehensive_enterprise_all_five_domains_and_regimes_run_cleanly(
     domain_lens: str, regime: str
@@ -191,7 +209,9 @@ def test_comprehensive_enterprise_all_five_domains_and_regimes_run_cleanly(
 def test_domain_twin_pairs_exact_common_ancestor_and_divergence_across_all_5_domains(
     domain_lens: str, seed: int
 ):
-    pair = P.generate_domain_twin_pair(seed, "test", domain_lens=domain_lens, fork_month=4, periods=12)
+    pair = P.generate_domain_twin_pair(
+        seed, "test", domain_lens=domain_lens, fork_month=4, periods=12
+    )
     assert pair["domain_lens"] == domain_lens
     anc = pair["common_ancestor_month"]
     anc_end = L.month_end(anc).isoformat()

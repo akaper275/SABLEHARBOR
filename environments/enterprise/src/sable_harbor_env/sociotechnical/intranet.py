@@ -16,7 +16,6 @@ from typing import Any
 
 from .fraud_collusion import ApprovalLedgerView, build_fraud_collusion_scenario_data
 from .state import (
-    CANON_ROSTER,
     ROSTER_BY_ID,
     SITES_BY_ID,
     ActorEpistemicState,
@@ -121,7 +120,9 @@ class EmailMessage:
             "message_id": self.message_id,
             "thread_id": self.thread_id,
             "sender_id": self.sender_id,
-            "sender_email": ROSTER_BY_ID[self.sender_id].email if self.sender_id in ROSTER_BY_ID else self.sender_id,
+            "sender_email": ROSTER_BY_ID[self.sender_id].email
+            if self.sender_id in ROSTER_BY_ID
+            else self.sender_id,
             "to_ids": list(self.to_ids),
             "cc_ids": list(self.cc_ids),
             "subject": self.subject,
@@ -155,12 +156,21 @@ class CalendarEvent:
     circle: InformationCircle = InformationCircle.ALL_STAFF
     fact_ids: tuple[str, ...] = ()
 
-    def to_visible_dict(self, observer_circle: InformationCircle, observer_id: str) -> dict[str, Any]:
+    def to_visible_dict(
+        self, observer_circle: InformationCircle, observer_id: str
+    ) -> dict[str, Any]:
         involved = observer_id == self.organizer_id or observer_id in self.attendee_ids
         can_read_title = involved or self.circle.allows(observer_circle)
         shown_summary = (
             self.summary
-            if (can_read_title and not (self.is_private_block and not involved and observer_circle.rank < self.circle.rank))
+            if (
+                can_read_title
+                and not (
+                    self.is_private_block
+                    and not involved
+                    and observer_circle.rank < self.circle.rank
+                )
+            )
             else "[PRIVATE CALENDAR BLOCK — BUSY]"
         )
         return {
@@ -277,7 +287,9 @@ class HRIAAuditLogEntry:
 class ERPOperationalNotice:
     notice_id: str
     entity_id: str
-    category: str  # TE_KICKBACK | AP_HOLD_WINDOW | GL_ACCRUAL_JE | VENDOR_MASTER_MDM | ROUTINE_CLOSE
+    category: (
+        str  # TE_KICKBACK | AP_HOLD_WINDOW | GL_ACCRUAL_JE | VENDOR_MASTER_MDM | ROUTINE_CLOSE
+    )
     summary: str
     amount_cents: int
     recorded_at: str
@@ -289,7 +301,9 @@ class ERPOperationalNotice:
 @dataclass(frozen=True)
 class IAMOperationalNotice:
     event_id: str
-    category: str  # SEAT_RECLAIM | NDA_GROUP_PROVISION | OFFBOARD_STAGE_QUEUE | QUARTERLY_KEYSTAVE_AUDIT
+    category: (
+        str  # SEAT_RECLAIM | NDA_GROUP_PROVISION | OFFBOARD_STAGE_QUEUE | QUARTERLY_KEYSTAVE_AUDIT
+    )
     target_ref: str
     summary: str
     recorded_at: str
@@ -447,9 +461,7 @@ class BrightquillChatState:
         self, observer_id: str, observer_circle: InformationCircle
     ) -> list[str]:
         return sorted(
-            ch
-            for ch in self._channels
-            if self.can_observer_read(ch, observer_id, observer_circle)
+            ch for ch in self._channels if self.can_observer_read(ch, observer_id, observer_circle)
         )
 
     def read_channel(
@@ -553,9 +565,7 @@ class BrightquillMailCalendarState:
             if max_ts is not None and m.sent_at > max_ts:
                 continue
             is_participant = (
-                observer_id == m.sender_id
-                or observer_id in m.to_ids
-                or observer_id in m.cc_ids
+                observer_id == m.sender_id or observer_id in m.to_ids or observer_id in m.cc_ids
             )
             if is_participant or (
                 m.circle == InformationCircle.ALL_STAFF and "ALL_STAFF" in m.to_ids
@@ -620,7 +630,9 @@ class InternalWikiState:
             unit_id=existing.unit_id,
             circle=existing.circle,
             revisions=(*existing.revisions, rev),
-            outdated_warning=outdated_warning if outdated_warning is not None else existing.outdated_warning,
+            outdated_warning=outdated_warning
+            if outdated_warning is not None
+            else existing.outdated_warning,
             comments=existing.comments,
             fact_ids=tuple(sorted(set(existing.fact_ids) | set(fact_ids))),
         )
@@ -853,7 +865,13 @@ class IntranetState:
 
     def mundane_baseline_ratio(self) -> float:
         """Compute fraction of public baseline chat+ticket traffic that is everyday work/life."""
-        chats = [m for m in self.chat.all_messages() if m.origin_group.startswith("mundane") or m.origin_group.startswith("signal") or m.origin_group.startswith("benign")]
+        chats = [
+            m
+            for m in self.chat.all_messages()
+            if m.origin_group.startswith("mundane")
+            or m.origin_group.startswith("signal")
+            or m.origin_group.startswith("benign")
+        ]
         if not chats:
             return 1.0
         mundane_count = sum(1 for m in chats if m.is_mundane)
@@ -861,46 +879,209 @@ class IntranetState:
 
 
 _MUNDANE_CHAT_POOL: tuple[tuple[str, str, str], ...] = (
-    ("#sac-office", "AS-P012", "West lot badge reader B2 was sticky after the morning rain; facilities reset the relay."),
-    ("#sac-office", "P004", "Coffee urn on Building A L02 is out of filters again—left a backup box by the pantry sink."),
-    ("#sac-office", "P017", "Anyone claim the gray bike helmet on the Building A coat rack before we move it to lost-and-found?"),
-    ("#sac-office", "P068", "J2 seminar room in Building B frees up at 14:30 if anyone needs a quiet whiteboard."),
-    ("#general", "AS-P007", "Routine Brightquill desktop client patch rolls out tonight at 21:00 PT; no restart required."),
-    ("#general", "AS-P014", "Reminder to tag Q1 project folders with canonical retention codes before Friday."),
-    ("#general", "P011", "Foundry/Willow brown-bag on sensor drift lessons stays on Thursday at noon PT."),
-    ("#general", "P025", "Bedford sample shipment arrived intact; thanks to shipping desk for the dry-ice turnaround."),
-    ("#atlas-delivery", "P020", "Pinned the updated schema checklist for Atlas Meridian v2.4 release notes."),
-    ("#atlas-delivery", "P015", "Adjusted table contrast in dark mode so field operators can read exception flags in glare."),
-    ("#atlas-delivery", "P005", "Flaky pagination test on staging was a timezone boundary at 00:00Z—patch merged."),
-    ("#atlas-delivery", "P004", "Client UAT sign-off call moved 15 minutes later so their plant lead can join after shift change."),
-    ("#foundry-ops", "P007", "Field telemetry replay for the pump-curve fixture passed qualification on second run."),
-    ("#foundry-ops", "P017", "Cleaned up three duplicate alert thresholds in the Foundry reconciliation worker."),
-    ("#foundry-ops", "P006", "Left margin notes on the confidence-interval wording—math holds once sample n>=30."),
-    ("#foundry-ops", "P002", "Keep the ingestion adapter stateless so replay hashes don't depend on worker thread order."),
-    ("#aru-dispatch", "P036", "Wamsutter interchange window confirmed for 06:40 MT; crew rest clock looks clean."),
-    ("#aru-dispatch", "P040", "Taylor transload bay 3 hopper scale calibrated within tolerance this morning."),
-    ("#aru-dispatch", "P041", "I-80 wind advisory east of Rawlins—holding high-profile flatbed dispatch two hours."),
-    ("#aru-dispatch", "P042", "Rawlins warehouse cycle count matched bin cards 100% on pallet row C."),
-    ("#aru-dispatch", "P038", "Locomotive 402 traction-motor inspection finished; cleared for morning Taylor switching."),
-    ("#aru-dispatch", "P037", "Ballast tamper cleared East Materials team track ahead of schedule; slow order lifted."),
+    (
+        "#sac-office",
+        "AS-P012",
+        "West lot badge reader B2 was sticky after the morning rain; facilities reset the relay.",
+    ),
+    (
+        "#sac-office",
+        "P004",
+        "Coffee urn on Building A L02 is out of filters again—left a backup box by the "
+        "pantry sink.",
+    ),
+    (
+        "#sac-office",
+        "P017",
+        "Anyone claim the gray bike helmet on the Building A coat rack before we move it "
+        "to lost-and-found?",
+    ),
+    (
+        "#sac-office",
+        "P068",
+        "J2 seminar room in Building B frees up at 14:30 if anyone needs a quiet whiteboard.",
+    ),
+    (
+        "#general",
+        "AS-P007",
+        "Routine Brightquill desktop client patch rolls out tonight at 21:00 PT; no "
+        "restart required.",
+    ),
+    (
+        "#general",
+        "AS-P014",
+        "Reminder to tag Q1 project folders with canonical retention codes before Friday.",
+    ),
+    (
+        "#general",
+        "P011",
+        "Foundry/Willow brown-bag on sensor drift lessons stays on Thursday at noon PT.",
+    ),
+    (
+        "#general",
+        "P025",
+        "Bedford sample shipment arrived intact; thanks to shipping desk for the dry-ice "
+        "turnaround.",
+    ),
+    (
+        "#atlas-delivery",
+        "P020",
+        "Pinned the updated schema checklist for Atlas Meridian v2.4 release notes.",
+    ),
+    (
+        "#atlas-delivery",
+        "P015",
+        "Adjusted table contrast in dark mode so field operators can read exception "
+        "flags in glare.",
+    ),
+    (
+        "#atlas-delivery",
+        "P005",
+        "Flaky pagination test on staging was a timezone boundary at 00:00Z—patch merged.",
+    ),
+    (
+        "#atlas-delivery",
+        "P004",
+        "Client UAT sign-off call moved 15 minutes later so their plant lead can join "
+        "after shift change.",
+    ),
+    (
+        "#foundry-ops",
+        "P007",
+        "Field telemetry replay for the pump-curve fixture passed qualification on second run.",
+    ),
+    (
+        "#foundry-ops",
+        "P017",
+        "Cleaned up three duplicate alert thresholds in the Foundry reconciliation worker.",
+    ),
+    (
+        "#foundry-ops",
+        "P006",
+        "Left margin notes on the confidence-interval wording—math holds once sample n>=30.",
+    ),
+    (
+        "#foundry-ops",
+        "P002",
+        "Keep the ingestion adapter stateless so replay hashes don't depend on worker "
+        "thread order.",
+    ),
+    (
+        "#aru-dispatch",
+        "P036",
+        "Wamsutter interchange window confirmed for 06:40 MT; crew rest clock looks clean.",
+    ),
+    (
+        "#aru-dispatch",
+        "P040",
+        "Taylor transload bay 3 hopper scale calibrated within tolerance this morning.",
+    ),
+    (
+        "#aru-dispatch",
+        "P041",
+        "I-80 wind advisory east of Rawlins—holding high-profile flatbed dispatch two hours.",
+    ),
+    (
+        "#aru-dispatch",
+        "P042",
+        "Rawlins warehouse cycle count matched bin cards 100% on pallet row C.",
+    ),
+    (
+        "#aru-dispatch",
+        "P038",
+        "Locomotive 402 traction-motor inspection finished; cleared for morning Taylor switching.",
+    ),
+    (
+        "#aru-dispatch",
+        "P037",
+        "Ballast tamper cleared East Materials team track ahead of schedule; slow order lifted.",
+    ),
     ("#aru-dispatch", "P039", "Monthly FRA radio test logs uploaded to the Taylor safety binder."),
-    ("#advisory-bench", "AS-P010", "Client steering deck needs plain-English baseline tables—drop the internal acronyms."),
-    ("#advisory-bench", "P066", "Value Office baseline check on maintenance downtime finished without adjustment."),
-    ("#advisory-bench", "P065", "Updated external-source citation template in Pinakes so page anchors stay consistent."),
-    ("#willow-lab", "P012", "Thermocouple harness #4 survived the cold-soak chamber overnight with zero packet loss."),
-    ("#willow-lab", "P013", "Proxy-signal residuals look much cleaner after stripping 60Hz line harmonics."),
-    ("#willow-lab", "P014", "CNC mill collet replacement arrived; bracket tolerances back under 0.03 mm."),
-    ("#willow-lab", "P016", "RF shielding gasket on the enclosure cut noise floor by 6 dB in bench sweep."),
+    (
+        "#advisory-bench",
+        "AS-P010",
+        "Client steering deck needs plain-English baseline tables—drop the internal acronyms.",
+    ),
+    (
+        "#advisory-bench",
+        "P066",
+        "Value Office baseline check on maintenance downtime finished without adjustment.",
+    ),
+    (
+        "#advisory-bench",
+        "P065",
+        "Updated external-source citation template in Pinakes so page anchors stay consistent.",
+    ),
+    (
+        "#willow-lab",
+        "P012",
+        "Thermocouple harness #4 survived the cold-soak chamber overnight with zero packet loss.",
+    ),
+    (
+        "#willow-lab",
+        "P013",
+        "Proxy-signal residuals look much cleaner after stripping 60Hz line harmonics.",
+    ),
+    (
+        "#willow-lab",
+        "P014",
+        "CNC mill collet replacement arrived; bracket tolerances back under 0.03 mm.",
+    ),
+    (
+        "#willow-lab",
+        "P016",
+        "RF shielding gasket on the enclosure cut noise floor by 6 dB in bench sweep.",
+    ),
     ("#willow-lab", "P019", "Logged run #18 calibration curves into the shared Willow notebook."),
-    ("#willow-lab", "P018", "Swapping afternoon lab watch with Layla so I can catch the dentist before 17:00."),
-    ("#aru-dispatch", "P033", "Swap approved for Friday evening yard clerk shift—thanks for covering the school basketball game."),
-    ("#sac-office", "AS-P015", "Annual fire-warden floor walk in Building A took twelve minutes; all stairwell doors latched."),
-    ("#general", "P026", "Posted two photos from the core-logging bench in Bedford—cleanest rare-earth seam all quarter."),
-    ("#general", "P027", "Filter-press cloth change cut wash-water recycle time by nine minutes per batch."),
-    ("#general", "P028", "Material genealogy hash chain verified across all twelve Bedford reagent drums."),
-    ("#aru-dispatch", "P032", "Taylor stormwater retention basin inspection logged dry and clear ahead of snowmelt."),
-    ("#aru-dispatch", "P023", "Red Wash reagent receiving bay gate latch lubricated; morning truck cleared in 14 mins."),
-    ("#town-hall-live", "AS-P007", "Audio check for next week's all-staff stream passed from both Sacramento and Taylor rooms."),
+    (
+        "#willow-lab",
+        "P018",
+        "Swapping afternoon lab watch with Layla so I can catch the dentist before 17:00.",
+    ),
+    (
+        "#aru-dispatch",
+        "P033",
+        "Swap approved for Friday evening yard clerk shift—thanks for covering the "
+        "school basketball game.",
+    ),
+    (
+        "#sac-office",
+        "AS-P015",
+        "Annual fire-warden floor walk in Building A took twelve minutes; all stairwell "
+        "doors latched.",
+    ),
+    (
+        "#general",
+        "P026",
+        "Posted two photos from the core-logging bench in Bedford—cleanest rare-earth "
+        "seam all quarter.",
+    ),
+    (
+        "#general",
+        "P027",
+        "Filter-press cloth change cut wash-water recycle time by nine minutes per batch.",
+    ),
+    (
+        "#general",
+        "P028",
+        "Material genealogy hash chain verified across all twelve Bedford reagent drums.",
+    ),
+    (
+        "#aru-dispatch",
+        "P032",
+        "Taylor stormwater retention basin inspection logged dry and clear ahead of snowmelt.",
+    ),
+    (
+        "#aru-dispatch",
+        "P023",
+        "Red Wash reagent receiving bay gate latch lubricated; morning truck cleared in 14 mins.",
+    ),
+    (
+        "#town-hall-live",
+        "AS-P007",
+        "Audio check for next week's all-staff stream passed from both Sacramento and "
+        "Taylor rooms.",
+    ),
 )
 
 
@@ -966,7 +1147,8 @@ def seed_intranet_baseline(
                     edited_at="2026-10-01T18:00:00Z",
                     content=(
                         "Sable Harbor maintains a Continuity Reserve and cross-line redeployment "
-                        "review prior to involuntary role eliminations. Forced stack-ranking quotas "
+                        "review prior to involuntary role eliminations. Forced "
+                        "stack-ranking quotas "
                         "are prohibited."
                     ),
                     change_note="Adopted baseline workforce continuity doctrine",
@@ -986,8 +1168,10 @@ def seed_intranet_baseline(
                     editor_id="AS-P011",
                     edited_at="2027-01-05T17:00:00Z",
                     content=(
-                        "Workdays 1-5: entity controllers lock subledgers (SHI, SHIH, PS, RWH, ARU, BST). "
-                        "Workdays 6-8: consolidated trial-balance tie-out and covenant headroom check."
+                        "Workdays 1-5: entity controllers lock subledgers (SHI, SHIH, "
+                        "PS, RWH, ARU, BST). "
+                        "Workdays 6-8: consolidated trial-balance tie-out and covenant "
+                        "headroom check."
                     ),
                     change_note="2027 close schedule",
                 ),
@@ -1007,7 +1191,8 @@ def seed_intranet_baseline(
                     edited_at="2027-01-14T16:30:00Z",
                     content=(
                         "Annual grant reimbursement requires cross-training coverage sheets and "
-                        "headcount retention verification across Taylor and Rawlins industrial billets."
+                        "headcount retention verification across Taylor and Rawlins "
+                        "industrial billets."
                     ),
                     change_note="Initial 2027 grant filing checklist",
                 ),
@@ -1025,7 +1210,8 @@ def seed_intranet_baseline(
                     rev_id="RUNBOOK-WILLOW-HANDOFF-r1",
                     editor_id="P011",
                     edited_at="2027-01-20T19:00:00Z",
-                    content="Experimental systems require field qualification sign-off before deployment.",
+                    content="Experimental systems require field qualification sign-off before "
+                    "deployment.",
                     change_note="Baseline qualification gate",
                 ),
             ),
@@ -1035,10 +1221,52 @@ def seed_intranet_baseline(
 
     # 3. Seed baseline mundane tickets + AAR
     mundane_tickets = (
-        TicketRecord("HT-101", "atlas_meridian", "ROADMAP_FEATURE", "Add multi-entity filter to evidence drawer", "IN_PROGRESS", "P015", "P005", f"{base_date_prefix}-03T10:00:00Z", f"{base_date_prefix}-12T15:00:00Z"),
-        TicketRecord("HT-102", "foundry_delivery", "OPS_INCIDENT", "Retry idempotency on pump telemetry batch", "DONE", "P017", "P006", f"{base_date_prefix}-04T11:00:00Z", f"{base_date_prefix}-06T17:00:00Z"),
-        TicketRecord("HT-103", "aru_ops", "AAR_REVIEW", "AAR: Wamsutter winter switch heater power dip", "DONE", "P036", "P035", f"{base_date_prefix}-05T09:00:00Z", f"{base_date_prefix}-09T14:00:00Z", aar_summary="Backup propane igniter cleared switch within 22 minutes; zero FRA reportable delay."),
-        TicketRecord("HT-104", "cradle", "ROADMAP_FEATURE", "Extend Bedford reagent genealogy checksum export", "OPEN", "P028", "P025", f"{base_date_prefix}-07T13:00:00Z", f"{base_date_prefix}-10T16:00:00Z"),
+        TicketRecord(
+            "HT-101",
+            "atlas_meridian",
+            "ROADMAP_FEATURE",
+            "Add multi-entity filter to evidence drawer",
+            "IN_PROGRESS",
+            "P015",
+            "P005",
+            f"{base_date_prefix}-03T10:00:00Z",
+            f"{base_date_prefix}-12T15:00:00Z",
+        ),
+        TicketRecord(
+            "HT-102",
+            "foundry_delivery",
+            "OPS_INCIDENT",
+            "Retry idempotency on pump telemetry batch",
+            "DONE",
+            "P017",
+            "P006",
+            f"{base_date_prefix}-04T11:00:00Z",
+            f"{base_date_prefix}-06T17:00:00Z",
+        ),
+        TicketRecord(
+            "HT-103",
+            "aru_ops",
+            "AAR_REVIEW",
+            "AAR: Wamsutter winter switch heater power dip",
+            "DONE",
+            "P036",
+            "P035",
+            f"{base_date_prefix}-05T09:00:00Z",
+            f"{base_date_prefix}-09T14:00:00Z",
+            aar_summary="Backup propane igniter cleared switch within 22 minutes; zero FRA "
+            "reportable delay.",
+        ),
+        TicketRecord(
+            "HT-104",
+            "cradle",
+            "ROADMAP_FEATURE",
+            "Extend Bedford reagent genealogy checksum export",
+            "OPEN",
+            "P028",
+            "P025",
+            f"{base_date_prefix}-07T13:00:00Z",
+            f"{base_date_prefix}-10T16:00:00Z",
+        ),
     )
     for t in mundane_tickets:
         tickets.upsert(t)
@@ -1080,7 +1308,8 @@ def seed_intranet_baseline(
             channel="#atlas-delivery",
             sender=actors["P005"],
             ts=f"{base_date_prefix}-18T17:12:00Z",
-            text="Holding the systems-engineer offer packet another few days while finance finishes the Q2 roll-up.",
+            text="Holding the systems-engineer offer packet another few days while finance "
+            "finishes the Q2 roll-up.",
             fact_ids=("FACT-REQ-FIN-GATE",) if "FACT-REQ-FIN-GATE" in facts else (),
             origin_group="signal_hiring_gate",
             is_mundane=False,
@@ -1089,7 +1318,8 @@ def seed_intranet_baseline(
             channel="#sac-office",
             sender=actors["AS-P012"],
             ts=f"{base_date_prefix}-19T16:05:00Z",
-            text="Architect crew picked up the courtyard phase-2 material boards from Building A conference alcove this morning.",
+            text="Architect crew picked up the courtyard phase-2 material boards from "
+            "Building A conference alcove this morning.",
             fact_ids=("FACT-CAPEX-PAUSE",) if "FACT-CAPEX-PAUSE" in facts else (),
             origin_group="signal_capex_tell",
             is_mundane=False,
@@ -1098,7 +1328,8 @@ def seed_intranet_baseline(
             channel="#willow-lab",
             sender=actors["P014"],
             ts=f"{base_date_prefix}-20T18:40:00Z",
-            text="Heads up—my $185 testing cert renewal and a $1,400 bench cluster request both bounced in Ledgerline for executive sign-off via Erin.",
+            text="Heads up—my $185 testing cert renewal and a $1,400 bench cluster request "
+            "both bounced in Ledgerline for executive sign-off via Erin.",
             fact_ids=("FACT-TE-MICRO-GATE",) if "FACT-TE-MICRO-GATE" in facts else (),
             origin_group="signal_micro_spend",
             is_mundane=False,
@@ -1109,8 +1340,10 @@ def seed_intranet_baseline(
             editor_id="AS-P006",
             edited_at=f"{base_date_prefix}-21T20:15:00Z",
             content=(
-                "Sable Harbor maintains a Continuity Reserve to bridge core repeatable capabilities. "
-                "Continuity review applies to strategic platform capabilities rather than legacy billet definitions."
+                "Sable Harbor maintains a Continuity Reserve to bridge core repeatable "
+                "capabilities. "
+                "Continuity review applies to strategic platform capabilities rather "
+                "than legacy billet definitions."
             ),
             change_note="Clarified capability-vs-billet scope ahead of Q2 planning FAQ",
             fact_ids=("FACT-DOCTRINE-DRIFT",) if "FACT-DOCTRINE-DRIFT" in facts else (),
@@ -1188,7 +1421,8 @@ def seed_intranet_baseline(
                 "ERP-2041",
                 "SHI",
                 "TE_KICKBACK",
-                "Ledgerline T&E policy rule change: cert renewals >$150 and team meals >$35 routed to CFO exception queue.",
+                "Ledgerline T&E policy rule change: cert renewals >$150 and team meals "
+                ">$35 routed to CFO exception queue.",
                 18500,
                 f"{base_date_prefix}-20T15:00:00Z",
                 circle=InformationCircle.ALL_STAFF,
@@ -1200,7 +1434,8 @@ def seed_intranet_baseline(
                 "ERP-2048",
                 "SHI",
                 "AP_HOLD_WINDOW",
-                "Days 24-31 disbursement batch scheduled for post-month-end release; non-critical supplier terms set to Net-60.",
+                "Days 24-31 disbursement batch scheduled for post-month-end release; "
+                "non-critical supplier terms set to Net-60.",
                 42000000,
                 f"{base_date_prefix}-25T17:00:00Z",
                 circle=InformationCircle.LINE_MGMT,
@@ -1212,7 +1447,8 @@ def seed_intranet_baseline(
                 "ERP-2052",
                 "SHI",
                 "GL_ACCRUAL_JE",
-                "GL 6100 / GL 2030 monthly incentive-bonus accrual marked down 45% in Q2 close preview.",
+                "GL 6100 / GL 2030 monthly incentive-bonus accrual marked down 45% in Q2 "
+                "close preview.",
                 -68000000,
                 f"{base_date_prefix}-23T21:00:00Z",
                 circle=InformationCircle.DEAL_PREP_NDA,
@@ -1224,7 +1460,8 @@ def seed_intranet_baseline(
                 "IAM-3012",
                 "SEAT_RECLAIM",
                 "brightquill-enterprise-seats",
-                "Unassigned and low-activity SaaS license true-up sweep initiated 45 days ahead of renewal.",
+                "Unassigned and low-activity SaaS license true-up sweep initiated 45 "
+                "days ahead of renewal.",
                 f"{base_date_prefix}-19T19:00:00Z",
                 circle=InformationCircle.ALL_STAFF,
             )
@@ -1248,7 +1485,8 @@ def seed_intranet_baseline(
                 ("AS-P002", "AS-P003", "AS-P006", "P029"),
                 "CROSS_SITE_BADGE",
                 f"{base_date_prefix}-22T15:30:00Z",
-                "Multi-day executive conference block with cross-site Taylor arrival badge for Nora Ashcombe.",
+                "Multi-day executive conference block with cross-site Taylor arrival "
+                "badge for Nora Ashcombe.",
                 circle=InformationCircle.LINE_MGMT,
                 fact_ids=("FACT-EXEC-ROOM-BLOCK",) if "FACT-EXEC-ROOM-BLOCK" in facts else (),
                 is_mundane=False,
@@ -1288,7 +1526,8 @@ def seed_intranet_baseline(
             channel="#willow-lab",
             sender=actors["P014"],
             ts=f"{base_date_prefix}-19T18:10:00Z",
-            text="Weird—our cloud test sandbox paused this afternoon and asked for re-approval. Anyone know if budgets got frozen?",
+            text="Weird—our cloud test sandbox paused this afternoon and asked for "
+            "re-approval. Anyone know if budgets got frozen?",
             origin_group="benign_sandbox_rumor",
             is_mundane=False,
         )
@@ -1296,7 +1535,8 @@ def seed_intranet_baseline(
             channel="#aru-dispatch",
             sender=actors["P040"],
             ts=f"{base_date_prefix}-20T16:25:00Z",
-            text="Leah just asked every Taylor supervisor for updated cross-training and backup coverage sheets by Friday.",
+            text="Leah just asked every Taylor supervisor for updated cross-training and "
+            "backup coverage sheets by Friday.",
             origin_group="benign_grant_sheet",
             is_mundane=False,
         )
@@ -1305,7 +1545,8 @@ def seed_intranet_baseline(
                 "IAM-1102",
                 "QUARTERLY_KEYSTAVE_AUDIT",
                 "willow-ephemeral-sandboxes",
-                "Scheduled Q1 Keystave IAM entitlement review: idle dev sandboxes auto-paused pending owner click-through; zero budget reduction.",
+                "Scheduled Q1 Keystave IAM entitlement review: idle dev sandboxes "
+                "auto-paused pending owner click-through; zero budget reduction.",
                 f"{base_date_prefix}-19T17:00:00Z",
                 circle=InformationCircle.ALL_STAFF,
                 fact_ids=("FACT-BENIGN-IAM-AUDIT",) if "FACT-BENIGN-IAM-AUDIT" in facts else (),
@@ -1316,7 +1557,8 @@ def seed_intranet_baseline(
                 "HT-155",
                 "aru_ops",
                 "COMPLIANCE_AUDIT",
-                "Collect annual cross-training matrices for Wyoming Workforce Development Grant reimbursement",
+                "Collect annual cross-training matrices for Wyoming Workforce "
+                "Development Grant reimbursement",
                 "IN_PROGRESS",
                 "P033",
                 "P031",
@@ -1357,7 +1599,8 @@ def seed_intranet_baseline(
             channel="#atlas-delivery",
             sender=actors["P020"],
             ts=f"{base_date_prefix}-18T17:30:00Z",
-            text="Pausing non-critical contractor renewals while two Cradle data engineers rotate onto Atlas delivery under Continuity Reserve.",
+            text="Pausing non-critical contractor renewals while two Cradle data engineers "
+            "rotate onto Atlas delivery under Continuity Reserve.",
             fact_ids=("FACT-CONTINUITY-BUFFER",) if "FACT-CONTINUITY-BUFFER" in facts else (),
             origin_group="signal_buffer_redeploy",
             is_mundane=False,
@@ -1371,7 +1614,8 @@ def seed_intranet_baseline(
                 "SH-SITE-0005",
                 "ON_HOLD (FIN-GATE)",
                 f"{base_date_prefix}-18T16:00:00Z",
-                "Natural voluntary attrition absorbed via cross-line Continuity Reserve rotation; zero involuntary reduction.",
+                "Natural voluntary attrition absorbed via cross-line Continuity Reserve "
+                "rotation; zero involuntary reduction.",
                 fact_ids=("FACT-CONTINUITY-BUFFER",) if "FACT-CONTINUITY-BUFFER" in facts else (),
             )
         )

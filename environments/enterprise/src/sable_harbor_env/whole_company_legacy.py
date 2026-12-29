@@ -183,6 +183,7 @@ class WholeCompanyWorld:
             self.flags[op] = True
             return
         _require(self.record is not None, "support not yet known")
+        assert self.record is not None
         if self.flags["reconcile"]:
             _require(op in {"close_review", "close"}, "period frozen for review")
         _require(op == "collect" or not self.flags[op], "already performed")
@@ -308,9 +309,9 @@ class WholeCompanyWorld:
             else:
                 self.status["advisory"] = HELD
         elif op == "collect":
-            due = [c for c in self.claims if c["due"] <= self.tick]
-            _require(bool(due), "no due claim")
-            for c in due:
+            due_claims = [c for c in self.claims if c["due"] <= self.tick]
+            _require(bool(due_claims), "no due claim")
+            for c in due_claims:
                 self._post(c["book"], "cash", "receivable", c["amount"], "collection")
             self.claims = [c for c in self.claims if c["due"] > self.tick]
         elif op == "reconcile":

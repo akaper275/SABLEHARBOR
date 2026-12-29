@@ -388,7 +388,8 @@ class EnterpriseToolEnv:
             base_socio = [
                 _tool_def(
                     "message_colleague",
-                    "Send a 1:1 Brightquill direct message to a colleague mediated by the socio-technical firewall.",
+                    "Send a 1:1 Brightquill direct message to a colleague mediated by "
+                    "the socio-technical firewall.",
                     {
                         "recipient_id": {"type": "string"},
                         "message": {"type": "string"},
@@ -438,7 +439,8 @@ class EnterpriseToolEnv:
                 ),
                 _tool_def(
                     "inspect_wiki",
-                    "List Pinakes Internal Wiki pages or inspect a specific page and revision diff.",
+                    "List Pinakes Internal Wiki pages or inspect a specific page and "
+                    "revision diff.",
                     {
                         "page_id": {"type": "string"},
                         "include_diff": {"type": "boolean"},
@@ -446,7 +448,8 @@ class EnterpriseToolEnv:
                 ),
                 _tool_def(
                     "query_tickets",
-                    "Query HarborTrack work, handoff-runbook, incident, compliance, and AAR tickets.",
+                    "Query HarborTrack work, handoff-runbook, incident, compliance, and "
+                    "AAR tickets.",
                     {
                         "unit_id": {"type": "string"},
                         "kind": {
@@ -467,7 +470,9 @@ class EnterpriseToolEnv:
                 ),
                 _tool_def(
                     "inspect_directory",
-                    "Inspect Tavistock HR roster/requisitions, Ledgerline ERP notices, Keystave IAM notices, FacilityACS events, or observer inbox/calendar.",
+                    "Inspect Tavistock HR roster/requisitions, Ledgerline ERP notices, "
+                    "Keystave IAM notices, FacilityACS events, or observer "
+                    "inbox/calendar.",
                     {
                         "view": {
                             "type": "string",
@@ -486,7 +491,8 @@ class EnterpriseToolEnv:
                 ),
                 _tool_def(
                     "submit_assessment",
-                    "Submit final corroborated assessment (or ABSTAIN_OPEN_UNCERTAIN with clarification questions) and finish.",
+                    "Submit final corroborated assessment (or ABSTAIN_OPEN_UNCERTAIN "
+                    "with clarification questions) and finish.",
                     submit_props,
                     ["regime_assessment", "risk_probability_6m", "cited_evidence_ids"],
                 ),
@@ -496,7 +502,9 @@ class EnterpriseToolEnv:
                     [
                         _tool_def(
                             "inspect_approval_pairs",
-                            "Inspect PO/wire approval-pair concentration, split-PO structuring, zero-PTO streaks, and lapping clearing entries.",
+                            "Inspect PO/wire approval-pair concentration, split-PO "
+                            "structuring, zero-PTO streaks, and lapping clearing "
+                            "entries.",
                             {
                                 "unit_id": {"type": "string"},
                                 "min_amount_cents": {"type": "integer", "minimum": 0},
@@ -505,7 +513,8 @@ class EnterpriseToolEnv:
                         ),
                         _tool_def(
                             "inspect_ethics_hotline",
-                            "Inspect anonymous Speak-Up / Ethics Hotline case intake records (reporter identity masked).",
+                            "Inspect anonymous Speak-Up / Ethics Hotline case intake "
+                            "records (reporter identity masked).",
                             {
                                 "status": {"type": "string"},
                                 "site_id": {"type": "string"},
@@ -513,7 +522,9 @@ class EnterpriseToolEnv:
                         ),
                         _tool_def(
                             "inspect_vendor_risk",
-                            "Inspect outside-in third-party vendor risk telemetry, SOC 2 bridge delays, COI expiries, ACH changes, and BEC spoof alerts.",
+                            "Inspect outside-in third-party vendor risk telemetry, SOC 2 "
+                            "bridge delays, COI expiries, ACH changes, and BEC spoof "
+                            "alerts.",
                             {
                                 "vendor_id": {"type": "string"},
                                 "category": {"type": "string"},
@@ -521,7 +532,8 @@ class EnterpriseToolEnv:
                         ),
                         _tool_def(
                             "inspect_crm_deals",
-                            "Inspect CRM deal pipeline, SE readiness flags, and cross-referenced off-CRM email side letters.",
+                            "Inspect CRM deal pipeline, SE readiness flags, and "
+                            "cross-referenced off-CRM email side letters.",
                             {
                                 "segment": {"type": "string"},
                                 "stage": {"type": "string"},
@@ -529,7 +541,8 @@ class EnterpriseToolEnv:
                         ),
                         _tool_def(
                             "inspect_secops_dlp",
-                            "Inspect SecOps DLP download telemetry, after-hours FacilityACS badge events, and tribal-knowledge wiki cliffs.",
+                            "Inspect SecOps DLP download telemetry, after-hours "
+                            "FacilityACS badge events, and tribal-knowledge wiki cliffs.",
                             {
                                 "actor_id": {"type": "string"},
                                 "severity": {
@@ -632,8 +645,8 @@ class EnterpriseToolEnv:
 
     def _raw_observation(self) -> dict[str, Any]:
         if self.domain == "company":
-            return self.world.observation(self.config.get("role", "controller"))
-        return self.world.observation()
+            return dict(self.world.observation(self.config.get("role", "controller")))
+        return dict(self.world.observation())
 
     def observation(self) -> dict[str, Any]:
         raw = self._raw_observation()
@@ -688,7 +701,7 @@ class EnterpriseToolEnv:
                 for em in [*self.world.evidence_stream, *self.world.operating.emitted_evidence]
             ]
         if self.domain == "sociotechnical":
-            return self.world.list_released_artifacts()
+            return [dict(item) for item in self.world.list_released_artifacts()]
         # company
         obs = self._raw_observation()
         return [
@@ -723,7 +736,7 @@ class EnterpriseToolEnv:
                     return {"ok": True, "artifact": copy.deepcopy(em)}
             return {"ok": False, "error": "artifact not released or unknown"}
         if self.domain == "sociotechnical":
-            return self.world.read_released_artifact(artifact_id)
+            return dict(self.world.read_released_artifact(artifact_id))
         obs = self._raw_observation()
         rec = obs.get("known_records", {}).get(artifact_id)
         if rec is None:
@@ -1045,10 +1058,10 @@ class EnterpriseToolEnv:
                 )
 
             # tpa_examination
-            action_id = self._resolve_tpa_action(name, args)
-            if action_id is None:
+            tpa_action_id = self._resolve_tpa_action(name, args)
+            if tpa_action_id is None:
                 raise ValueError(f"Invalid TPA tool arguments for {name}: {args}")
-            res = self.world.step(action_id)
+            res = self.world.step(tpa_action_id)
             self.step_count += 1
             return self._record_tool(
                 name,

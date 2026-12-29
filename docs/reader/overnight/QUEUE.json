@@ -64,7 +64,6 @@
       "title": "Recover and review Foundry invoice packet",
       "depends_on": [],
       "inputs": [
-        "docs/handoffs/FINANCE_HUMAN_EVIDENCE_COMPLETION.md",
         "docs/finance/READER_EXERCISES.md"
       ],
       "write_scope": [

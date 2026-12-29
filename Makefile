@@ -72,7 +72,7 @@ lint:
 	uv run ruff check .
 
 typecheck:
-	uv run mypy src
+	uv run mypy src environments/enterprise/src/sable_harbor_env
 
 ci: lint typecheck test
 

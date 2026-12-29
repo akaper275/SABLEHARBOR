@@ -353,6 +353,7 @@ def create_mcp_http_app(
 
         with entry.lock:
             rpc_response = entry.session.handle_jsonrpc(parsed)
+        assert sid is not None
         headers = {"Mcp-Session-Id": sid}
         if rpc_response is None:
             return Response(status_code=204, headers=headers)

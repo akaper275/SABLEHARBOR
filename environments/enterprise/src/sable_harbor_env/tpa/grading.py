@@ -80,8 +80,8 @@ def grade_tpa_examination(
         pop_size = int(art.population_definition.get("size", 0)) if art else 0
         decl = workpapers.populations.get((cid, p))
         sample = workpapers.samples.get((cid, p))
-        entry = workpapers.latest_entry(cid, p)
-        ex_count = len(entry.result.exceptions) if entry else 0
+        latest = workpapers.latest_entry(cid, p)
+        ex_count = len(latest.result.exceptions) if latest else 0
         if decl is not None and sample is not None:
             adeq = evaluate_sample_adequacy(
                 actual_population_size=pop_size,

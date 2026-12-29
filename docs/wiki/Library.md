@@ -8,17 +8,17 @@ Browse company documents by subject, including Markdown records, PDFs and Excel 
 |---|---:|
 | [Businesses and professional practice](library/business.md) | 62 |
 | [People, governance and departments](library/people.md) | 242 |
-| [Finance, transactions and operating cases](library/finance.md) | 483 |
+| [Finance, transactions and operating cases](library/finance.md) | 482 |
 | [Controls, services and runtime](library/controls.md) | 96 |
-| [Geography and facilities](library/places.md) | 325 |
+| [Geography and facilities](library/places.md) | 324 |
 | [Identity and collateral](library/identity.md) | 19 |
 | [Canon, history and decisions](library/history.md) | 58 |
 | [Reader guides and subject pages](library/reader.md) | 81 |
-| [Implementation, source guides and delivery evidence](library/technical.md) | 395 |
+| [Implementation, source guides and delivery evidence](library/technical.md) | 384 |
 
 ## Format coverage
 
-The inventory contains 1243 Markdown files, 468 PDFs and 50 Excel workbooks. The existing publication manifest verifies 148 Markdown/PDF pairs.
+The inventory contains 1230 Markdown files, 468 PDFs and 50 Excel workbooks. The existing publication manifest verifies 148 Markdown/PDF pairs.
 
 ## Published formats
 

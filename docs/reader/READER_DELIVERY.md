@@ -3,7 +3,7 @@
 **Decision reference:** owner instructions, September 11, 2026.
 **Base:** `5baa59d6bc6ef21441ff1d787395d06ae2bc9738`.
 **Branch:** `build/universe-reader-experience`.
-**State:** accepted repository reading layer in [PR #128](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/128), merge `4b5b0c0b47692bd65fffcea94b5a4f28abf1346d`. No live GitHub Wiki publication.
+**State:** accepted repository reading layer in [PR #128](https://github.com/akaper275/SABLEHARBOR/pull/128), merge `4b5b0c0b47692bd65fffcea94b5a4f28abf1346d`. No live GitHub Wiki publication.
 
 The implementation and counts below describe that original delivery. Current file counts live in the generated [library](../wiki/Library.md). The [reader continuation](CONTINUATION.md) records later work.
 

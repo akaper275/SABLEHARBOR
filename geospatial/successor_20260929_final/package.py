@@ -29,7 +29,6 @@ SUPPLEMENT_DIRS = (
 SUPPLEMENT_FILES = (
     "docs/canon/GEOGRAPHIC_SYNTHETIC_SCOPE_DISPOSITION_2026-09-29.md",
     "geospatial/docs/PROGRAM_CLOSEOUT_MATRIX.md",
-    "geospatial/docs/NEXT_CHAT_HANDOFF.md",
     "geospatial/engineering_review/COMPENSATED_40_MILE_CANDIDATE.json",
     "geospatial/engineering_review/COMPENSATED_40_MILE_CANDIDATE.geojson",
     "geospatial/successors/RAIL_GEO_107_108_DISPOSITION_2026-09-29.md",

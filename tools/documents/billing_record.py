@@ -19,10 +19,10 @@ HERE = ROOT / "docs/finance/evidence/billing/FF-003-v1"
 SOURCE = ROOT / "docs/finance/evidence/SH-FIN-HUMAN-001/source.json"
 PROPOSAL = ROOT / "docs/finance/evidence/billing-proposal/proposal.json"
 PROTECTED = {
-    "docs/finance/evidence/billing-proposal/manifest.json": "525792732c77ba0f08f0b1091251d8c25804b454ccca5341b11ae5a5e8748807",
+    "docs/finance/evidence/billing-proposal/manifest.json": "cf025981e11837e9cf0067c0b1a586520b614ebd676f6a7bf1d02aafb7925dfb",
     str(PROPOSAL.relative_to(ROOT)): "23d8d6080ad296468d6b649eda55593d49c33cde0e6b038343ce11e4973e23f8",
     str(SOURCE.relative_to(ROOT)): "c4833cfc6f28db6cd3edcae761b0e2d8f463a20de79f1d6fd5b0c517f8f829b7",
-    "docs/finance/evidence/billing-proposal/README.md": "059ce8e77ff8b47c7d5f768f994bfb73525fb4dedf7c3e47e3fd87f656e01b73",
+    "docs/finance/evidence/billing-proposal/README.md": "7d4fab40dcf850b6110fa0226651638342e10cb55d7e149f56a1c1bb74e652d6",
 }
 JOURNAL_FIELDS = ("journal_id", "period", "entity", "account", "debit_usd", "credit_usd")
 ARTIFACTS = ("INVOICE.md", "invoice.pdf", "billing.xlsx", "journal.csv",

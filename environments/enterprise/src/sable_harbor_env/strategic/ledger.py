@@ -5,6 +5,7 @@ from __future__ import annotations
 import calendar
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from datetime import date as CalendarDate
 from decimal import Decimal
 from functools import cache
 
@@ -19,13 +20,13 @@ def cents(d: Decimal) -> Decimal:
 # --- calendar ----------------------------------------------------------------
 
 
-def month_key(d: date) -> str:
+def month_key(d: CalendarDate) -> str:
     return f"{d.year:04d}-{d.month:02d}"
 
 
-def month_end(key: str) -> date:
+def month_end(key: str) -> CalendarDate:
     y, m = map(int, key.split("-"))
-    return date(y, m, calendar.monthrange(y, m)[1])
+    return CalendarDate(y, m, calendar.monthrange(y, m)[1])
 
 
 def next_month(key: str, n: int = 1) -> str:
@@ -156,8 +157,8 @@ class Journal:
     journal_id: str
     entity_id: str
     period: str
-    date: date
-    recorded_at: date
+    date: CalendarDate
+    recorded_at: CalendarDate
     event_id: str
     lines: tuple[Line, ...]
     memo: str = ""

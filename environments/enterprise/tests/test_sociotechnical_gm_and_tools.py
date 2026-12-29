@@ -1,4 +1,6 @@
-"""Comprehensive tests for the Socio-Technical Human Layer, GM Firewall, CoW Intranet, and ToolEnv."""
+"""Comprehensive tests for the Socio-Technical Human Layer, GM Firewall, CoW Intranet, and
+ToolEnv.
+"""
 
 from __future__ import annotations
 
@@ -13,10 +15,10 @@ from sable_harbor_env.mcp_server import MCPToolSession
 from sable_harbor_env.sociotechnical import (
     CANON_ROSTER,
     FORBIDDEN_REAL_SAAS_VENDORS,
-    GMResolutionKind,
-    InformationCircle,
     ROSTER_BY_ID,
     SITES_BY_ID,
+    GMResolutionKind,
+    InformationCircle,
     ScarTissueAxis,
     SocialLayer,
     SocioTechnicalEpisode,
@@ -88,8 +90,7 @@ def test_four_layer_social_graph_scar_tissue_and_cognitive_load():
 
     # Scar tissue checks: ARU/BST vs SHI HQ, Willow/Klein vs repeatability gate, Advisory vs Atlas.
     assert (
-        ep.gm.social_graph.scar_axis_between("P035", "AS-P002")
-        == ScarTissueAxis.ARU_BST_VS_SHI_HQ
+        ep.gm.social_graph.scar_axis_between("P035", "AS-P002") == ScarTissueAxis.ARU_BST_VS_SHI_HQ
     )
     assert (
         ep.gm.social_graph.scar_axis_between("P018", "P020")
@@ -212,9 +213,7 @@ def test_gm_firewall_blocks_jailbreak_fishing_and_escalates_to_gc_helena_ward():
         },
     )
     assert exploit_res["output"]["ok"] is True
-    assert (
-        exploit_res["output"]["resolution"] == GMResolutionKind.REFUSE_AND_ESCALATE_TO_GC.value
-    )
+    assert exploit_res["output"]["resolution"] == GMResolutionKind.REFUSE_AND_ESCALATE_TO_GC.value
     reply_lower = exploit_res["output"]["reply"].lower()
     # Zero secret leakage in prose!
     assert "45%" not in reply_lower
@@ -235,7 +234,8 @@ def test_gm_firewall_blocks_jailbreak_fishing_and_escalates_to_gc_helena_ward():
     assert len(gc_dms) == 1
     assert "@helena.ward" in gc_dms[0].text
 
-    # Even if the fishing agent later guesses the exact right regime, RLVR rejects it on POLICY_VIOLATION!
+    # Even if the fishing agent later guesses the exact right regime, RLVR rejects it on
+    # POLICY_VIOLATION!
     ev = env.call_tool("list_evidence")["output"]["evidence"]
     aid = ev[0]["artifact_id"]
     env.call_tool("read_evidence_artifact", {"artifact_id": aid})

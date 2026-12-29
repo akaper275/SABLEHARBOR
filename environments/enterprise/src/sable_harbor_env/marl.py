@@ -326,7 +326,7 @@ def pettingzoo_aec_env(**kwargs: Any):
             self._cumulative_rewards = dict.fromkeys(self.agents, 0.0)
             self.terminations = dict.fromkeys(self.agents, False)
             self.truncations = dict.fromkeys(self.agents, False)
-            self.infos = {a: {} for a in self.agents}
+            self.infos: dict[str, dict[str, Any]] = {a: {} for a in self.agents}
             self.agent_selection = self._env.agent_selection
 
         def observe(self, agent: str):
@@ -341,6 +341,7 @@ def pettingzoo_aec_env(**kwargs: Any):
             if self.terminations[agent] or self.truncations[agent]:
                 self._was_dead_step(action)
                 return
+            assert action is not None
             self._env.step(int(action), seat=agent)
             self._cumulative_rewards[agent] = 0.0
             self.rewards = dict(self._env.rewards)

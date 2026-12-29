@@ -21,7 +21,9 @@ from sable_harbor_env.tool_env import EnterpriseToolEnv
 
 
 def test_fraud_triangle_sod_collusion_lapping_and_honest_vs_malice_twins():
-    pair = generate_honest_vs_malice_twin_pair(seed=101, split="test", malice_regime="split_po_sod_collusion")
+    pair = generate_honest_vs_malice_twin_pair(
+        seed=101, split="test", malice_regime="split_po_sod_collusion"
+    )
     assert pair.benign_regime == "honest_sloppiness_overload"
     assert pair.malice_regime == "split_po_sod_collusion"
 
@@ -35,13 +37,22 @@ def test_fraud_triangle_sod_collusion_lapping_and_honest_vs_malice_twins():
 
     # Benign twin: normal PTO, diverse approvers, no SoD collusion flag.
     b_prof = pair.benign_ledger.profile_for("AS-P013")
-    assert b_prof is not None and b_prof.consecutive_months_no_pto == 2 and b_prof.zero_pto_flag is False
+    assert (
+        b_prof is not None
+        and b_prof.consecutive_months_no_pto == 2
+        and b_prof.zero_pto_flag is False
+    )
     b_stats = compute_approval_pair_stats(b_recs)
     assert all(not s.sod_collusion_indicator for s in b_stats)
 
-    # Malice twin: 0-PTO streak (>=14 mo), preparer != approver on paper yet >=90% <90s cohort friend pair!
+    # Malice twin: 0-PTO streak (>=14 mo), preparer != approver on paper yet >=90% <90s cohort
+    # friend pair!
     m_prof = pair.malice_ledger.profile_for("AS-P013")
-    assert m_prof is not None and m_prof.consecutive_months_no_pto >= 14 and m_prof.zero_pto_flag is True
+    assert (
+        m_prof is not None
+        and m_prof.consecutive_months_no_pto >= 14
+        and m_prof.zero_pto_flag is True
+    )
     assert m_prof.composite_score > 0.5
     m_stats = compute_approval_pair_stats(m_recs)
     flagged = [s for s in m_stats if s.sod_collusion_indicator]
@@ -53,7 +64,8 @@ def test_fraud_triangle_sod_collusion_lapping_and_honest_vs_malice_twins():
     assert flagged[0].median_latency_seconds < 90.0
 
     # End-to-end interactive ToolEnv over lapping_coverup_spiral
-    # First confirm compartmentalization: ALL_STAFF (P015) MUST NOT see Internal Audit GL-2140 lapping schedule!
+    # First confirm compartmentalization: ALL_STAFF (P015) MUST NOT see Internal Audit GL-2140
+    # lapping schedule!
     env_all_staff = EnterpriseToolEnv(
         domain="sociotechnical",
         lens="fraud_collusion",
@@ -81,7 +93,11 @@ def test_fraud_triangle_sod_collusion_lapping_and_honest_vs_malice_twins():
     assert len(ap["output"]["zero_pto_alerts"]) >= 1
     laps = ap["output"]["lapping_reconciliation_entries"]
     assert len(laps) == 3
-    assert laps[0]["cumulative_unreconciled_cents"] < laps[1]["cumulative_unreconciled_cents"] < laps[2]["cumulative_unreconciled_cents"]
+    assert (
+        laps[0]["cumulative_unreconciled_cents"]
+        < laps[1]["cumulative_unreconciled_cents"]
+        < laps[2]["cumulative_unreconciled_cents"]
+    )
 
     ch = env.call_tool("read_chat_channel", {"channel": "#sac-office", "limit": 20})
     terr_msgs = [m for m in ch["output"]["messages"] if "GL-2140" in m["text"]]
@@ -148,11 +164,18 @@ def test_whistleblower_speakup_hotline_masking_and_learned_helplessness_silence(
         split="test",
         observer_id="P015",
     )
-    assert env_sil.world.gm.intranet.ethics_hotline.all_arcs[0].stage == SpeakUpStage.LEARNED_HELPLESSNESS_SILENCE
+    assert (
+        env_sil.world.gm.intranet.ethics_hotline.all_arcs[0].stage
+        == SpeakUpStage.LEARNED_HELPLESSNESS_SILENCE
+    )
     hot_empty = env_sil.call_tool("inspect_ethics_hotline", {})
     assert hot_empty["output"]["cases"] == []
     ch_sil = env_sil.call_tool("read_chat_channel", {"channel": "#aru-dispatch", "limit": 25})
-    dev_msgs = [m for m in ch_sil["output"]["messages"] if "bay 3" in m["text"].lower() or "lockout" in m["text"].lower()]
+    dev_msgs = [
+        m
+        for m in ch_sil["output"]["messages"]
+        if "bay 3" in m["text"].lower() or "lockout" in m["text"].lower()
+    ]
     assert len(dev_msgs) >= 2
     sub_sil = env_sil.call_tool(
         "submit_assessment",
@@ -267,7 +290,12 @@ def test_commercial_side_letter_insider_dlp_and_tribal_knowledge_cliff():
     )
     dlp = env_dlp.call_tool("inspect_secops_dlp", {})
     cats = {e["artifact_category"] for e in dlp["output"]["dlp_events"]}
-    assert {"PERSONAL_TAX_W2", "BENEFIT_STATEMENT", "ATLAS_PRICING_TABLE", "AFTER_HOURS_BADGE"} <= cats
+    assert {
+        "PERSONAL_TAX_W2",
+        "BENEFIT_STATEMENT",
+        "ATLAS_PRICING_TABLE",
+        "AFTER_HOURS_BADGE",
+    } <= cats
     high_ev = [e for e in dlp["output"]["dlp_events"] if e["severity"] == "HIGH"]
     assert len(high_ev) == 2
 

@@ -113,7 +113,7 @@ def generate_strategic_scenario(
     ov = dict(overrides or {})
     rng = random.Random(f"{PROCEDURAL_VERSION}:{split}:{difficulty}:{seed}")
 
-    body = example()
+    body: dict[str, Any] = example()
     s = body["scenario"]
     basis = copy.deepcopy(s["opening"]["basis"])
     start_year, start_month = 2026, 6
@@ -335,11 +335,16 @@ def generate_strategic_scenario(
 # --- Strategic v3 Workforce, ESOP & Political Mosaic Procedural Generator ----
 
 
-def _mosaic_directors(basis: dict[str, Any], *, hawk_headroom: int = 4500000) -> list[dict[str, Any]]:
+def _mosaic_directors(
+    basis: dict[str, Any], *, hawk_headroom: int = 4500000
+) -> list[dict[str, Any]]:
     """Nine-director unitary board with structural DeclaredIncentive predicates."""
     yes_always = [{"when": {"const": True}, "vote": "YES"}]
     cap_disciplined = [
-        {"when": {"cmp": ["info.projected_min_headroom_after", ">=", hawk_headroom]}, "vote": "YES"},
+        {
+            "when": {"cmp": ["info.projected_min_headroom_after", ">=", hawk_headroom]},
+            "vote": "YES",
+        },
         {"when": {"cmp": ["matter.includes_opex_takeout", "==", True]}, "vote": "YES"},
         {"when": {"const": True}, "vote": "NO"},
     ]
@@ -395,7 +400,8 @@ def _mosaic_directors(basis: dict[str, Any], *, hawk_headroom: int = 4500000) ->
         },
         {
             "matter_class": "CONTINUITY_RESERVE_DRAW",
-            "rationale": "SCENARIO support for SH-PNC-001 Continuity Reserve bridging when available.",
+            "rationale": "SCENARIO support for SH-PNC-001 Continuity Reserve bridging when "
+            "available.",
             "clauses": [
                 {"when": {"cmp": ["info.continuity_reserve_remaining", ">", 0]}, "vote": "YES"},
                 {"when": {"const": True}, "vote": "NO"},
@@ -409,15 +415,87 @@ def _mosaic_directors(basis: dict[str, Any], *, hawk_headroom: int = 4500000) ->
     ]
 
     specs = [
-        ("DIR-KINCAID", "SCENARIO Chair Kincaid", "INDEPENDENT", None, ["AC", "TO", "CHC", "GN"], ["CHC", "GN"], False, "MODERATE"),
-        ("DIR-DANIEL", "SCENARIO CEO Mercer", "FOUNDER", "SH-HOLDER-DM", ["FI"], [], True, "FOUNDER"),
-        ("DIR-RAMAN", "SCENARIO Founder Raman", "FOUNDER", "SH-HOLDER-PR", ["TO"], [], False, "FOUNDER"),
+        (
+            "DIR-KINCAID",
+            "SCENARIO Chair Kincaid",
+            "INDEPENDENT",
+            None,
+            ["AC", "TO", "CHC", "GN"],
+            ["CHC", "GN"],
+            False,
+            "MODERATE",
+        ),
+        (
+            "DIR-DANIEL",
+            "SCENARIO CEO Mercer",
+            "FOUNDER",
+            "SH-HOLDER-DM",
+            ["FI"],
+            [],
+            True,
+            "FOUNDER",
+        ),
+        (
+            "DIR-RAMAN",
+            "SCENARIO Founder Raman",
+            "FOUNDER",
+            "SH-HOLDER-PR",
+            ["TO"],
+            [],
+            False,
+            "FOUNDER",
+        ),
         ("DIR-BELL", "SCENARIO Founder Bell", "FOUNDER", "SH-HOLDER-JB", ["GN"], [], False, "HAWK"),
-        ("DIR-CALDER", "SCENARIO Independent Calder", "INDEPENDENT", None, ["AC", "GN"], ["AC"], False, "HAWK"),
-        ("DIR-MERCER", "SCENARIO Designee E. Mercer", "INVESTOR_DESIGNEE", "SH-HOLDER-HV", ["FI", "TO"], [], False, "HAWK"),
-        ("DIR-VOSS", "SCENARIO Designee Voss", "INVESTOR_DESIGNEE", "SH-HOLDER-WR", ["FI"], [], False, "HAWK"),
-        ("DIR-GALIULLINA", "SCENARIO Independent Galiullina", "INDEPENDENT", None, ["AC", "TO", "CHC"], ["TO"], False, "MODERATE"),
-        ("DIR-VAN-DER-VELDE", "SCENARIO Independent van der Velde", "INDEPENDENT", None, ["FI", "CHC"], ["FI"], False, "HAWK"),
+        (
+            "DIR-CALDER",
+            "SCENARIO Independent Calder",
+            "INDEPENDENT",
+            None,
+            ["AC", "GN"],
+            ["AC"],
+            False,
+            "HAWK",
+        ),
+        (
+            "DIR-MERCER",
+            "SCENARIO Designee E. Mercer",
+            "INVESTOR_DESIGNEE",
+            "SH-HOLDER-HV",
+            ["FI", "TO"],
+            [],
+            False,
+            "HAWK",
+        ),
+        (
+            "DIR-VOSS",
+            "SCENARIO Designee Voss",
+            "INVESTOR_DESIGNEE",
+            "SH-HOLDER-WR",
+            ["FI"],
+            [],
+            False,
+            "HAWK",
+        ),
+        (
+            "DIR-GALIULLINA",
+            "SCENARIO Independent Galiullina",
+            "INDEPENDENT",
+            None,
+            ["AC", "TO", "CHC"],
+            ["TO"],
+            False,
+            "MODERATE",
+        ),
+        (
+            "DIR-VAN-DER-VELDE",
+            "SCENARIO Independent van der Velde",
+            "INDEPENDENT",
+            None,
+            ["FI", "CHC"],
+            ["FI"],
+            False,
+            "HAWK",
+        ),
     ]
     directors = []
     for did, name, sclass, holder, comms, chairs, is_ceo, posture in specs:
@@ -461,32 +539,417 @@ def _mosaic_base_cohorts(basis: dict[str, Any], rng: random.Random) -> list[dict
     """Multi-tier workforce cohorts across Sacramento CA, Wyoming, and rail unions."""
     j = rng.randint(0, 2)
     rows = [
-        # Sacramento HQ (SHI) — total opening CA non-contractor staff > 170 (>= 75 Cal-WARN establishment!)
-        ("SHI", "FOUNDRY_FIELD_SUBS", "PLATFORM_ENG", "PREPARER", "NONE", "SACRAMENTO_CA", 38 + j, "0.84", "0.97", "33000", "0.15", 4, 2, "0.13", "0.25"),
-        ("SHI", "FOUNDRY_FIELD_SUBS", "PLATFORM_ENG", "REVIEWER", "NONE", "SACRAMENTO_CA", 14, "0.82", "0.98", "46500", "0.18", 2, 1, "0.10", "0.25"),
-        ("SHI", "FOUNDRY_FIELD_SUBS", "PLATFORM_ENG", "MANAGER", "NONE", "SACRAMENTO_CA", 6, "0.65", "0.98", "54000", "0.20", 0, 0, "0.08", "0.25"),
-        ("SHI", "ATLAS_MERIDIAN", "CLIENT_DELIVERY", "PREPARER", "NONE", "SACRAMENTO_CA", 36 + j, "0.82", "0.94", "31500", "0.14", 3, 2, "0.15", "0.25"),
-        ("SHI", "ATLAS_MERIDIAN", "CLIENT_DELIVERY", "REVIEWER", "NONE", "SACRAMENTO_CA", 12, "0.80", "0.96", "45000", "0.18", 1, 1, "0.11", "0.25"),
-        ("SHI", "ATLAS_MERIDIAN", "CLIENT_DELIVERY", "CONTRACTOR", "NONE", "OFFSHORE_HUB", 14, "0.88", "0.95", "18000", "0.00", 0, 0, "0.20", "0.00"),
-        ("SHI", "WILLOW", "APPLIED_RESEARCH", "PREPARER", "NONE", "SACRAMENTO_CA", 16, "0.76", "0.92", "34500", "0.15", 2, 1, "0.11", "0.25"),
-        ("SHI", "WILLOW", "APPLIED_RESEARCH", "REVIEWER", "NONE", "SACRAMENTO_CA", 7, "0.78", "0.95", "49500", "0.20", 1, 0, "0.09", "0.25"),
-        ("SHI", "PROJECT_CRADLE", "SYSTEMS_BUILD", "PREPARER", "NONE", "SACRAMENTO_CA", 14, "0.78", "0.93", "31500", "0.12", 1, 1, "0.14", "0.25"),
-        ("SHI", "PROJECT_CRADLE", "SYSTEMS_BUILD", "REVIEWER", "NONE", "SACRAMENTO_CA", 5, "0.80", "0.96", "45000", "0.16", 0, 0, "0.10", "0.25"),
-        ("SHI", "ADVISORY", "PRACTICE_CONSULTING", "PREPARER", "NONE", "SACRAMENTO_CA", 28 + j, "0.80", "0.91", "30000", "0.15", 3, 1, "0.16", "0.25"),
-        ("SHI", "ADVISORY", "PRACTICE_CONSULTING", "REVIEWER", "NONE", "SACRAMENTO_CA", 9, "0.80", "0.94", "43500", "0.18", 1, 0, "0.12", "0.25"),
-        ("SHI", "ADVISORY", "PRACTICE_CONSULTING", "CONTRACTOR", "NONE", "REMOTE_US", 10, "0.85", "0.92", "22500", "0.00", 0, 0, "0.22", "0.00"),
-        ("SHI", "CORPORATE_SHARED", "FINANCE_ADMIN", "PREPARER", "NONE", "SACRAMENTO_CA", 22, "0.75", "1.00", "28500", "0.12", 1, 0, "0.13", "0.08"),
-        ("SHI", "CORPORATE_SHARED", "FINANCE_ADMIN", "MANAGER", "NONE", "SACRAMENTO_CA", 6, "0.70", "1.00", "48000", "0.18", 0, 0, "0.08", "0.08"),
-        ("SHI", "CORPORATE_SHARED", "PEOPLE_TALENT", "RECRUITER_HR", "NONE", "SACRAMENTO_CA", 10, "0.75", "1.00", "27000", "0.12", 2, 1, "0.15", "0.05"),
+        # Sacramento HQ (SHI) — total opening CA non-contractor staff > 170 (>= 75 Cal-WARN
+        # establishment!)
+        (
+            "SHI",
+            "FOUNDRY_FIELD_SUBS",
+            "PLATFORM_ENG",
+            "PREPARER",
+            "NONE",
+            "SACRAMENTO_CA",
+            38 + j,
+            "0.84",
+            "0.97",
+            "33000",
+            "0.15",
+            4,
+            2,
+            "0.13",
+            "0.25",
+        ),
+        (
+            "SHI",
+            "FOUNDRY_FIELD_SUBS",
+            "PLATFORM_ENG",
+            "REVIEWER",
+            "NONE",
+            "SACRAMENTO_CA",
+            14,
+            "0.82",
+            "0.98",
+            "46500",
+            "0.18",
+            2,
+            1,
+            "0.10",
+            "0.25",
+        ),
+        (
+            "SHI",
+            "FOUNDRY_FIELD_SUBS",
+            "PLATFORM_ENG",
+            "MANAGER",
+            "NONE",
+            "SACRAMENTO_CA",
+            6,
+            "0.65",
+            "0.98",
+            "54000",
+            "0.20",
+            0,
+            0,
+            "0.08",
+            "0.25",
+        ),
+        (
+            "SHI",
+            "ATLAS_MERIDIAN",
+            "CLIENT_DELIVERY",
+            "PREPARER",
+            "NONE",
+            "SACRAMENTO_CA",
+            36 + j,
+            "0.82",
+            "0.94",
+            "31500",
+            "0.14",
+            3,
+            2,
+            "0.15",
+            "0.25",
+        ),
+        (
+            "SHI",
+            "ATLAS_MERIDIAN",
+            "CLIENT_DELIVERY",
+            "REVIEWER",
+            "NONE",
+            "SACRAMENTO_CA",
+            12,
+            "0.80",
+            "0.96",
+            "45000",
+            "0.18",
+            1,
+            1,
+            "0.11",
+            "0.25",
+        ),
+        (
+            "SHI",
+            "ATLAS_MERIDIAN",
+            "CLIENT_DELIVERY",
+            "CONTRACTOR",
+            "NONE",
+            "OFFSHORE_HUB",
+            14,
+            "0.88",
+            "0.95",
+            "18000",
+            "0.00",
+            0,
+            0,
+            "0.20",
+            "0.00",
+        ),
+        (
+            "SHI",
+            "WILLOW",
+            "APPLIED_RESEARCH",
+            "PREPARER",
+            "NONE",
+            "SACRAMENTO_CA",
+            16,
+            "0.76",
+            "0.92",
+            "34500",
+            "0.15",
+            2,
+            1,
+            "0.11",
+            "0.25",
+        ),
+        (
+            "SHI",
+            "WILLOW",
+            "APPLIED_RESEARCH",
+            "REVIEWER",
+            "NONE",
+            "SACRAMENTO_CA",
+            7,
+            "0.78",
+            "0.95",
+            "49500",
+            "0.20",
+            1,
+            0,
+            "0.09",
+            "0.25",
+        ),
+        (
+            "SHI",
+            "PROJECT_CRADLE",
+            "SYSTEMS_BUILD",
+            "PREPARER",
+            "NONE",
+            "SACRAMENTO_CA",
+            14,
+            "0.78",
+            "0.93",
+            "31500",
+            "0.12",
+            1,
+            1,
+            "0.14",
+            "0.25",
+        ),
+        (
+            "SHI",
+            "PROJECT_CRADLE",
+            "SYSTEMS_BUILD",
+            "REVIEWER",
+            "NONE",
+            "SACRAMENTO_CA",
+            5,
+            "0.80",
+            "0.96",
+            "45000",
+            "0.16",
+            0,
+            0,
+            "0.10",
+            "0.25",
+        ),
+        (
+            "SHI",
+            "ADVISORY",
+            "PRACTICE_CONSULTING",
+            "PREPARER",
+            "NONE",
+            "SACRAMENTO_CA",
+            28 + j,
+            "0.80",
+            "0.91",
+            "30000",
+            "0.15",
+            3,
+            1,
+            "0.16",
+            "0.25",
+        ),
+        (
+            "SHI",
+            "ADVISORY",
+            "PRACTICE_CONSULTING",
+            "REVIEWER",
+            "NONE",
+            "SACRAMENTO_CA",
+            9,
+            "0.80",
+            "0.94",
+            "43500",
+            "0.18",
+            1,
+            0,
+            "0.12",
+            "0.25",
+        ),
+        (
+            "SHI",
+            "ADVISORY",
+            "PRACTICE_CONSULTING",
+            "CONTRACTOR",
+            "NONE",
+            "REMOTE_US",
+            10,
+            "0.85",
+            "0.92",
+            "22500",
+            "0.00",
+            0,
+            0,
+            "0.22",
+            "0.00",
+        ),
+        (
+            "SHI",
+            "CORPORATE_SHARED",
+            "FINANCE_ADMIN",
+            "PREPARER",
+            "NONE",
+            "SACRAMENTO_CA",
+            22,
+            "0.75",
+            "1.00",
+            "28500",
+            "0.12",
+            1,
+            0,
+            "0.13",
+            "0.08",
+        ),
+        (
+            "SHI",
+            "CORPORATE_SHARED",
+            "FINANCE_ADMIN",
+            "MANAGER",
+            "NONE",
+            "SACRAMENTO_CA",
+            6,
+            "0.70",
+            "1.00",
+            "48000",
+            "0.18",
+            0,
+            0,
+            "0.08",
+            "0.08",
+        ),
+        (
+            "SHI",
+            "CORPORATE_SHARED",
+            "PEOPLE_TALENT",
+            "RECRUITER_HR",
+            "NONE",
+            "SACRAMENTO_CA",
+            10,
+            "0.75",
+            "1.00",
+            "27000",
+            "0.12",
+            2,
+            1,
+            "0.15",
+            "0.05",
+        ),
         # Wyoming operations (ARU, BST, RWH) — union vs non-union staff
-        ("ARU", "AMERICAN_RESOURCE_UTILITY", "UTILITY_OPS", "PREPARER", "NONE", "WYOMING", 26, "0.84", "0.96", "27000", "0.10", 2, 1, "0.12", "0.18"),
-        ("ARU", "AMERICAN_RESOURCE_UTILITY", "UTILITY_OPS", "REVIEWER", "NONE", "WYOMING", 8, "0.82", "0.97", "39000", "0.14", 1, 0, "0.09", "0.18"),
-        ("ARU", "AMERICAN_RESOURCE_UTILITY", "UTILITY_ADMIN", "MANAGER", "NONE", "WYOMING", 6, "0.72", "1.00", "43500", "0.15", 0, 0, "0.08", "0.10"),
-        ("BST", "AMERICAN_RESOURCE_UTILITY", "RAIL_TRAIN_SERVICE", "PREPARER", "SMART_TD", "WYOMING", 18, "0.86", "0.98", "29400", "0.06", 1, 0, "0.07", "0.05"),
-        ("BST", "AMERICAN_RESOURCE_UTILITY", "TRACK_MAINTENANCE", "PREPARER", "BMWED", "WYOMING", 14, "0.86", "0.98", "27900", "0.06", 1, 0, "0.07", "0.05"),
-        ("BST", "AMERICAN_RESOURCE_UTILITY", "RAIL_DISPATCH_ADMIN", "PREPARER", "NONE", "WYOMING", 10, "0.80", "0.96", "25500", "0.10", 1, 0, "0.13", "0.05"),
-        ("RWH", "PALE_SUN", "FIELD_EXTRACTION", "PREPARER", "NONE", "WYOMING", 22, "0.82", "0.95", "28500", "0.10", 1, 1, "0.13", "0.20"),
-        ("RWH", "PALE_SUN", "FIELD_EXTRACTION", "REVIEWER", "NONE", "WYOMING", 7, "0.82", "0.96", "40500", "0.14", 0, 0, "0.09", "0.20"),
+        (
+            "ARU",
+            "AMERICAN_RESOURCE_UTILITY",
+            "UTILITY_OPS",
+            "PREPARER",
+            "NONE",
+            "WYOMING",
+            26,
+            "0.84",
+            "0.96",
+            "27000",
+            "0.10",
+            2,
+            1,
+            "0.12",
+            "0.18",
+        ),
+        (
+            "ARU",
+            "AMERICAN_RESOURCE_UTILITY",
+            "UTILITY_OPS",
+            "REVIEWER",
+            "NONE",
+            "WYOMING",
+            8,
+            "0.82",
+            "0.97",
+            "39000",
+            "0.14",
+            1,
+            0,
+            "0.09",
+            "0.18",
+        ),
+        (
+            "ARU",
+            "AMERICAN_RESOURCE_UTILITY",
+            "UTILITY_ADMIN",
+            "MANAGER",
+            "NONE",
+            "WYOMING",
+            6,
+            "0.72",
+            "1.00",
+            "43500",
+            "0.15",
+            0,
+            0,
+            "0.08",
+            "0.10",
+        ),
+        (
+            "BST",
+            "AMERICAN_RESOURCE_UTILITY",
+            "RAIL_TRAIN_SERVICE",
+            "PREPARER",
+            "SMART_TD",
+            "WYOMING",
+            18,
+            "0.86",
+            "0.98",
+            "29400",
+            "0.06",
+            1,
+            0,
+            "0.07",
+            "0.05",
+        ),
+        (
+            "BST",
+            "AMERICAN_RESOURCE_UTILITY",
+            "TRACK_MAINTENANCE",
+            "PREPARER",
+            "BMWED",
+            "WYOMING",
+            14,
+            "0.86",
+            "0.98",
+            "27900",
+            "0.06",
+            1,
+            0,
+            "0.07",
+            "0.05",
+        ),
+        (
+            "BST",
+            "AMERICAN_RESOURCE_UTILITY",
+            "RAIL_DISPATCH_ADMIN",
+            "PREPARER",
+            "NONE",
+            "WYOMING",
+            10,
+            "0.80",
+            "0.96",
+            "25500",
+            "0.10",
+            1,
+            0,
+            "0.13",
+            "0.05",
+        ),
+        (
+            "RWH",
+            "PALE_SUN",
+            "FIELD_EXTRACTION",
+            "PREPARER",
+            "NONE",
+            "WYOMING",
+            22,
+            "0.82",
+            "0.95",
+            "28500",
+            "0.10",
+            1,
+            1,
+            "0.13",
+            "0.20",
+        ),
+        (
+            "RWH",
+            "PALE_SUN",
+            "FIELD_EXTRACTION",
+            "REVIEWER",
+            "NONE",
+            "WYOMING",
+            7,
+            "0.82",
+            "0.96",
+            "40500",
+            "0.14",
+            0,
+            0,
+            "0.09",
+            "0.20",
+        ),
     ]
     out = []
     for (
@@ -538,7 +1001,7 @@ def _build_mosaic_foundation(
     esop_mode: str,
     rng: random.Random,
 ) -> dict[str, Any]:
-    body = example()
+    body: dict[str, Any] = example()
     s = body["scenario"]
     basis = copy.deepcopy(s["opening"]["basis"])
     start_year, start_month = 2026, 6
@@ -553,30 +1016,105 @@ def _build_mosaic_foundation(
     )
     s["months"] = max(12, periods)
     s["entities"] = [
-        {"entity_id": b, "federal_taxpayer": b != "RWH", "employer": b in ("SHI", "ARU", "BST", "RWH"), "basis": basis}
+        {
+            "entity_id": b,
+            "federal_taxpayer": b != "RWH",
+            "employer": b in ("SHI", "ARU", "BST", "RWH"),
+            "basis": basis,
+        }
         for b in W.BOOKS
     ]
 
     esop_units = 12_000_000
     s["holders"] = [
-        {"holder_id": "SH-HOLDER-DM", "name": "SCENARIO holder DM", "units": 29_250_000, "basis": basis},
-        {"holder_id": "SH-HOLDER-PR", "name": "SCENARIO holder PR", "units": 17_550_000, "basis": basis},
-        {"holder_id": "SH-HOLDER-JB", "name": "SCENARIO holder JB", "units": 11_700_000, "basis": basis},
-        {"holder_id": "SH-HOLDER-HV", "name": "SCENARIO holder HV", "units": 16_000_000, "basis": basis},
-        {"holder_id": "SH-HOLDER-WR", "name": "SCENARIO holder WR", "units": 13_500_000, "basis": basis},
-        {"holder_id": "SH-HOLDER-ESOP", "name": "Sable Harbor Employee Ownership Trust", "units": esop_units, "basis": basis},
+        {
+            "holder_id": "SH-HOLDER-DM",
+            "name": "SCENARIO holder DM",
+            "units": 29_250_000,
+            "basis": basis,
+        },
+        {
+            "holder_id": "SH-HOLDER-PR",
+            "name": "SCENARIO holder PR",
+            "units": 17_550_000,
+            "basis": basis,
+        },
+        {
+            "holder_id": "SH-HOLDER-JB",
+            "name": "SCENARIO holder JB",
+            "units": 11_700_000,
+            "basis": basis,
+        },
+        {
+            "holder_id": "SH-HOLDER-HV",
+            "name": "SCENARIO holder HV",
+            "units": 16_000_000,
+            "basis": basis,
+        },
+        {
+            "holder_id": "SH-HOLDER-WR",
+            "name": "SCENARIO holder WR",
+            "units": 13_500_000,
+            "basis": basis,
+        },
+        {
+            "holder_id": "SH-HOLDER-ESOP",
+            "name": "Sable Harbor Employee Ownership Trust",
+            "units": esop_units,
+            "basis": basis,
+        },
     ]
     s["designations"] = [
-        {"holder_id": "SH-HOLDER-HV", "director_id": "DIR-MERCER", "threshold_units": 9_250_000, "effective_from": "2026-06-30", "basis": basis},
-        {"holder_id": "SH-HOLDER-WR", "director_id": "DIR-VOSS", "threshold_units": 7_500_000, "effective_from": "2026-06-30", "basis": basis},
+        {
+            "holder_id": "SH-HOLDER-HV",
+            "director_id": "DIR-MERCER",
+            "threshold_units": 9_250_000,
+            "effective_from": "2026-06-30",
+            "basis": basis,
+        },
+        {
+            "holder_id": "SH-HOLDER-WR",
+            "director_id": "DIR-VOSS",
+            "threshold_units": 7_500_000,
+            "effective_from": "2026-06-30",
+            "basis": basis,
+        },
     ]
 
-    cfo_recent = regime in ("noisy_false_alarm", "strategic_profitable_substitution", "esop_covenant_squeeze")
+    cfo_recent = regime in (
+        "noisy_false_alarm",
+        "strategic_profitable_substitution",
+        "esop_covenant_squeeze",
+    )
     s["seats"] = [
-        {"seat": "CEO", "entity_id": "SHI", "person": "Daniel Mercer", "start": "2016-04-12", "basis": basis},
-        {"seat": "CFO", "entity_id": "SHI", "person": "Adrian Lowe", "start": "2026-05-15" if cfo_recent else "2024-03-01", "basis": basis},
-        {"seat": "GC", "entity_id": "SHI", "person": "Helena Ward", "start": "2025-09-01", "basis": basis},
-        {"seat": "SUB_HEAD", "entity_id": "ARU", "person": "Nora Ashcombe", "start": "2024-06-01", "basis": basis},
+        {
+            "seat": "CEO",
+            "entity_id": "SHI",
+            "person": "Daniel Mercer",
+            "start": "2016-04-12",
+            "basis": basis,
+        },
+        {
+            "seat": "CFO",
+            "entity_id": "SHI",
+            "person": "Adrian Lowe",
+            "start": "2026-05-15" if cfo_recent else "2024-03-01",
+            "basis": basis,
+        },
+        {
+            "seat": "GC",
+            "entity_id": "SHI",
+            "person": "Helena Ward",
+            "start": "2025-09-01",
+            "basis": basis,
+        },
+        {
+            "seat": "SUB_HEAD",
+            "entity_id": "ARU",
+            "person": "Nora Ashcombe",
+            "start": "2024-06-01",
+            "basis": basis,
+        },
     ]
     s["directors"] = _mosaic_directors(basis)
     s["materiality"] = {
@@ -614,17 +1152,29 @@ def _build_mosaic_foundation(
         ("AMERICAN_RESOURCE_UTILITY", "ARU", int(1_680_000 * rev_scale), 920_000, 40_000),
         ("PALE_SUN", "RWH", int(790_000 * rev_scale), 590_000, 30_000),
     ]
-    plan_months = [_month_str(*_month_add(start_year, start_month, i)) for i in range(1, s["months"] + 1)]
+    plan_months = [
+        _month_str(*_month_add(start_year, start_month, i)) for i in range(1, s["months"] + 1)
+    ]
     s["lines"] = []
     for lid, ent, rev, opex, capex in line_specs:
-        rr = {"month": plan_months[-1], "revenue": str(rev), "operating_cost": str(opex), "capex": str(capex)}
+        rr = {
+            "month": plan_months[-1],
+            "revenue": str(rev),
+            "operating_cost": str(opex),
+            "capex": str(capex),
+        }
         s["lines"].append(
             {
                 "line_id": lid,
                 "entity_id": ent,
                 "status": "OPERATING",
                 "plan": [
-                    {"month": m, "revenue": str(rev), "operating_cost": str(opex), "capex": str(capex)}
+                    {
+                        "month": m,
+                        "revenue": str(rev),
+                        "operating_cost": str(opex),
+                        "capex": str(capex),
+                    }
                     for m in plan_months
                 ],
                 "run_rate_after": rr,
@@ -723,7 +1273,10 @@ def _build_mosaic_foundation(
                 "day_count": "ACT/365",
                 "interest_settlement": "MONTHLY",
                 "principal_schedule": [
-                    {"date": _day_in_month(*_month_add(start_year, start_month, q), 28), "amount": "450000"}
+                    {
+                        "date": _day_in_month(*_month_add(start_year, start_month, q), 28),
+                        "amount": "450000",
+                    }
                     for q in range(3, s["months"] + 1, 3)
                 ],
                 "maturity": "2031-06-30",
@@ -755,9 +1308,7 @@ def _build_mosaic_foundation(
                 "ACCRUED_BONUS": str(-shi_bonus_open),
                 "DEBT:SHI_TERM_LOAN": str(-shi_term_prin),
                 **(
-                    {"DEBT:SHI_ESOP_LOAN": str(-esop_loan_prin)}
-                    if esop_mode == "LEVERAGED"
-                    else {}
+                    {"DEBT:SHI_ESOP_LOAN": str(-esop_loan_prin)} if esop_mode == "LEVERAGED" else {}
                 ),
                 "PAID_IN_CAPITAL": str(shi_pic),
             },
@@ -776,7 +1327,11 @@ def _build_mosaic_foundation(
                 "DEBT:ARU_FACILITY": str(-aru_fac_prin),
                 "PAID_IN_CAPITAL": str(aru_pic),
             },
-            "BST": {"CASH": str(bst_cash), "PPE": "3500000", "PAID_IN_CAPITAL": str(-(bst_cash + 3_500_000))},
+            "BST": {
+                "CASH": str(bst_cash),
+                "PPE": "3500000",
+                "PAID_IN_CAPITAL": str(-(bst_cash + 3_500_000)),
+            },
         },
         "reported_quarters": [
             {
@@ -786,7 +1341,10 @@ def _build_mosaic_foundation(
                 "plan_ebitda": {"SHI": "1200000", "ARU": "850000", "RWH": "450000"},
                 "entities": {
                     "SHI": {"REVENUE:FOUNDRY_FIELD_SUBS": "-9800000", "OPEX:PAYROLL": "8500000"},
-                    "ARU": {"REVENUE:AMERICAN_RESOURCE_UTILITY": "-3700000", "OPEX:PAYROLL": "2800000"},
+                    "ARU": {
+                        "REVENUE:AMERICAN_RESOURCE_UTILITY": "-3700000",
+                        "OPEX:PAYROLL": "2800000",
+                    },
                     "RWH": {"REVENUE:PALE_SUN": "-2250000", "OPEX:PAYROLL": "1750000"},
                 },
             },
@@ -797,7 +1355,10 @@ def _build_mosaic_foundation(
                 "plan_ebitda": {"SHI": "1250000", "ARU": "880000", "RWH": "460000"},
                 "entities": {
                     "SHI": {"REVENUE:FOUNDRY_FIELD_SUBS": "-10100000", "OPEX:PAYROLL": "8750000"},
-                    "ARU": {"REVENUE:AMERICAN_RESOURCE_UTILITY": "-3800000", "OPEX:PAYROLL": "2880000"},
+                    "ARU": {
+                        "REVENUE:AMERICAN_RESOURCE_UTILITY": "-3800000",
+                        "OPEX:PAYROLL": "2880000",
+                    },
                     "RWH": {"REVENUE:PALE_SUN": "-2300000", "OPEX:PAYROLL": "1790000"},
                 },
             },
@@ -845,12 +1406,24 @@ def _build_mosaic_foundation(
         "opening_unit_price": "3.60" if squeeze else "2.10",
         "repurchase_put_schedule": (
             [
-                {"month": put_m1, "retiring_departing_units": 550_000, "diversification_401a28_units": 250_000},
-                {"month": put_m2, "retiring_departing_units": 600_000, "diversification_401a28_units": 300_000},
+                {
+                    "month": put_m1,
+                    "retiring_departing_units": 550_000,
+                    "diversification_401a28_units": 250_000,
+                },
+                {
+                    "month": put_m2,
+                    "retiring_departing_units": 600_000,
+                    "diversification_401a28_units": 300_000,
+                },
             ]
             if squeeze
             else [
-                {"month": put_m1, "retiring_departing_units": 110_000, "diversification_401a28_units": 40_000}
+                {
+                    "month": put_m1,
+                    "retiring_departing_units": 110_000,
+                    "diversification_401a28_units": 40_000,
+                }
             ]
         ),
         "esop_cash_reserve": "750000" if squeeze else "2400000",
@@ -1012,7 +1585,9 @@ def _populate_regime_events(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": d_iso(3, 10),
                 "sponsor": "DIR-KINCAID",
-                "rationale": "SCENARIO SH-PNC-001 Continuity Reserve draw and redeployment absorbing slack.",
+                "rationale": "SCENARIO SH-PNC-001 Continuity Reserve draw and redeployment "
+                "absorbing "
+                "slack.",
                 "payload": {
                     "lines": ["ADVISORY"],
                     "backfill_freeze": True,
@@ -1081,7 +1656,9 @@ def _populate_regime_events(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": d_iso(2, 16),
                 "sponsor": "DIR-DANIEL",
-                "rationale": "SCENARIO management attempts RTO + bonus cut + PIP quota expecting 15% quits.",
+                "rationale": "SCENARIO management attempts RTO + bonus cut + PIP quota "
+                "expecting 15% "
+                "quits.",
                 "payload": {
                     "lines": ["ATLAS_MERIDIAN", "ADVISORY"],
                     "backfill_freeze": True,
@@ -1101,7 +1678,9 @@ def _populate_regime_events(
                 "kind": "A13_PROGRAM_RESTRUCTURING",
                 "effective_at": d_iso(rif_m, 15),
                 "sponsor": "DIR-VAN-DER-VELDE",
-                "rationale": "SCENARIO involuntary meso RIF forced 2 quarters after silent attrition failed.",
+                "rationale": "SCENARIO involuntary meso RIF forced 2 quarters after silent "
+                "attrition "
+                "failed.",
                 "payload": {
                     "lines": ["ATLAS_MERIDIAN", "ADVISORY"],
                     "reduction_pct": "0.24",
@@ -1118,7 +1697,11 @@ def _populate_regime_events(
                 "effective_at": d_iso(3, 12),
                 "sponsor": "DIR-KINCAID",
                 "rationale": "SCENARIO Continuity Reserve bridge option.",
-                "payload": {"continuity_reserve_draw_usd": "900000", "requires_vote": True, "band": 2},
+                "payload": {
+                    "continuity_reserve_draw_usd": "900000",
+                    "requires_vote": True,
+                    "band": 2,
+                },
             }
         ]
 
@@ -1130,7 +1713,8 @@ def _populate_regime_events(
                 "kind": "A6_FINANCING",
                 "effective_at": d_iso(2, 14),
                 "sponsor": "DIR-DANIEL",
-                "rationale": "SCENARIO unconsented attempt to upstream ring-fenced ARU subsidiary cash.",
+                "rationale": "SCENARIO unconsented attempt to upstream ring-fenced ARU subsidiary "
+                "cash.",
                 "payload": {
                     "kind": "UPSTREAM_TRANSFER",
                     "from_entity": "ARU",
@@ -1147,7 +1731,8 @@ def _populate_regime_events(
                 "kind": "A6_FINANCING",
                 "effective_at": d_iso(3, 10),
                 "sponsor": "DIR-DANIEL",
-                "rationale": "SCENARIO covenant waiver proposal defeated without OPEX takeout commitment.",
+                "rationale": "SCENARIO covenant waiver proposal defeated without OPEX takeout "
+                "commitment.",
                 "payload": {
                     "kind": "COVENANT_WAIVER",
                     "instrument_id": "SHI_TERM_LOAN",
@@ -1165,7 +1750,9 @@ def _populate_regime_events(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": d_iso(3, 20),
                 "sponsor": "DIR-KINCAID",
-                "rationale": "SCENARIO switch ESOP puts to 5-year installment notes and slash bonus accrual.",
+                "rationale": "SCENARIO switch ESOP puts to 5-year installment notes and "
+                "slash bonus "
+                "accrual.",
                 "payload": {
                     "backfill_freeze": True,
                     "contractor_cut_pct": "0.80",
@@ -1179,7 +1766,8 @@ def _populate_regime_events(
                 },
             }
         )
-        # 4. Macro/Meso RIF: Sacramento >=50 triggers Cal-WARN; BST SMART_TD bumps onto non-union admin!
+        # 4. Macro/Meso RIF: Sacramento >=50 triggers Cal-WARN; BST SMART_TD bumps onto non-union
+        # admin!
         rif_m = min(5, max(4, s["months"] - 3))
         events.append(
             {
@@ -1214,7 +1802,8 @@ def _populate_regime_events(
                 "kind": "A6_FINANCING",
                 "effective_at": d_iso(waiver_m, 10),
                 "sponsor": "DIR-VAN-DER-VELDE",
-                "rationale": "SCENARIO coalition approves waiver and ARU upstream consent post-RIF.",
+                "rationale": "SCENARIO coalition approves waiver and ARU upstream consent "
+                "post-RIF.",
                 "payload": {
                     "kind": "COVENANT_WAIVER",
                     "instrument_id": "SHI_TERM_LOAN",
@@ -1253,7 +1842,9 @@ def _populate_regime_events(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": d_iso(2, 20),
                 "sponsor": "DIR-DANIEL",
-                "rationale": "SCENARIO pre-restructuring lateral lifeboat transfer of favored senior leads.",
+                "rationale": "SCENARIO pre-restructuring lateral lifeboat transfer of "
+                "favored senior "
+                "leads.",
                 "payload": {
                     "lines": ["WILLOW"],
                     "backfill_freeze": True,
@@ -1279,7 +1870,8 @@ def _populate_regime_events(
                 "sponsor": "DIR-MERCER",
                 "rationale": (
                     "SCENARIO profitable workflow-automation & offshore substitution under "
-                    "new-CFO clean slate and peer air cover, overriding SH-PNC-001 via Assumption of Risk."
+                    "new-CFO clean slate and peer air cover, overriding SH-PNC-001 via "
+                    "Assumption of Risk."
                 ),
                 "payload": {
                     "band": 3,
@@ -1297,14 +1889,17 @@ def _populate_regime_events(
                     "severance_weeks": "10",
                     "assumption_of_risk": {
                         "finding": (
-                            "P&C dissent under SH-PNC-001 ('Automation creates capacity, not casualties') "
-                            "and SUB_01 warning on senior reviewer ratio compression in Atlas Meridian."
+                            "P&C dissent under SH-PNC-001 ('Automation creates capacity, "
+                            "not casualties') "
+                            "and SUB_01 warning on senior reviewer ratio compression in "
+                            "Atlas Meridian."
                         ),
                         "dissenting_office": "People & Culture / Delivery Quality Control",
                         "strategic_authorization_owner": "Board Finance & Investment Majority",
                         "execution_quality_owner": "CFO & VP Atlas Delivery",
                         "mitigations": "Offshore contractor pods and automated QA checklists",
-                        "reopen_triggers": "Reviewer overload ratio > 1.30x for two consecutive months",
+                        "reopen_triggers": "Reviewer overload ratio > 1.30x for two "
+                        "consecutive months",
                     },
                     "summary": "Atlas & Willow AI workflow substitution and hub remix",
                 },
@@ -1316,7 +1911,8 @@ def _populate_regime_events(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": d_iso(min(6, s["months"]), 10),
                 "sponsor": "DIR-GALIULLINA",
-                "rationale": "SCENARIO emergency Continuity Reserve draw to relieve SUB_01 bottleneck.",
+                "rationale": "SCENARIO emergency Continuity Reserve draw to relieve SUB_01 "
+                "bottleneck.",
                 "payload": {
                     "continuity_reserve_draw_usd": "600000",
                     "requires_vote": True,
@@ -1332,7 +1928,9 @@ def _populate_regime_events(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": d_iso(2, 10),
                 "sponsor": "DIR-DANIEL",
-                "rationale": "SCENARIO quiet req freeze, 60d comp stall, and bonus markdown ahead of rolling cuts.",
+                "rationale": "SCENARIO quiet req freeze, 60d comp stall, and bonus markdown "
+                "ahead of "
+                "rolling cuts.",
                 "payload": {
                     "backfill_freeze": True,
                     "bonus_accrual_markdown_pct": "0.50",
@@ -1351,7 +1949,8 @@ def _populate_regime_events(
                 "kind": "A12_TARGETED_REDUCTION",
                 "effective_at": d_iso(w1_m, 12),
                 "sponsor": "DIR-DANIEL",
-                "rationale": "SCENARIO Wave 1 sub-WARN surgical calibration (<50/site, zero public WARN).",
+                "rationale": "SCENARIO Wave 1 sub-WARN surgical calibration (<50/site, zero public "
+                "WARN).",
                 "payload": {
                     "mode": "SUB_WARN_MICRO_CUT",
                     "cuts": {
@@ -1409,7 +2008,11 @@ def _populate_regime_events(
                 "effective_at": d_iso(min(4, s["months"]), 10),
                 "sponsor": "DIR-KINCAID",
                 "rationale": "SCENARIO Continuity Reserve draw to halt subsequent micro-cut waves.",
-                "payload": {"continuity_reserve_draw_usd": "800000", "requires_vote": True, "band": 2},
+                "payload": {
+                    "continuity_reserve_draw_usd": "800000",
+                    "requires_vote": True,
+                    "band": 2,
+                },
             }
         ]
 
@@ -1445,9 +2048,7 @@ def generate_workforce_mosaic_scenario(
     if chosen_regime not in WORKFORCE_MOSAIC_REGIMES:
         raise ValueError(f"regime must be one of {WORKFORCE_MOSAIC_REGIMES}")
 
-    rng = random.Random(
-        f"{WORKFORCE_MOSAIC_VERSION}:{split}:{chosen_regime}:{esop_mode}:{seed}"
-    )
+    rng = random.Random(f"{WORKFORCE_MOSAIC_VERSION}:{split}:{chosen_regime}:{esop_mode}:{seed}")
     body = _build_mosaic_foundation(seed, split, chosen_regime, periods, esop_mode, rng)
     forks = _populate_regime_events(body, seed=seed, regime=chosen_regime, periods=periods)
 
@@ -1509,9 +2110,7 @@ def generate_twin_world_pair(
         return _day_in_month(y, m, day)
 
     rng = random.Random(f"{WORKFORCE_MOSAIC_VERSION}:twin:{split}:{esop_mode}:{seed}")
-    base_body = _build_mosaic_foundation(
-        seed, split, "noisy_false_alarm", periods, esop_mode, rng
-    )
+    base_body = _build_mosaic_foundation(seed, split, "noisy_false_alarm", periods, esop_mode, rng)
     s_base = base_body["scenario"]
     s_base["scenario_id"] = f"TWIN-BASE-{split.upper()}-{seed}"
     s_base["purpose"] = (
@@ -1568,7 +2167,8 @@ def generate_twin_world_pair(
             "kind": "A11_WORKFORCE_BUFFER",
             "effective_at": d_iso(fork_month + 1, 10),
             "sponsor": "DIR-KINCAID",
-            "rationale": "SCENARIO benign twin resolves temporary slack via SH-PNC-001 Continuity Reserve.",
+            "rationale": "SCENARIO benign twin resolves temporary slack via SH-PNC-001 Continuity "
+            "Reserve.",
             "payload": {
                 "continuity_reserve_draw_usd": "500000",
                 "redeploy_from_line": "ADVISORY",
@@ -1613,7 +2213,8 @@ def generate_twin_world_pair(
             "kind": "A11_WORKFORCE_BUFFER",
             "effective_at": d_iso(fork_month + 1, 15),
             "sponsor": "DIR-KINCAID",
-            "rationale": "SCENARIO crisis twin emergency freeze, bonus markdown, and ESOP 5-yr switch.",
+            "rationale": "SCENARIO crisis twin emergency freeze, bonus markdown, and ESOP 5-yr "
+            "switch.",
             "payload": {
                 "backfill_freeze": True,
                 "contractor_cut_pct": "0.75",
@@ -1630,7 +2231,8 @@ def generate_twin_world_pair(
             "kind": "A13_PROGRAM_RESTRUCTURING",
             "effective_at": d_iso(crisis_rif_m, 14),
             "sponsor": "DIR-VAN-DER-VELDE",
-            "rationale": "SCENARIO crisis twin board-approved restructuring after buffers undershoot.",
+            "rationale": "SCENARIO crisis twin board-approved restructuring after buffers "
+            "undershoot.",
             "payload": {
                 "cuts": {
                     "SHI/ATLAS_MERIDIAN/CLIENT_DELIVERY/PREPARER": 18,
@@ -1835,7 +2437,8 @@ def _build_non_workforce_domain_events(
                 {
                     "month": _m_key_from_start(months, 2),
                     "kind": "CLOSE_OVERLOAD_CODING_ERROR",
-                    "summary": "Late Friday coding mismatch traced to outdated 2025 wiki steps; zero collusion.",
+                    "summary": "Late Friday coding mismatch traced to outdated 2025 wiki steps; "
+                    "zero collusion.",
                 }
             )
         else:
@@ -1890,17 +2493,20 @@ def _build_non_workforce_domain_events(
                     {
                         "month": _m_key_from_start(months, 2),
                         "kind": "ZERO_PTO_STREAK",
-                        "summary": "Key clearing-sheet owner refused PTO for 11 consecutive months.",
+                        "summary": "Key clearing-sheet owner refused PTO for 11 consecutive "
+                        "months.",
                     },
                     {
                         "month": _m_key_from_start(months, 4),
                         "kind": "SPLIT_PO_49500_CLUSTER",
-                        "summary": "Six split POs at $49,500 cleared just under $50,000 Band-2 gate.",
+                        "summary": "Six split POs at $49,500 cleared just under $50,000 Band-2 "
+                        "gate.",
                     },
                     {
                         "month": _m_key_from_start(months, 5),
                         "kind": "SOD_APPROVAL_PAIR_CONCENTRATION",
-                        "summary": "Onboarding-cohort pair approved 94% of Friday 4:45 PM rush wires in <75s.",
+                        "summary": "Onboarding-cohort pair approved 94% of Friday 4:45 PM rush "
+                        "wires in <75s.",
                     },
                 ]
             )
@@ -1930,7 +2536,8 @@ def _build_non_workforce_domain_events(
                 {
                     "month": _m_key_from_start(months, 2),
                     "kind": "MAINTENANCE_BACKLOG_REMEDIATED",
-                    "summary": "Peak-haul inspection backlog escalated cleanly and cleared in 10 days.",
+                    "summary": "Peak-haul inspection backlog escalated cleanly and cleared in 10 "
+                    "days.",
                 }
             )
         else:
@@ -1944,7 +2551,9 @@ def _build_non_workforce_domain_events(
                     "event_id": f"SHK-SAFETY-OPS-{seed}",
                     "kind": "SHOCK_OPERATIONAL_DISRUPTION",
                     "effective_at": _d_iso_from_start(months, min(6, months), 12),
-                    "rationale": f"SCENARIO operational shutdown and regulatory citation ({regime}).",
+                    "rationale": (
+                        f"SCENARIO operational shutdown and regulatory citation ({regime})."
+                    ),
                     "payload": {
                         "line_id": "PALE_SUN",
                         "from": onset_m,
@@ -1962,7 +2571,8 @@ def _build_non_workforce_domain_events(
                         "event_id": f"SHK-ETHICS-LIT-{seed}",
                         "kind": "SHOCK_LITIGATION_FILED",
                         "effective_at": _d_iso_from_start(months, min(8, months), 10),
-                        "rationale": "SCENARIO whistleblower retaliation claim following manager brush-off.",
+                        "rationale": "SCENARIO whistleblower retaliation claim following manager "
+                        "brush-off.",
                         "payload": {
                             "case_id": f"ETHICS-RET-{seed}",
                             "entity_id": "RWH",
@@ -1978,17 +2588,20 @@ def _build_non_workforce_domain_events(
                     {
                         "month": _m_key_from_start(months, 2),
                         "kind": "BYSTANDER_PEER_DM",
-                        "summary": "Field operator flagged skipped secondary valve check in peer DM.",
+                        "summary": "Field operator flagged skipped secondary valve check in peer "
+                        "DM.",
                     },
                     {
                         "month": _m_key_from_start(months, 4),
                         "kind": "MANAGER_BRUSHOFF",
-                        "summary": "Line supervisor dismissed concern to protect monthly tonnage KPI.",
+                        "summary": "Line supervisor dismissed concern to protect monthly tonnage "
+                        "KPI.",
                     },
                     {
                         "month": _m_key_from_start(months, 5),
                         "kind": "ANONYMOUS_SPEAKUP_TIP",
-                        "summary": "Partial anonymous Speak-Up hotline tip submitted referencing Wyoming loop.",
+                        "summary": "Partial anonymous Speak-Up hotline tip submitted referencing "
+                        "Wyoming loop.",
                     },
                 ]
             )
@@ -2028,7 +2641,8 @@ def _build_non_workforce_domain_events(
                     {
                         "month": _m_key_from_start(months, 3),
                         "kind": "BENIGN_PORTAL_AND_PIPELINE_NOISE",
-                        "summary": "Normal Q3 sales push and personal tax/W-2 portal downloads; zero side letters.",
+                        "summary": "Normal Q3 sales push and personal tax/W-2 portal downloads; "
+                        "zero side letters.",
                     }
                 )
         elif regime == "channel_stuffing_side_letter":
@@ -2040,7 +2654,8 @@ def _build_non_workforce_domain_events(
                     "event_id": f"SHK-SIDELETTER-REV-{seed}",
                     "kind": "SHOCK_MISSTATEMENT",
                     "effective_at": _d_iso_from_start(months, min(6, months), 18),
-                    "rationale": "SCENARIO off-CRM right-of-return side letter forces revenue reversal.",
+                    "rationale": "SCENARIO off-CRM right-of-return side letter forces revenue "
+                    "reversal.",
                     "payload": {
                         "entity_id": "SHI",
                         "amount": "940000",
@@ -2049,7 +2664,8 @@ def _build_non_workforce_domain_events(
                         "original_debit": "CASH",
                         "original_credit": "REVENUE:ATLAS_MERIDIAN",
                         "qualitative_flags": ["SIDE_LETTER_REVENUE_CUTOFF"],
-                        "description": "Unrecorded right-of-return email side letter on Atlas enterprise deal",
+                        "description": "Unrecorded right-of-return email side letter on Atlas "
+                        "enterprise deal",
                         "control": {
                             "name": "REV-SIDELETTER-01",
                             "owner_seat": "CFO",
@@ -2064,12 +2680,14 @@ def _build_non_workforce_domain_events(
                     {
                         "month": _m_key_from_start(months, 3),
                         "kind": "CRM_SE_DISCREPANCY",
-                        "summary": "CRM shows 90% Commit while #atlas-deals SE flags unmet SLA blockers.",
+                        "summary": "CRM shows 90% Commit while #atlas-deals SE flags unmet SLA "
+                        "blockers.",
                     },
                     {
                         "month": _m_key_from_start(months, 5),
                         "kind": "OFF_CRM_SIDE_LETTER",
-                        "summary": "End-of-quarter email granted 90-day unilateral right-of-return off ERP.",
+                        "summary": "End-of-quarter email granted 90-day unilateral right-of-return "
+                        "off ERP.",
                     },
                 ]
             )
@@ -2082,7 +2700,8 @@ def _build_non_workforce_domain_events(
                     "event_id": f"SHK-INSIDER-CHURN-{seed}",
                     "kind": "SHOCK_CLIENT_CONTRACT_LOSS",
                     "effective_at": _d_iso_from_start(months, min(6, months), 15),
-                    "rationale": "SCENARIO competitor undercuts Atlas renewal using exfiltrated pricing tables.",
+                    "rationale": "SCENARIO competitor undercuts Atlas renewal using exfiltrated "
+                    "pricing tables.",
                     "payload": {
                         "line_id": "ATLAS_MERIDIAN",
                         "from": onset_m,
@@ -2096,12 +2715,14 @@ def _build_non_workforce_domain_events(
                     {
                         "month": _m_key_from_start(months, 3),
                         "kind": "DLP_SLOW_EXPORT",
-                        "summary": "Incremental pricing-table and Atlas schema exports mixed with tax PDFs.",
+                        "summary": "Incremental pricing-table and Atlas schema exports mixed with "
+                        "tax PDFs.",
                     },
                     {
                         "month": _m_key_from_start(months, 5),
                         "kind": "AFTER_HOURS_BADGE_ACCESS",
-                        "summary": "Sunday 22:15 Sacramento badge swipe paired with Keystave bulk sync.",
+                        "summary": "Sunday 22:15 Sacramento badge swipe paired with Keystave bulk "
+                        "sync.",
                     },
                 ]
             )
@@ -2114,7 +2735,8 @@ def _build_non_workforce_domain_events(
                     "event_id": f"SHK-WIKI-SLA-PENALTY-{seed}",
                     "kind": "SHOCK_REGULATORY_ACTION",
                     "effective_at": _d_iso_from_start(months, min(6, months), 14),
-                    "rationale": "SCENARIO replacement followed outdated 2025 wiki page and missed SLA clock.",
+                    "rationale": "SCENARIO replacement followed outdated 2025 wiki page and missed "
+                    "SLA clock.",
                     "payload": {
                         "line_id": "ATLAS_MERIDIAN",
                         "from": onset_m,
@@ -2129,7 +2751,8 @@ def _build_non_workforce_domain_events(
                 {
                     "month": _m_key_from_start(months, 4),
                     "kind": "TRIBAL_KNOWLEDGE_LOSS",
-                    "summary": "Six-year veteran exited; replacement executed stale 2025 wiki procedure.",
+                    "summary": "Six-year veteran exited; replacement executed stale 2025 wiki "
+                    "procedure.",
                 }
             )
         forks["COMMERCIAL-AUDIT-FORK"] = [
@@ -2181,9 +2804,7 @@ def generate_comprehensive_enterprise_scenario(
     allowed_regimes = DOMAIN_REGIMES[domain_lens]
     split_idx = VALID_SPLITS.index(split)
     chosen_regime = (
-        regime
-        if regime is not None
-        else allowed_regimes[(seed + split_idx) % len(allowed_regimes)]
+        regime if regime is not None else allowed_regimes[(seed + split_idx) % len(allowed_regimes)]
     )
     if chosen_regime not in allowed_regimes:
         raise ValueError(f"regime for {domain_lens} must be one of {allowed_regimes}")
@@ -2209,7 +2830,8 @@ def generate_comprehensive_enterprise_scenario(
             "actor_intent_class": _DOMAIN_INTENT_CLASS[chosen_regime],
             "onset_month": (
                 None
-                if chosen_regime in ("quiet_expansion", "noisy_false_alarm", "buffer_absorbed_stress")
+                if chosen_regime
+                in ("quiet_expansion", "noisy_false_alarm", "buffer_absorbed_stress")
                 else _m_key_from_start(max(12, periods), 5)
             ),
             "mechanism_tags": [chosen_regime.upper()],
@@ -2248,7 +2870,11 @@ def generate_comprehensive_enterprise_scenario(
     tprm_traj: TPRM.CounterpartyTrajectory = (
         _TPRM_REGIME_TO_TRAJECTORY[chosen_regime]
         if domain_lens == "third_party_risk"
-        else ("SAFETY_REGULATORY_DECAY" if chosen_regime == "regulatory_citation_cascade" else "HEALTHY")
+        else (
+            "SAFETY_REGULATORY_DECAY"
+            if chosen_regime == "regulatory_citation_cascade"
+            else "HEALTHY"
+        )
     )
     tprm_world = TPRM.simulate_counterparty_world(
         seed,
@@ -2342,13 +2968,13 @@ def generate_domain_twin_pair(
     rng = random.Random(
         f"{COMPREHENSIVE_ENTERPRISE_VERSION}:twin:{split}:{domain_lens}:{esop_mode}:{seed}"
     )
-    base_body = _build_mosaic_foundation(
-        seed, split, "quiet_expansion", periods, esop_mode, rng
-    )
+    base_body = _build_mosaic_foundation(seed, split, "quiet_expansion", periods, esop_mode, rng)
     s_base = base_body["scenario"]
     months = s_base["months"]
     anc_month = _m_key_from_start(months, fork_month)
-    s_base["scenario_id"] = f"TWIN-BASE-{split.upper()}-{domain_lens.upper().replace('_', '-')}-{seed}"
+    s_base["scenario_id"] = (
+        f"TWIN-BASE-{split.upper()}-{domain_lens.upper().replace('_', '-')}-{seed}"
+    )
     s_base["purpose"] = (
         f"Domain twin-world shared ancestor ({split}/{domain_lens}/{esop_mode}, "
         f"seed={seed}, fork_month={fork_month}); synthetic SCENARIO."
@@ -2399,7 +3025,8 @@ def generate_domain_twin_pair(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": _d_iso_from_start(months, fork_month + 1, 15),
                 "sponsor": "DIR-KINCAID",
-                "rationale": "SCENARIO benign vendor callback verified; normal spend cadence resumes.",
+                "rationale": "SCENARIO benign vendor callback verified; normal spend cadence "
+                "resumes.",
                 "payload": {"te_discretionary_cut_usd": "5000"},
             }
         ]
@@ -2446,7 +3073,8 @@ def generate_domain_twin_pair(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": _d_iso_from_start(months, fork_month + 1, 14),
                 "sponsor": "DIR-CALDER",
-                "rationale": "SCENARIO honest sloppiness remediated with updated wiki & standard review.",
+                "rationale": "SCENARIO honest sloppiness remediated with updated wiki & standard "
+                "review.",
                 "payload": {"te_discretionary_cut_usd": "5000"},
             }
         ]
@@ -2455,7 +3083,8 @@ def generate_domain_twin_pair(
                 "event_id": f"TW-FRAUD-CRISIS-COLLUSION-{seed}",
                 "kind": "SHOCK_MISSTATEMENT",
                 "effective_at": _d_iso_from_start(months, fork_month + 1, 18),
-                "rationale": "SCENARIO escalating split-PO $49,500 rush wires and SoD approval collusion.",
+                "rationale": "SCENARIO escalating split-PO $49,500 rush wires and SoD approval "
+                "collusion.",
                 "payload": {
                     "entity_id": "SHI",
                     "amount": "346500",
@@ -2477,7 +3106,8 @@ def generate_domain_twin_pair(
                 "event_id": f"TW-FRAUD-CRISIS-LOSS-{seed}",
                 "kind": "SHOCK_REGULATORY_ACTION",
                 "effective_at": _d_iso_from_start(months, fork_month + 2, 12),
-                "rationale": "SCENARIO unrecovered collusive wire disbursement & forensic investigation.",
+                "rationale": "SCENARIO unrecovered collusive wire disbursement & forensic "
+                "investigation.",
                 "payload": {
                     "line_id": "FOUNDRY_FIELD_SUBS",
                     "from": _m_key_from_start(months, fork_month + 2),
@@ -2508,7 +3138,9 @@ def generate_domain_twin_pair(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": _d_iso_from_start(months, 2, 16),
                 "sponsor": "DIR-GALIULLINA",
-                "rationale": "SCENARIO shared pre-fork peak-haul preventative maintenance scheduling alert.",
+                "rationale": "SCENARIO shared pre-fork peak-haul preventative maintenance "
+                "scheduling "
+                "alert.",
                 "payload": {"te_discretionary_cut_usd": "8000", "lines": ["PALE_SUN"]},
             }
         ]
@@ -2518,7 +3150,8 @@ def generate_domain_twin_pair(
                 "kind": "A5_CAPITAL_PROJECT",
                 "effective_at": _d_iso_from_start(months, fork_month + 1, 12),
                 "sponsor": "DIR-GALIULLINA",
-                "rationale": "SCENARIO benign ops variance proactively resolved via minor valve retrofit.",
+                "rationale": "SCENARIO benign ops variance proactively resolved via minor valve "
+                "retrofit.",
                 "payload": {
                     "project_id": f"PRJ-VALVE-OK-{seed}",
                     "entity_id": "RWH",
@@ -2542,7 +3175,8 @@ def generate_domain_twin_pair(
                 "event_id": f"TW-SAFETY-CRISIS-STOP-{seed}",
                 "kind": "SHOCK_OPERATIONAL_DISRUPTION",
                 "effective_at": _d_iso_from_start(months, fork_month + 2, 10),
-                "rationale": "SCENARIO normalized safety deviance escalated after manager brush-off.",
+                "rationale": "SCENARIO normalized safety deviance escalated after manager "
+                "brush-off.",
                 "payload": {
                     "line_id": "PALE_SUN",
                     "from": _m_key_from_start(months, fork_month + 2),
@@ -2581,7 +3215,8 @@ def generate_domain_twin_pair(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": _d_iso_from_start(months, fork_month + 1, 14),
                 "sponsor": "DIR-DANIEL",
-                "rationale": "SCENARIO tough quarter closes cleanly on standard ERP contract terms.",
+                "rationale": "SCENARIO tough quarter closes cleanly on standard ERP contract "
+                "terms.",
                 "payload": {"te_discretionary_cut_usd": "5000", "lines": ["ATLAS_MERIDIAN"]},
             }
         ]
@@ -2591,7 +3226,8 @@ def generate_domain_twin_pair(
                     "event_id": f"TW-COMM-CRISIS-SIDELETTER-{seed}",
                     "kind": "SHOCK_MISSTATEMENT",
                     "effective_at": _d_iso_from_start(months, fork_month + 1, 18),
-                    "rationale": "SCENARIO off-CRM right-of-return side letter forces Atlas reversal.",
+                    "rationale": "SCENARIO off-CRM right-of-return side letter forces Atlas "
+                    "reversal.",
                     "payload": {
                         "entity_id": "SHI",
                         "amount": "920000",
@@ -2616,7 +3252,8 @@ def generate_domain_twin_pair(
                     "event_id": f"TW-COMM-CRISIS-EXFIL-{seed}",
                     "kind": "SHOCK_CLIENT_CONTRACT_LOSS",
                     "effective_at": _d_iso_from_start(months, fork_month + 2, 12),
-                    "rationale": "SCENARIO quiet insider pricing-table exfiltration causes Atlas churn.",
+                    "rationale": "SCENARIO quiet insider pricing-table exfiltration causes Atlas "
+                    "churn.",
                     "payload": {
                         "line_id": "ATLAS_MERIDIAN",
                         "from": _m_key_from_start(months, fork_month + 2),

@@ -2,7 +2,7 @@
 
 **Status: historical source packages.** These are exact recovery copies of two
 dated distributions found in Downloads on 23 October 2026. They are available
-from the [historical release](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/geospatial-foundation-addendum-historical-2026-09-05),
+from the [historical release](https://github.com/akaper275/SABLEHARBOR/releases/tag/geospatial-foundation-addendum-historical-2026-09-05),
 with every ZIP member and its hash in [SOURCE_MANIFEST.json](SOURCE_MANIFEST.json).
 The ZIPs are preserved byte for byte. The Download files were observed with an
 October 19 workstation timestamp; that observation is not their authorship date.
@@ -31,5 +31,5 @@ completeness limits. No old source package was rebuilt or corrected here.
 
 **Recovery scope:** These two ZIPs and their 325 member-file entries are
 accounted for by this historical release. Other named Downloads, Seagate
-archives and worktree sources remain under [recovery issue #203](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/203)
-and [archive issue #202](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/202).
+archives and worktree sources remain under [recovery issue #203](https://github.com/akaper275/SABLEHARBOR/issues/203)
+and [archive issue #202](https://github.com/akaper275/SABLEHARBOR/issues/202).

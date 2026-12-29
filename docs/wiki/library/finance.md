@@ -130,7 +130,6 @@ Browse the documents below, grouped by folder. Earlier editions remain available
 - [Financial decision queue](../../finance/FINANCIAL_DECISION_QUEUE.md) — MD
 - [Generation method](../../finance/GENERATION_METHOD.md) — MD
 - [Generation-run and scenario architecture](../../finance/GENERATION_RUN_ARCHITECTURE.md) — MD
-- [Handoff](../../finance/HANDOFF.md) — MD
 - [Industrial finance bridge](../../finance/INDUSTRIAL_FINANCE_BRIDGE_v1.0.md) — MD
 - [Known limitations](../../finance/KNOWN_LIMITATIONS.md) — MD
 - [Legacy operating-model reconciliation](../../finance/LEGACY_OPERATING_MODEL_RECONCILIATION.md) — MD
