@@ -19,10 +19,13 @@ from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Any
 
 from . import ledger as L
+from . import workforce_esop as W3
 from .ledger import ZERO, Journal, Ledger, Line, cents
 from .schema import Event, Scenario, ScenarioError, check_payload_namespaces, money
+from .workforce_esop import INFORMATION_CIRCLES, events_visible_to
 
 ENGINE_VERSION = "alexandria-company-paths/2"
+ENGINE_V3_VERSION = "alexandria-company-paths/3"
 BOUNDARY = (
     "SCENARIO — Alexandria Control company path. Not Sable Harbor canon. "
     "Management-accrual basis; no GAAP-compliance or audit claim."
@@ -101,6 +104,11 @@ class State:
     projection: bool = False
     seq: int = 0
     rng_state: Any = None
+    v3_active: bool = False
+    workforce_cohorts: dict = field(default_factory=dict)
+    workforce_state: dict = field(default_factory=dict)
+    esop_state: dict = field(default_factory=dict)
+    liquidity_state: dict = field(default_factory=dict)
 
     def jid(self, prefix: str) -> str:
         self.seq += 1
@@ -112,6 +120,7 @@ class State:
 
 def initial_state(s: Scenario) -> State:
     st = State(scenario=s)
+    st.v3_active = W3.scenario_schema_uses_v3(s)
     st.month = L.month_key(s.start)
     st.rng_state = random.Random(s.seed).getstate()
     for t in s.seats:
@@ -180,6 +189,8 @@ def initial_state(s: Scenario) -> State:
     st.auditor = {"name": "EXTERNAL AUDITOR (identity OPEN)", "since": None, "flags": []}
     _post_opening(st)
     _verify_opening(st)
+    if st.v3_active:
+        W3.init_v3_state(st)
     for ent, accts in s.opening.balances.items():
         for acct, amt in accts.items():
             if acct.startswith("ESTIMATE:"):
@@ -350,6 +361,8 @@ def log(
 ) -> None:
     if st.projection:
         return
+    if st.v3_active and "circle_visibility" not in extra:
+        extra["circle_visibility"] = W3.default_event_circle_visibility(kind, when, recorded)
     st.events.append(
         {
             "event_id": event_id,
@@ -425,20 +438,32 @@ def event_dispatch_date(event: Event) -> date:
     of already-authored driver flows require separate correction journals; the
     kernel does not silently replace the original as-reported flows.
     """
-    if (
-        event.kind
-        in {"SHOCK_REGULATORY_ACTION", "SHOCK_OPERATIONAL_DISRUPTION", "SHOCK_PRICE_PATH"}
-        and event.recorded_at
-        and event.recorded_at > event.effective_at
-    ):
-        if D(event.payload["revenue_factor"]) != 1 or D(
-            event.payload.get("extra_monthly_cost", "0")
-        ):
+    if event.recorded_at and event.recorded_at > event.effective_at:
+        if event.kind in {
+            "SHOCK_REGULATORY_ACTION",
+            "SHOCK_OPERATIONAL_DISRUPTION",
+            "SHOCK_PRICE_PATH",
+        }:
+            if D(event.payload["revenue_factor"]) != 1 or D(
+                event.payload.get("extra_monthly_cost", "0")
+            ):
+                raise ScenarioError(
+                    "DELAYED_DRIVER_REVISION: late-recorded revenue/cost changes require "
+                    "authored correction journals; only neutral-driver delayed penalties are supported"
+                )
+            return event.recorded_at
+        if event.kind == "SHOCK_CLIENT_CONTRACT_LOSS":
+            if D(event.payload.get("revenue_factor", "0.75")) != 1:
+                raise ScenarioError(
+                    "DELAYED_DRIVER_REVISION: late-recorded revenue/cost changes require "
+                    "authored correction journals; only neutral-driver delayed penalties are supported"
+                )
+            return event.recorded_at
+        if event.kind == "SHOCK_ATTRITION_FREEZE":
             raise ScenarioError(
-                "DELAYED_DRIVER_REVISION: late-recorded revenue/cost changes require "
-                "authored correction journals; only neutral-driver delayed penalties are supported"
+                "DELAYED_DRIVER_REVISION: late-recorded attrition-driver changes require "
+                "authored correction journals"
             )
-        return event.recorded_at
     return event.effective_at
 
 
@@ -510,6 +535,10 @@ def tick(
         post(st, x["entity"], key, x["date"], x["event_id"], x["lines"], x["memo"], **x["extra"])
 
     # 3: business-line drivers
+    wd_active, wd_hold_share = (
+        W3.should_window_dress_month(st, key) if st.v3_active else (False, ZERO)
+    )
+    wd_holds_accum: dict[str, Decimal] = {}
     for line_id in sorted(st.lines):
         # Unified episodes supply independently balanced actual operating journals.
         # Omit only their explicitly mapped plan flows to prevent double counting.
@@ -517,6 +546,10 @@ def tick(
             continue
         ln = st.lines[line_id]
         r, c, x = driver(st, line_id, key)
+        if st.v3_active:
+            if st.workforce_cohorts:
+                r = cents(r * W3.reviewer_throughput_factor(st, line_id, key))
+            c = W3.adjust_line_operating_cost(st, line_id, c)
         ent = ln["entity"]
         ev = f"PLAN-{line_id}-{key}"
         if r:
@@ -540,16 +573,32 @@ def tick(
                 f"Collection of {key} billings",
             )
         if c:
-            post(
-                st,
-                ent,
-                key,
-                end,
-                ev,
-                [dr(f"OPEX:{line_id}", c), cr("CASH", c)],
-                "Operating cost at plan driver",
-                recorded=closing,
-            )
+            if st.v3_active and wd_active:
+                W3.post_vendor_opex_with_optional_hold(
+                    st,
+                    entity=ent,
+                    key=key,
+                    end=end,
+                    closing=closing,
+                    event_id=ev,
+                    account=f"OPEX:{line_id}",
+                    amount=c,
+                    memo="Operating cost at plan driver",
+                    window_dress=wd_active,
+                    hold_share=wd_hold_share,
+                    holds_accum=wd_holds_accum,
+                )
+            else:
+                post(
+                    st,
+                    ent,
+                    key,
+                    end,
+                    ev,
+                    [dr(f"OPEX:{line_id}", c), cr("CASH", c)],
+                    "Operating cost at plan driver",
+                    recorded=closing,
+                )
         if x:
             post(
                 st,
@@ -661,6 +710,21 @@ def tick(
             "departures": leavers,
             "headcount": w["headcount"],
         }
+
+    # 6b: v3 multi-tier workforce cohorts, ESOP trust & liquidity policy
+    if st.v3_active:
+        W3.run_workforce_cohorts_tick(
+            st,
+            key,
+            start,
+            end,
+            closing,
+            window_dress=wd_active,
+            hold_share=wd_hold_share,
+            holds_accum=wd_holds_accum,
+        )
+        W3.run_esop_tick(st, key, start, end, closing)
+        W3.finalize_liquidity_policy_tick(st, key, end, closing, wd_holds_accum)
 
     # covenant tests
     cash = consolidated_cash(st, through=key)
@@ -1049,6 +1113,9 @@ def info_set(st: State, when: date, snapshots: dict | None, apply=None) -> dict:
     base_state = snapshots.get(closed) if snapshots else None
     if base_state is None:
         base_state = st
+    if st.v3_active and not base_state.v3_active:
+        base_state = copy.deepcopy(base_state)
+        W3.ensure_v3_initialized(base_state)
     base_state = _known_penalty_projection(st, base_state, when)
     horizon = s.policy.projection_months
     before = project_headroom(base_state, horizon)
@@ -1062,7 +1129,7 @@ def info_set(st: State, when: date, snapshots: dict | None, apply=None) -> dict:
     ttm = st.ledger.balances(since=min(q_months), through=closed, known=known)
     ytd = st.ledger.balances(since=fy_start(st, closed), through=closed, known=known)
     plan = plan_ebitda(st, fy_start(st, closed), closed, None)
-    return {
+    out_info = {
         "as_of": when,
         "latest_closed": closed,
         "info.projected_min_headroom_before": before["min_headroom"],
@@ -1084,6 +1151,14 @@ def info_set(st: State, when: date, snapshots: dict | None, apply=None) -> dict:
         "info.covenant_breach": "COVENANT_BREACH" in st.flags,
         "info.disclosure_gaps": 0,
     }
+    if st.v3_active:
+        out_info["info.disclosure_gaps"] = sum(
+            1
+            for g in st.flags.get("DISCLOSURE_GAPS", [])
+            if g.get("date", "") <= when.isoformat()
+        )
+        out_info.update(W3.compute_v3_info_metrics(base_state, when, closed))
+    return out_info
 
 
 def _strip_ic(bal: dict) -> dict:
@@ -1267,7 +1342,15 @@ def decide(st: State, e: Event, matter: dict, ctx: dict) -> dict:
             k: v
             for k, v in ctx.items()
             if k.startswith(
-                ("info.", "matter.", "committee.", "latest_closed", "as_of", "projection_")
+                (
+                    "info.",
+                    "matter.",
+                    "committee.",
+                    "seat.",
+                    "latest_closed",
+                    "as_of",
+                    "projection_",
+                )
             )
         },
         "dissent": [
@@ -1281,6 +1364,22 @@ def decide(st: State, e: Event, matter: dict, ctx: dict) -> dict:
         "undeclared": [r["director"] for r in roll if r.get("note") == "UNDECLARED_INCENTIVE"],
         "fact_state": "SCENARIO",
     }
+    if st.v3_active:
+        rec_dt = max(e.effective_at, e.recorded_at or e.effective_at)
+        if matter.get("withheld_disclosures"):
+            record["withheld_disclosures"] = list(matter["withheld_disclosures"])
+        if matter.get("assumption_of_risk"):
+            record["assumption_of_risk"] = dict(matter["assumption_of_risk"])
+        if matter.get("reopens_matter_id"):
+            record["reopens_matter_id"] = matter["reopens_matter_id"]
+        record["circle_visibility"] = W3.normalize_circle_visibility(
+            e.payload.get("circle_visibility"),
+            board_exec=rec_dt,
+            deal_prep_nda=rec_dt,
+            line_mgmt=None,
+            all_staff=None,
+            public=None,
+        )
     if not st.projection:
         st.board.append(record)
         log(
@@ -1290,6 +1389,7 @@ def decide(st: State, e: Event, matter: dict, ctx: dict) -> dict:
             "BOARD_DECISION",
             f"{matter['class']} {e.event_id}: {legal_note} {yes}–{no}–{record['abstain']}",
             "Control action",
+            recorded=e.recorded_at if st.v3_active else None,
             matter_class=matter["class"],
         )
     return record
@@ -1301,6 +1401,8 @@ def decide(st: State, e: Event, matter: dict, ctx: dict) -> dict:
 def apply_event(st: State, e: Event, snapshots) -> None:
     check_payload_namespaces(e.payload)
     dispatched = event_dispatch_date(e)
+    if not st.v3_active and W3.event_uses_v3(e):
+        W3.ensure_v3_initialized(st)
     if st.scenario.mode == "SEEDED" and e.probability is not None:
         rng = random.Random(f"{st.scenario.seed}:{e.event_id}")
         draw = Decimal(str(rng.random()))
@@ -1390,6 +1492,12 @@ def _ctx(st: State, e: Event, matter: dict, info: dict) -> dict:
     )
     for c in COMMITTEES:
         ctx.setdefault(f"committee.{c}.recommendation", "NONE")
+    if st.v3_active:
+        ctx["matter.includes_opex_takeout"] = bool(
+            e.payload.get("includes_opex_takeout", False)
+            or st.flags.get("OPEX_TAKEOUT_COMMITTED")
+            or e.kind in ("A12_TARGETED_REDUCTION", "A13_PROGRAM_RESTRUCTURING")
+        )
     return ctx
 
 
@@ -1402,6 +1510,28 @@ def _ceo_director(st: State) -> str | None:
 
 def _govern(st, e, snapshots, matter, apply_fn):
     """Common pipeline: information set (with projection), vote, then consequences."""
+    if st.v3_active:
+        reopens_id = e.payload.get("reopens_matter_id")
+        if reopens_id:
+            prior_recs = [b for b in st.board if b["matter_id"] == reopens_id]
+            if not prior_recs:
+                raise Blocked(f"REOPEN_BLOCKED: unknown prior matter {reopens_id}")
+            if prior_recs[-1]["result"] != "PASSED_BELOW_SUPPORT_TARGET" and not e.sponsor:
+                raise Blocked(
+                    f"REOPEN_BLOCKED: {reopens_id} met cultural support target and requires a fresh sponsor"
+                )
+            matter["reopens_matter_id"] = reopens_id
+        withheld = list(e.payload.get("withheld_disclosures", []))
+        if withheld and not st.projection:
+            for item in withheld:
+                st.flags.setdefault("DISCLOSURE_GAPS", []).append(
+                    {
+                        "matter_id": e.event_id,
+                        "date": e.effective_at.isoformat(),
+                        "ref": str(item),
+                    }
+                )
+            matter["withheld_disclosures"] = withheld
     info = info_set(st, e.effective_at, snapshots, apply_fn) if not st.projection else {}
     ctx = _ctx(st, e, matter, info)
     if matter.get("requires_vote", True):
@@ -1964,6 +2094,77 @@ def _a6_financing(st: State, e: Event, snapshots) -> None:
             )
 
         commitment = str(amount)
+    elif kind == "UPSTREAM_TRANSFER":
+        from_ent = p["from_entity"]
+        to_ent = p.get("to_entity", "SHI")
+        amount = D(p["amount"])
+        ring_fenced = set(st.liquidity_state.get("ring_fenced_entities", [])) - set(
+            st.liquidity_state.get("lender_consented_upstreams", [])
+        )
+        if from_ent in ring_fenced and not p.get("lender_consent"):
+            raise Blocked(
+                f"TRAPPED_ENTITY_CASH: {from_ent} cash is ring-fenced; upstream transfer requires lender consent"
+            )
+
+        def apply(t: State):
+            if p.get("lender_consent") and from_ent not in t.liquidity_state.get(
+                "lender_consented_upstreams", []
+            ):
+                t.liquidity_state.setdefault("lender_consented_upstreams", []).append(from_ent)
+            post(
+                t,
+                from_ent,
+                k,
+                e.effective_at,
+                e.event_id,
+                [dr("IC_RECEIVABLE", amount), cr("CASH", amount)],
+                f"Consented intercompany upstream {from_ent} -> {to_ent}",
+                counterparty_entity=to_ent,
+            )
+            post(
+                t,
+                to_ent,
+                k,
+                e.effective_at,
+                e.event_id,
+                [dr("CASH", amount), cr("IC_PAYABLE", amount)],
+                f"Consented intercompany upstream {from_ent} -> {to_ent}",
+                counterparty_entity=from_ent,
+            )
+
+        commitment = "0"
+    elif kind == "COVENANT_WAIVER":
+        if not p.get("lender_consent"):
+            raise Blocked("covenant waiver requires lender consent")
+        fee = D(p.get("fees", "0"))
+        iid = p["instrument_id"]
+        if iid not in st.instruments:
+            raise Blocked(f"unknown instrument {iid}")
+
+        def apply(t: State):
+            ins = t.instruments[iid]
+            if "new_covenant_threshold" in p:
+                for cov in ins["covenants"]:
+                    cov["threshold"] = str(p["new_covenant_threshold"])
+            if p.get("clear_breach", True):
+                t.flags.pop("COVENANT_BREACH", None)
+            unlock_ent = p.get("unlock_ring_fenced_entity")
+            if unlock_ent and unlock_ent not in t.liquidity_state.get(
+                "lender_consented_upstreams", []
+            ):
+                t.liquidity_state.setdefault("lender_consented_upstreams", []).append(unlock_ent)
+            if fee:
+                post(
+                    t,
+                    ins["borrower"],
+                    k,
+                    e.effective_at,
+                    e.event_id,
+                    [dr("FINANCING_FEES", fee), cr("CASH", fee)],
+                    f"{iid} covenant waiver and amendment fee",
+                )
+
+        commitment = str(fee)
     else:
         raise Blocked(f"unknown financing kind {kind}")
 
@@ -2541,12 +2742,25 @@ HANDLERS = {
     "A8_BOARD_CHANGE": _a8_board,
     "A9_AUDITOR_CHANGE": _a9_auditor,
     "A10_RELATED_PARTY": _a10_rpt,
+    "A11_WORKFORCE_BUFFER": lambda st, e, snaps: W3.handle_a11_workforce_buffer(
+        st, e, snaps, _govern, Blocked
+    ),
+    "A12_TARGETED_REDUCTION": lambda st, e, snaps: W3.handle_a12_targeted_reduction(
+        st, e, snaps, _govern, Blocked
+    ),
+    "A13_PROGRAM_RESTRUCTURING": lambda st, e, snaps: W3.handle_a13_program_restructuring(
+        st, e, snaps, _govern, Blocked
+    ),
     "SHOCK_MISSTATEMENT": _misstatement,
     "SHOCK_LITIGATION_FILED": _litigation_filed,
     "SHOCK_REGULATORY_ACTION": _multiplier_shock,
     "SHOCK_OPERATIONAL_DISRUPTION": _multiplier_shock,
     "SHOCK_PRICE_PATH": _multiplier_shock,
     "SHOCK_KEY_SEAT_DEPARTURE": _seat_departure,
+    "SHOCK_CLIENT_CONTRACT_LOSS": lambda st, e, snaps: W3.handle_shock_client_contract_loss(
+        st, e, Blocked
+    ),
+    "SHOCK_ATTRITION_FREEZE": lambda st, e, snaps: W3.handle_shock_attrition_freeze(st, e),
 }
 
 
@@ -2758,6 +2972,8 @@ def invariants(st: State, key: str) -> list[str]:
             continue
         if j.recorded_at > close_date(st, j.period) and not j.original_period:
             f.append(f"RETROSPECTIVE_UNLABELED {j.journal_id}")
+    if st.v3_active:
+        f.extend(W3.check_v3_invariants(st, key))
     return f
 
 
@@ -2766,7 +2982,7 @@ def invariants(st: State, key: str) -> list[str]:
 
 def state_view(st: State) -> dict:
     j = [x.as_dict() for x in st.ledger.journals]
-    return {
+    out = {
         "month": st.month,
         "ledger_hash": digest(j),
         "seats": st.seats,
@@ -2805,6 +3021,24 @@ def state_view(st: State) -> dict:
             for x in st.scheduled
         ],
     }
+    if st.v3_active:
+        out["workforce_cohorts"] = {k: v["headcount"] for k, v in st.workforce_cohorts.items()}
+        out["workforce_metrics"] = st.workforce_state.get("monthly_metrics", {}).get(st.month, {})
+        out["esop"] = {
+            "active": st.esop_state.get("active", False),
+            "mode": st.esop_state.get("mode"),
+            "allocated_vested_units": st.esop_state.get("allocated_vested_units", 0),
+            "unallocated_suspense_units": st.esop_state.get("unallocated_suspense_units", 0),
+            "distribution_mode": st.esop_state.get("distribution_mode"),
+            "current_unit_price": st.esop_state.get("current_unit_price", "0.00"),
+        }
+        out["liquidity_policy"] = {
+            "continuity_reserve_remaining_usd": st.liquidity_state.get(
+                "continuity_reserve_remaining_usd", "0.00"
+            ),
+            "window_dressing_holds": st.liquidity_state.get("window_dressing_holds", {}),
+        }
+    return out
 
 
 def _apply_scheduled_markers(st: State, key: str) -> None:
@@ -2877,9 +3111,12 @@ def run(
     for item in _opening_schedule(scenario):
         st.scheduled.append(item)
     states = {L.month_key(scenario.start): copy.deepcopy(st)}
+    scen_exclude = {"events"}
+    if not W3.scenario_schema_uses_v3(scenario):
+        scen_exclude |= {"workforce_cohorts", "esop", "liquidity_policy", "labor_market_path"}
     parent = digest(
         {
-            "scenario": digest(scenario.model_dump(mode="json", exclude={"events"})),
+            "scenario": digest(scenario.model_dump(mode="json", exclude=scen_exclude)),
             "opening": state_view(st),
         }
     )

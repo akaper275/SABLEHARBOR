@@ -37,7 +37,39 @@ MatterClass = Literal[
     "ENTITY_CHANGE",
     "BOARD_COMPOSITION",
     "LITIGATION",
+    "WORKFORCE_RESTRUCTURING",
+    "COMPENSATION_ESOP_POLICY",
+    "CONTINUITY_RESERVE_DRAW",
 ]
+CohortTier = Literal["PREPARER", "REVIEWER", "MANAGER", "RECRUITER_HR", "CONTRACTOR"]
+BargainingUnit = Literal["NONE", "SMART_TD", "BMWED"]
+CohortSite = Literal["SACRAMENTO_CA", "WYOMING", "REMOTE_US", "OFFSHORE_HUB"]
+LaborAbsorption = Literal["BROAD", "SELECTIVE", "FROZEN"]
+EsopMode = Literal["UNLEVERAGED", "LEVERAGED"]
+EsopDistributionMode = Literal["LUMP_SUM", "INSTALLMENT_5YR"]
+InformationCircle = Literal[
+    "BOARD_EXEC",
+    "DEAL_PREP_NDA",
+    "LINE_MGMT",
+    "ALL_STAFF",
+    "PUBLIC",
+]
+V3_MATTER_CLASSES = frozenset(
+    {
+        "WORKFORCE_RESTRUCTURING",
+        "COMPENSATION_ESOP_POLICY",
+        "CONTINUITY_RESERVE_DRAW",
+    }
+)
+V3_EVENT_KINDS = frozenset(
+    {
+        "A11_WORKFORCE_BUFFER",
+        "A12_TARGETED_REDUCTION",
+        "A13_PROGRAM_RESTRUCTURING",
+        "SHOCK_CLIENT_CONTRACT_LOSS",
+        "SHOCK_ATTRITION_FREEZE",
+    }
+)
 Vote = Literal["YES", "NO", "ABSTAIN"]
 MONTH = r"^\d{4}-(0[1-9]|1[0-2])$"
 NON_CAUSAL_PREFIXES = ("flavor.", "person.trait.", "person.", "employee.", "facility.ticket.")
@@ -196,6 +228,177 @@ class Workforce(Model):
     basis: Authored
 
 
+class WorkforceCohort(Model):
+    """Multi-tier workforce cohort (spec v0.2 amendment to §2 Lines 4 & 17)."""
+
+    cohort_id: str | None = None
+    entity_id: str
+    line_id: str = Field(pattern=r"^[A-Z][A-Z0-9_]{1,40}$")
+    function: str = Field(min_length=1, max_length=60)
+    tier: CohortTier
+    bargaining_unit: BargainingUnit = "NONE"
+    site: CohortSite | None = None
+    opening_headcount: int = Field(ge=0)
+    target_utilization: str = "0.80"
+    realization_rate: str = "0.95"
+    quarterly_base_wage: str
+    target_bonus_pct: str = "0.0"
+    open_requisitions: int = Field(default=0, ge=0)
+    pending_offers: int = Field(default=0, ge=0)
+    base_annual_attrition: str = "0.12"
+    withholding_rate: str = "0.22"
+    standard_hours_per_month: int = Field(default=160, ge=1, le=300)
+    review_ratio_required: str = "0.25"
+    basis: Authored
+
+    @model_validator(mode="after")
+    def validate_rates(self):
+        util = money(self.target_utilization)
+        real = money(self.realization_rate)
+        wage = money(self.quarterly_base_wage)
+        bonus = money(self.target_bonus_pct)
+        attr = money(self.base_annual_attrition)
+        wh = money(self.withholding_rate)
+        rev_ratio = money(self.review_ratio_required)
+        if not (Decimal("0") <= util <= Decimal("1")):
+            raise ValueError("target_utilization must be in [0, 1]")
+        if not (Decimal("0") <= real <= Decimal("2")):
+            raise ValueError("realization_rate must be in [0, 2]")
+        if wage < 0:
+            raise ValueError("quarterly_base_wage must be non-negative")
+        if not (Decimal("0") <= bonus <= Decimal("2")):
+            raise ValueError("target_bonus_pct must be in [0, 2]")
+        if self.tier == "CONTRACTOR" and self.bargaining_unit != "NONE":
+            raise ValueError("CONTRACTOR cohorts cannot belong to a bargaining_unit")
+        if not (Decimal("0") <= attr <= Decimal("1")):
+            raise ValueError("base_annual_attrition must be in [0, 1]")
+        if not (Decimal("0") <= wh <= Decimal("1")):
+            raise ValueError("withholding_rate must be in [0, 1]")
+        if not (Decimal("0") <= rev_ratio <= Decimal("2")):
+            raise ValueError("review_ratio_required must be in [0, 2]")
+        return self
+
+
+class EsopValuationFormula(Model):
+    """Ledger-derived 409A / trustee unit valuation formula (spec v0.2 §2 Line 12)."""
+
+    ttm_revenue_multiple: str = "1.20"
+    ttm_ebitda_multiple: str = "7.50"
+    revenue_weight: str = "0.40"
+    ebitda_weight: str = "0.60"
+    liquidation_cash_floor_pct: str = "0.50"
+    min_unit_price_floor: str = "0.25"
+
+    @model_validator(mode="after")
+    def check_formula(self):
+        rw = money(self.revenue_weight)
+        ew = money(self.ebitda_weight)
+        if rw < 0 or ew < 0 or (rw + ew) <= 0:
+            raise ValueError("valuation weights must be non-negative and positive in sum")
+        if money(self.ttm_revenue_multiple) < 0 or money(self.ttm_ebitda_multiple) < 0:
+            raise ValueError("valuation multiples must be non-negative")
+        if not (Decimal("0") <= money(self.liquidation_cash_floor_pct) <= Decimal("1")):
+            raise ValueError("liquidation_cash_floor_pct must be in [0, 1]")
+        if money(self.min_unit_price_floor) <= 0:
+            raise ValueError("min_unit_price_floor must be positive")
+        return self
+
+
+class RepurchasePutItem(Model):
+    """Scheduled retiring/departing or ERISA §401(a)(28) diversification puts."""
+
+    month: str = Field(pattern=MONTH)
+    retiring_departing_units: int = Field(default=0, ge=0)
+    diversification_401a28_units: int = Field(default=0, ge=0)
+
+
+class EsopTrustSpec(Model):
+    """Unleveraged (SH-PNC-001) and Leveraged ESOP trust specification."""
+
+    mode: EsopMode = "UNLEVERAGED"
+    trust_holder_id: str = "SH-HOLDER-ESOP"
+    sponsoring_entity_id: str = "SHI"
+    allocated_vested_units: int = Field(ge=0)
+    allocated_unvested_units: int = Field(default=0, ge=0)
+    unallocated_suspense_units: int = Field(default=0, ge=0)
+    leveraged_loan_instrument_id: str | None = None
+    annual_valuation_month: int = Field(default=12, ge=1, le=12)
+    opening_unit_price: str | None = None
+    valuation_formula: EsopValuationFormula = Field(default_factory=EsopValuationFormula)
+    repurchase_put_schedule: list[RepurchasePutItem] = Field(default_factory=list)
+    esop_cash_reserve: str = "0"
+    distribution_mode: EsopDistributionMode = "LUMP_SUM"
+    installment_years: int = Field(default=5, ge=2, le=10)
+    installment_note_rate: str = "0.055"
+    auto_installment_switch_coverage: str | None = None
+    put_units_per_separated_employee: int = Field(default=0, ge=0)
+    trustee_stress_delay_days: int = Field(default=42, ge=0, le=120)
+    basis: Authored
+
+    @model_validator(mode="after")
+    def check_esop_mode(self):
+        if self.mode == "UNLEVERAGED":
+            if self.unallocated_suspense_units != 0:
+                raise ValueError("UNLEVERAGED ESOP cannot carry unallocated_suspense_units")
+            if self.leveraged_loan_instrument_id is not None:
+                raise ValueError("UNLEVERAGED ESOP cannot bind a leveraged_loan_instrument_id")
+        else:
+            if not self.leveraged_loan_instrument_id:
+                raise ValueError("LEVERAGED ESOP requires leveraged_loan_instrument_id")
+            if self.unallocated_suspense_units <= 0:
+                raise ValueError("LEVERAGED ESOP requires positive unallocated_suspense_units")
+        if money(self.esop_cash_reserve) < 0:
+            raise ValueError("esop_cash_reserve must be non-negative")
+        if self.opening_unit_price is not None and money(self.opening_unit_price) <= 0:
+            raise ValueError("opening_unit_price must be positive when provided")
+        return self
+
+
+class LiquidityPolicySpec(Model):
+    """Entity-level cash traps, Continuity Reserve (SH-PNC-001), and days 24..31 window-dressing."""
+
+    entity_min_operating_cash: dict[str, str] = Field(default_factory=dict)
+    intercompany_upstream_consent_required: list[str] = Field(default_factory=list)
+    lender_consented_upstreams: list[str] = Field(default_factory=list)
+    continuity_reserve_opening_usd: str = "0"
+    continuity_reserve_entity: str = "SHI"
+    window_dressing_enabled: bool = True
+    window_dressing_headroom_trigger_usd: str = "6000000"
+    window_dressing_hold_share: str = "0.24"
+    wy_grant_retention_floor_pct: str = "0.85"
+    wy_grant_clawback_usd: str = "450000"
+    bonus_payout_month: int = Field(default=3, ge=1, le=12)
+    basis: Authored
+
+    @model_validator(mode="after")
+    def check_liquidity(self):
+        for ent, amt in self.entity_min_operating_cash.items():
+            if money(amt) < 0:
+                raise ValueError(f"negative min operating cash for {ent}")
+        if money(self.continuity_reserve_opening_usd) < 0:
+            raise ValueError("continuity_reserve_opening_usd must be non-negative")
+        hs = money(self.window_dressing_hold_share)
+        if not (Decimal("0") <= hs <= Decimal("0.60")):
+            raise ValueError("window_dressing_hold_share must be in [0, 0.60]")
+        fl = money(self.wy_grant_retention_floor_pct)
+        if not (Decimal("0") <= fl <= Decimal("1")):
+            raise ValueError("wy_grant_retention_floor_pct must be in [0, 1]")
+        if money(self.wy_grant_clawback_usd) < 0:
+            raise ValueError("wy_grant_clawback_usd must be non-negative")
+        return self
+
+
+class LaborMarketPath(Model):
+    """Anchored external labor-market absorption path (Constitution §11)."""
+
+    month: str = Field(pattern=MONTH)
+    to_month: str | None = Field(default=None, pattern=MONTH)
+    outside_absorption_index: LaborAbsorption = "BROAD"
+    by_function: dict[str, LaborAbsorption] = Field(default_factory=dict)
+    peer_layoff_wave_active: bool = False
+    basis: Authored
+
+
 class Settlement(Model):
     date: date
     entity_id: str
@@ -302,12 +505,17 @@ class Event(Model):
         "A8_BOARD_CHANGE",
         "A9_AUDITOR_CHANGE",
         "A10_RELATED_PARTY",
+        "A11_WORKFORCE_BUFFER",
+        "A12_TARGETED_REDUCTION",
+        "A13_PROGRAM_RESTRUCTURING",
         "SHOCK_MISSTATEMENT",
         "SHOCK_LITIGATION_FILED",
         "SHOCK_REGULATORY_ACTION",
         "SHOCK_OPERATIONAL_DISRUPTION",
         "SHOCK_PRICE_PATH",
         "SHOCK_KEY_SEAT_DEPARTURE",
+        "SHOCK_CLIENT_CONTRACT_LOSS",
+        "SHOCK_ATTRITION_FREEZE",
         "CANON",
     ]
     effective_at: date
@@ -379,6 +587,10 @@ class Scenario(Model):
     obligations: list[ObligationRule] = Field(default_factory=list)
     canon_events: list[Event] = Field(default_factory=list)
     events: list[Event] = Field(default_factory=list)
+    workforce_cohorts: list[WorkforceCohort] = Field(default_factory=list)
+    esop: EsopTrustSpec | None = None
+    liquidity_policy: LiquidityPolicySpec | None = None
+    labor_market_path: list[LaborMarketPath] = Field(default_factory=list)
 
     @field_validator("months")
     @classmethod
@@ -395,11 +607,57 @@ class Scenario(Model):
             (self.instruments, "borrower"),
             (self.seats, "entity_id"),
             (self.workforce, "entity_id"),
+            (self.workforce_cohorts, "entity_id"),
             (self.depreciation, "entity_id"),
         ):
             for item in coll:
                 if getattr(item, attr) not in ids:
                     raise ValueError(f"unknown entity {getattr(item, attr)}")
+        line_ids = {ln.line_id for ln in self.lines} | {"CORPORATE_SHARED", "SHARED_SERVICES"}
+        seen_cohorts = set()
+        for c in self.workforce_cohorts:
+            if c.line_id not in line_ids:
+                raise ValueError(f"unknown cohort line_id {c.line_id}")
+            cid = c.cohort_id or f"{c.entity_id}/{c.line_id}/{c.function}/{c.tier}"
+            if cid in seen_cohorts:
+                raise ValueError(f"duplicate workforce cohort {cid}")
+            seen_cohorts.add(cid)
+        if self.esop is not None:
+            if self.esop.sponsoring_entity_id not in ids:
+                raise ValueError(f"unknown ESOP sponsoring entity {self.esop.sponsoring_entity_id}")
+            holder_map = {h.holder_id: h.units for h in self.holders}
+            if self.esop.trust_holder_id not in holder_map:
+                raise ValueError(
+                    f"ESOP trust_holder_id {self.esop.trust_holder_id} must appear in holders"
+                )
+            esop_total = (
+                self.esop.allocated_vested_units
+                + self.esop.allocated_unvested_units
+                + self.esop.unallocated_suspense_units
+            )
+            if esop_total != holder_map[self.esop.trust_holder_id]:
+                raise ValueError(
+                    f"ESOP unit breakdown ({esop_total}) must match holder units "
+                    f"({holder_map[self.esop.trust_holder_id]})"
+                )
+            if self.esop.mode == "LEVERAGED":
+                inst_map = {i.instrument_id: i for i in self.instruments}
+                if self.esop.leveraged_loan_instrument_id not in inst_map:
+                    raise ValueError(
+                        f"unknown leveraged_loan_instrument_id {self.esop.leveraged_loan_instrument_id}"
+                    )
+        if self.liquidity_policy is not None:
+            if self.liquidity_policy.continuity_reserve_entity not in ids:
+                raise ValueError(
+                    f"unknown continuity_reserve_entity {self.liquidity_policy.continuity_reserve_entity}"
+                )
+            for ent in (
+                *self.liquidity_policy.entity_min_operating_cash.keys(),
+                *self.liquidity_policy.intercompany_upstream_consent_required,
+                *self.liquidity_policy.lender_consented_upstreams,
+            ):
+                if ent not in ids:
+                    raise ValueError(f"unknown liquidity_policy entity {ent}")
         if sorted(s.seat for s in self.seats) != sorted(["CEO", "CFO", "GC", "SUB_HEAD"]):
             raise ScenarioError("SEATS: exactly the four key seats CEO, CFO, GC, SUB_HEAD")
         facts = {f.fact_id for f in self.canon.facts}
@@ -436,12 +694,18 @@ def _authored(s: Scenario):
         s.intercompany,
         s.depreciation,
         s.workforce,
+        s.workforce_cohorts,
+        s.labor_market_path,
         s.seats,
         s.directors,
         s.obligations,
     ):
         for item in coll:
             yield item.basis
+    if s.esop is not None:
+        yield s.esop.basis
+    if s.liquidity_policy is not None:
+        yield s.liquidity_policy.basis
     yield s.opening.basis
     yield s.materiality.basis
     yield s.policy.basis
@@ -449,6 +713,19 @@ def _authored(s: Scenario):
 
 # --- predicate language for declared incentives -----------------------------
 
+V3_METRICS = frozenset(
+    {
+        "info.entity_cash_shortfall",
+        "info.esop_repurchase_coverage",
+        "info.continuity_reserve_remaining",
+        "info.attrition_shortfall_usd",
+        "info.unassigned_bench_pct",
+        "info.reviewer_overload_ratio",
+        "info.peer_layoff_wave_active",
+        "seat.cfo_in_transition",
+        "matter.includes_opex_takeout",
+    }
+)
 METRICS = {
     "matter.commitment_usd",
     "matter.band",
@@ -471,6 +748,7 @@ METRICS = {
     "committee.CHC.recommendation",
     "committee.GN.recommendation",
     "holder.units_vs_threshold",
+    *V3_METRICS,
 }
 OPS = {"==", "!=", "<", "<=", ">", ">="}
 

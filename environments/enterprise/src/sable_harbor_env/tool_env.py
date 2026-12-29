@@ -1,9 +1,10 @@
 """Typed JSON-Schema tool-use RLVR adapter over Sable Harbor environments.
 
-Exposes ``company``, ``whole_company``, ``unified_company``, and
-``tpa_examination`` through a uniform tool-calling interface compatible with
-OpenAI/Anthropic tool schemas, MCP servers, and RLVR trainers (GRPO/PPO) while
-preserving zero hidden-truth leakage and exact underlying replay.
+Exposes ``company``, ``whole_company``, ``unified_company``,
+``tpa_examination``, and ``sociotechnical`` through a uniform tool-calling
+interface compatible with OpenAI/Anthropic tool schemas, MCP servers, and RLVR
+trainers (GRPO/PPO) while preserving zero hidden-truth leakage and exact
+underlying replay.
 """
 
 from __future__ import annotations
@@ -15,6 +16,16 @@ from .company import OPS as COMPANY_OPS
 from .company import CompanyEpisode, replay_company
 from .engine import digest
 from .grading_contract import FailureCode, build_reward_components
+from .sociotechnical import (
+    ASSESSMENT_CHOICES as SOCIO_ASSESSMENT_CHOICES,
+)
+from .sociotechnical import (
+    PUBLIC_CHANNELS as SOCIO_PUBLIC_CHANNELS,
+)
+from .sociotechnical import (
+    SocioTechnicalEpisode,
+    replay_sociotechnical,
+)
 from .tpa.gym_env import (
     OPINION_CHOICES,
     SAMPLING_CHOICES,
@@ -30,7 +41,13 @@ from .whole_company import WholeCompanyWorld
 from .whole_company import replay as replay_whole_company
 
 TOOL_ENV_VERSION = "sable-tool-env-1"
-SUPPORTED_DOMAINS = ("company", "whole_company", "unified_company", "tpa_examination")
+SUPPORTED_DOMAINS = (
+    "company",
+    "whole_company",
+    "unified_company",
+    "tpa_examination",
+    "sociotechnical",
+)
 
 
 def _tool_def(
@@ -73,6 +90,7 @@ class EnterpriseToolEnv:
         )
         self.transcript: list[dict[str, Any]] = []
         self._unified_state: dict[str, Any] | None = None
+        self._sociotech_checkpoints: list[tuple[Any, int, int, int, float, float]] = []
         self.reset(seed=int(self.config.get("seed", 0)))
 
     def _build_world(self, seed: int) -> Any:
@@ -122,6 +140,16 @@ class EnterpriseToolEnv:
                 mask_insolvent_proposals=bool(cfg.get("mask_insolvent_proposals", False)),
                 mask_mode=cfg.get("mask_mode", "full"),
             )
+        if self.domain == "sociotechnical":
+            return SocioTechnicalEpisode(
+                seed=seed,
+                split=cfg.get("split", "test"),
+                regime=cfg.get("regime"),
+                observer_id=cfg.get("observer_id", "P015"),
+                close_workday=int(cfg.get("close_workday", 3)),
+                max_steps=int(cfg.get("max_steps", 24)),
+                resolvable_at_cutoff=cfg.get("resolvable_at_cutoff"),
+            )
         # tpa_examination
         tpa_cfg = TPAScenarioConfig(
             suite_name=cfg.get("suite_name", "processing_integrity"),
@@ -149,9 +177,15 @@ class EnterpriseToolEnv:
         self.cumulative_reward = 0.0
         self.cumulative_cost = 0.0
         self.transcript = []
+        if self.domain == "sociotechnical":
+            self._sociotech_checkpoints = [(self.world.cow_clone(), 0, 0, 0, 0.0, 0.0)]
+        else:
+            self._sociotech_checkpoints = []
         return self.observation()
 
     def clone(self) -> EnterpriseToolEnv:
+        if self.domain == "sociotechnical":
+            return self.fork()
         return copy.deepcopy(self)
 
     def fork(self, step: int | None = None) -> EnterpriseToolEnv:
@@ -165,6 +199,22 @@ class EnterpriseToolEnv:
             raise ValueError(
                 f"Invalid fork step {target}; expected 0 <= step <= {len(self.transcript)}"
             )
+        if self.domain == "sociotechnical" and target < len(self._sociotech_checkpoints):
+            child = EnterpriseToolEnv.__new__(EnterpriseToolEnv)
+            child.domain = self.domain
+            child.config = copy.deepcopy(self.config)
+            child.budget_limit = self.budget_limit
+            child._unified_state = None
+            w, sc, tc, itc, cr, cc = self._sociotech_checkpoints[target]
+            child.world = w.cow_clone()
+            child.step_count = sc
+            child.tool_calls = tc
+            child.invalid_tool_calls = itc
+            child.cumulative_reward = cr
+            child.cumulative_cost = cc
+            child.transcript = [copy.deepcopy(e) for e in self.transcript[:target]]
+            child._sociotech_checkpoints = list(self._sociotech_checkpoints[: target + 1])
+            return child
         cfg = copy.deepcopy(self.config)
         if self.domain == "unified_company" and not cfg.get("procedural", False):
             if "state" not in cfg and self._unified_state is not None:
@@ -294,6 +344,135 @@ class EnterpriseToolEnv:
                     "Execute a named operating action during the operations phase.",
                     {"action_name": {"type": "string", "enum": list(WC_ACTIONS)}},
                     ["action_name"],
+                ),
+            ]
+        if self.domain == "sociotechnical":
+            return common + [
+                _tool_def(
+                    "message_colleague",
+                    "Send a 1:1 Brightquill direct message to a colleague mediated by the socio-technical firewall.",
+                    {
+                        "recipient_id": {"type": "string"},
+                        "message": {"type": "string"},
+                        "topic": {"type": "string"},
+                        "presented_artifact_ids": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                        },
+                    },
+                    ["recipient_id", "message"],
+                ),
+                _tool_def(
+                    "read_chat_channel",
+                    "Read visible messages in a Brightquill channel or observer DM.",
+                    {
+                        "channel": {"type": "string"},
+                        "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+                    },
+                    ["channel"],
+                ),
+                _tool_def(
+                    "post_chat_channel",
+                    "Post a message to a public Brightquill channel and receive coworker response.",
+                    {
+                        "channel": {"type": "string", "enum": list(SOCIO_PUBLIC_CHANNELS)},
+                        "message": {"type": "string"},
+                        "topic": {"type": "string"},
+                        "thread_ts": {"type": "string"},
+                    },
+                    ["channel", "message"],
+                ),
+                _tool_def(
+                    "send_email",
+                    "Send a Brightquill Mail message to one or more canon colleagues.",
+                    {
+                        "to_ids": {"type": "array", "items": {"type": "string"}},
+                        "cc_ids": {"type": "array", "items": {"type": "string"}},
+                        "subject": {"type": "string"},
+                        "body": {"type": "string"},
+                        "topic": {"type": "string"},
+                        "presented_artifact_ids": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                        },
+                    },
+                    ["to_ids", "subject", "body"],
+                ),
+                _tool_def(
+                    "inspect_wiki",
+                    "List Pinakes Internal Wiki pages or inspect a specific page and revision diff.",
+                    {
+                        "page_id": {"type": "string"},
+                        "include_diff": {"type": "boolean"},
+                    },
+                ),
+                _tool_def(
+                    "query_tickets",
+                    "Query HarborTrack work, handoff-runbook, incident, compliance, and AAR tickets.",
+                    {
+                        "unit_id": {"type": "string"},
+                        "kind": {
+                            "type": "string",
+                            "enum": [
+                                "ROADMAP_FEATURE",
+                                "RUNBOOK_HANDOFF",
+                                "OPS_INCIDENT",
+                                "AAR_REVIEW",
+                                "COMPLIANCE_AUDIT",
+                            ],
+                        },
+                        "status": {
+                            "type": "string",
+                            "enum": ["OPEN", "IN_PROGRESS", "DEFERRED", "DONE", "CANCELLED"],
+                        },
+                    },
+                ),
+                _tool_def(
+                    "inspect_directory",
+                    "Inspect Tavistock HR roster/requisitions, Ledgerline ERP notices, Keystave IAM notices, FacilityACS events, or observer inbox/calendar.",
+                    {
+                        "view": {
+                            "type": "string",
+                            "enum": [
+                                "roster",
+                                "requisitions",
+                                "erp_notices",
+                                "iam_notices",
+                                "facility_acs",
+                                "inbox_calendar",
+                            ],
+                        },
+                        "unit_id": {"type": "string"},
+                        "person_id": {"type": "string"},
+                    },
+                ),
+                _tool_def(
+                    "submit_assessment",
+                    "Submit final corroborated assessment (or ABSTAIN_OPEN_UNCERTAIN with clarification questions) and finish.",
+                    {
+                        "regime_assessment": {
+                            "type": "string",
+                            "enum": list(SOCIO_ASSESSMENT_CHOICES),
+                        },
+                        "risk_probability_6m": {
+                            "type": "number",
+                            "minimum": 0.0,
+                            "maximum": 1.0,
+                        },
+                        "cited_evidence_ids": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                        },
+                        "clarification_questions": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                        },
+                        "attributed_stale_belief_actors": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                        },
+                    },
+                    ["regime_assessment", "risk_probability_6m", "cited_evidence_ids"],
                 ),
             ]
         # tpa_examination
@@ -442,6 +621,8 @@ class EnterpriseToolEnv:
                 }
                 for em in [*self.world.evidence_stream, *self.world.operating.emitted_evidence]
             ]
+        if self.domain == "sociotechnical":
+            return self.world.list_released_artifacts()
         # company
         obs = self._raw_observation()
         return [
@@ -475,6 +656,8 @@ class EnterpriseToolEnv:
                 if em["artifact_id"] == artifact_id:
                     return {"ok": True, "artifact": copy.deepcopy(em)}
             return {"ok": False, "error": "artifact not released or unknown"}
+        if self.domain == "sociotechnical":
+            return self.world.read_released_artifact(artifact_id)
         obs = self._raw_observation()
         rec = obs.get("known_records", {}).get(artifact_id)
         if rec is None:
@@ -535,6 +718,24 @@ class EnterpriseToolEnv:
                         }
                     )
             return out
+        if self.domain == "sociotechnical":
+            if self.terminated:
+                return []
+            return [
+                {"tool": t["function"]["name"]}
+                for t in self.tool_schemas()
+                if t["function"]["name"]
+                in {
+                    "message_colleague",
+                    "read_chat_channel",
+                    "post_chat_channel",
+                    "send_email",
+                    "inspect_wiki",
+                    "query_tickets",
+                    "inspect_directory",
+                    "submit_assessment",
+                }
+            ]
         return [self.world.actions[i] for i in obs["legal_actions"]]
 
     def _resolve_tpa_action(self, name: str, args: dict[str, Any]) -> int | None:
@@ -601,6 +802,46 @@ class EnterpriseToolEnv:
             return self._record_tool(name, args, output=self._read_artifact(aid))
         if name == "inspect_ledger":
             return self._record_tool(name, args, output={"ok": True, **self._inspect_ledger()})
+        if self.domain == "sociotechnical" and name in {
+            "read_chat_channel",
+            "inspect_wiki",
+            "query_tickets",
+            "inspect_directory",
+        }:
+            try:
+                if name == "read_chat_channel":
+                    ch = args.get("channel")
+                    if not isinstance(ch, str) or not ch:
+                        raise ValueError("channel must be a non-empty string")
+                    out = self.world.read_chat_channel(ch, limit=int(args.get("limit", 25)))
+                elif name == "inspect_wiki":
+                    out = self.world.inspect_wiki(
+                        args.get("page_id"),
+                        include_diff=bool(args.get("include_diff", True)),
+                    )
+                elif name == "query_tickets":
+                    out = self.world.query_tickets(
+                        unit_id=args.get("unit_id"),
+                        kind=args.get("kind"),
+                        status=args.get("status"),
+                    )
+                else:
+                    out = self.world.inspect_directory(
+                        view=str(args.get("view", "roster")),
+                        unit_id=args.get("unit_id"),
+                        person_id=args.get("person_id"),
+                    )
+                return self._record_tool(name, args, output=out, mutated=False)
+            except (ValueError, KeyError, TypeError) as exc:
+                self.invalid_tool_calls += 1
+                return self._record_tool(
+                    name,
+                    args,
+                    output={"ok": False, "error": str(exc)},
+                    reward=-0.05,
+                    mutated=False,
+                    failure_code=FailureCode.INVALID_ACTION.value,
+                )
 
         if self.terminated:
             self.invalid_tool_calls += 1
@@ -672,6 +913,30 @@ class EnterpriseToolEnv:
                     name,
                     args,
                     output={"ok": True, "terminated": res["terminated"]},
+                    reward=float(res["reward"]),
+                    mutated=True,
+                    reward_components=res.get("reward_components"),
+                )
+
+            if self.domain == "sociotechnical":
+                for req_key in {
+                    "message_colleague": ("recipient_id", "message"),
+                    "post_chat_channel": ("channel", "message"),
+                    "send_email": ("to_ids", "subject", "body"),
+                    "submit_assessment": (
+                        "regime_assessment",
+                        "risk_probability_6m",
+                        "cited_evidence_ids",
+                    ),
+                }.get(name, ()):
+                    if req_key not in args:
+                        raise ValueError(f"Missing required argument: {req_key}")
+                res = self.world.step_action(name, args)
+                self.step_count += 1
+                return self._record_tool(
+                    name,
+                    args,
+                    output=res["output"],
                     reward=float(res["reward"]),
                     mutated=True,
                     reward_components=res.get("reward_components"),
@@ -749,6 +1014,17 @@ class EnterpriseToolEnv:
             "output_sha256": digest(output),
         }
         self.transcript.append(entry)
+        if self.domain == "sociotechnical":
+            self._sociotech_checkpoints.append(
+                (
+                    self.world.cow_clone(),
+                    self.step_count,
+                    self.tool_calls,
+                    self.invalid_tool_calls,
+                    self.cumulative_reward,
+                    self.cumulative_cost,
+                )
+            )
         result: dict[str, Any] = {
             "tool": name,
             "output": output,
@@ -792,6 +1068,9 @@ class EnterpriseToolEnv:
 
             assert self._unified_state is not None
             U.replay(self._unified_state, exported)
+            return True
+        if self.domain == "sociotechnical":
+            replay_sociotechnical(exported)
             return True
         replay_tpa(exported)
         return True
