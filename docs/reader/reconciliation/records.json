@@ -2713,6 +2713,86 @@
       "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
     },
     {
+      "id": "READ-FMT-0DAD13B2107E",
+      "source": "docs/handoffs/BLACKRIDGE_COMPLETE_ONE_FILE_CODEX_EXECUTION_PACKAGE_v1.1.0.md",
+      "title": "BLACKRIDGE COMPLETE ONE-FILE CODEX EXECUTION PACKAGE",
+      "source_sha256": "67b7d3e2b643755b738055d652dd68115fb00c7dc5ef8b37a0705a5bf0bab98f",
+      "disposition": "READER_MAINTENANCE_NO_LETTERHEAD",
+      "rationale": "Repository procedure, build/review record or navigation surface; its Markdown is the intended reader/maintainer form under Sources and Formats. This disposition is not an exemption for any linked in-universe record.",
+      "next_action": "Retain Markdown and discovery entry; assess linked corporate records separately.",
+      "manifest_path_matches": [],
+      "direct_publication_links": [],
+      "verified_evidence": [],
+      "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
+    },
+    {
+      "id": "READ-FMT-7FDAA8FF0922",
+      "source": "docs/handoffs/FINANCE_HUMAN_EVIDENCE_COMPLETION.md",
+      "title": "Finance and accounting: human evidence completion handoff",
+      "source_sha256": "3dfdbcc277d69cca6a95011b53260d5475a88a01d1369f0873ab8d8b59536cb8",
+      "disposition": "READER_MAINTENANCE_NO_LETTERHEAD",
+      "rationale": "Repository procedure, build/review record or navigation surface; its Markdown is the intended reader/maintainer form under Sources and Formats. This disposition is not an exemption for any linked in-universe record.",
+      "next_action": "Retain Markdown and discovery entry; assess linked corporate records separately.",
+      "manifest_path_matches": [],
+      "direct_publication_links": [],
+      "verified_evidence": [],
+      "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
+    },
+    {
+      "id": "READ-FMT-394C2FA28EB8",
+      "source": "docs/handoffs/industrial_r2/EXECUTION_AUTHORITY_CORRECTION_R2.md",
+      "title": "R2 Execution-Authority Correction",
+      "source_sha256": "bc707b34463aaac26021c17dc2d6827606812c70d7ac2fdaa548858d8e71b428",
+      "disposition": "READER_MAINTENANCE_NO_LETTERHEAD",
+      "rationale": "Repository procedure, build/review record or navigation surface; its Markdown is the intended reader/maintainer form under Sources and Formats. This disposition is not an exemption for any linked in-universe record.",
+      "next_action": "Retain Markdown and discovery entry; assess linked corporate records separately.",
+      "manifest_path_matches": [],
+      "direct_publication_links": [],
+      "verified_evidence": [],
+      "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
+    },
+    {
+      "id": "READ-FMT-A6C23FD42692",
+      "source": "docs/handoffs/industrial_r2/SABLE_HARBOR_ARU_RED_WASH_PALE_SUN_CODEX_HANDOFF_FULL_STATE.md",
+      "title": "SABLE HARBOR \u2014 FULL-STATE CODEX IMPLEMENTATION HANDOFF",
+      "source_sha256": "6cc8b5093b2060f4a3d1cec44f295656681817c05035087b900979fdaf051751",
+      "disposition": "READER_MAINTENANCE_NO_LETTERHEAD",
+      "rationale": "Repository procedure, build/review record or navigation surface; its Markdown is the intended reader/maintainer form under Sources and Formats. This disposition is not an exemption for any linked in-universe record.",
+      "next_action": "Retain Markdown and discovery entry; assess linked corporate records separately.",
+      "manifest_path_matches": [],
+      "direct_publication_links": [],
+      "verified_evidence": [],
+      "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
+    },
+    {
+      "id": "READ-FMT-328B752B33A8",
+      "source": "docs/handoffs/industrial_r2/source_reconciliation/ARU_BST_RECONCILIATION_REPORT_2026-09-05.md",
+      "title": "ARU / BS&T RECONCILIATION REPORT",
+      "source_sha256": "ca4be35149e33ef5b1336ebde2ada7b98fb64ebaa2b434ae5d8a12c6d8d7d677",
+      "disposition": "READER_MAINTENANCE_NO_LETTERHEAD",
+      "rationale": "Repository procedure, build/review record or navigation surface; its Markdown is the intended reader/maintainer form under Sources and Formats. This disposition is not an exemption for any linked in-universe record.",
+      "next_action": "Retain Markdown and discovery entry; assess linked corporate records separately.",
+      "manifest_path_matches": [
+        "geospatial/facilities/population/REGISTER.json"
+      ],
+      "direct_publication_links": [],
+      "verified_evidence": [],
+      "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
+    },
+    {
+      "id": "READ-FMT-589A8A683D25",
+      "source": "docs/handoffs/industrial_r2/source_reconciliation/ARU_BST_RECONCILIATION_REPORT_v1.0.md",
+      "title": "ARU / BS&T Reconciliation Report",
+      "source_sha256": "0cf06a619bbf6c6e7113c05d0472c70dd9026cb59344cb3058cef806ebfad89c",
+      "disposition": "READER_MAINTENANCE_NO_LETTERHEAD",
+      "rationale": "Repository procedure, build/review record or navigation surface; its Markdown is the intended reader/maintainer form under Sources and Formats. This disposition is not an exemption for any linked in-universe record.",
+      "next_action": "Retain Markdown and discovery entry; assess linked corporate records separately.",
+      "manifest_path_matches": [],
+      "direct_publication_links": [],
+      "verified_evidence": [],
+      "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
+    },
+    {
       "id": "READ-FMT-8C3A24E8325A",
       "source": "docs/internal/ALEXANDRIA_CONTROL_BOUNDARY.md",
       "title": "Alexandria Control public/private scenario boundary",
