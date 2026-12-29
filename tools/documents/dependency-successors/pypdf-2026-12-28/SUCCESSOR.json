@@ -1,0 +1,44 @@
+{
+  "id": "SH-PYPDF-TOOLCHAIN-SUCCESSOR-2026-12-28",
+  "limitations": [
+    "All previously released PDFs, manifests and historical toolchain records retain their original bytes and attribution.",
+    "The pyproject.toml after hash reflects the rebased main evidence-universe dependencies alongside the weekly-dependencies bump (pypdf 7.4.2, markdown-it-py 4.4.0)."
+  ],
+  "package": {
+    "after": "7.4.2",
+    "before": "7.3.1",
+    "name": "pypdf"
+  },
+  "paths": [
+    {
+      "after_sha256": "6282547e5a87173af0217fb1e8a01773bd7224eee9b764b4e6e74a3ea16012be",
+      "before_sha256": "228a8834e88de9d193f6e78e6843e532cd40559f618f638bfbadd7c4b46f4dfe",
+      "before_snapshot": "tools/documents/dependency-successors/pypdf-2026-12-28/pyproject.toml.before.txt",
+      "path": "pyproject.toml"
+    },
+    {
+      "after_sha256": "1f950975487167c102d966686125a52c6a77aad9a999d7a1500ded339d257d95",
+      "before_sha256": "71dea85965dc733ec50a024d509b20335006f74f32a6c28b0d6369758b270ecf",
+      "before_snapshot": "tools/documents/dependency-successors/pypdf-2026-12-28/tools_documents_requirements.txt.before.txt",
+      "path": "tools/documents/requirements.txt"
+    },
+    {
+      "after_sha256": "feab312addd8302ec0e9c28a78dc3c97b6886c150f0185d9923fccafd1622edb",
+      "before_sha256": "f3be3fe30e282a169fb3026e195188ee5092b132664f7f9afb9dae5fc6eef30c",
+      "before_snapshot": "tools/documents/dependency-successors/pypdf-2026-12-28/geospatial_requirements.txt.before.txt",
+      "path": "geospatial/requirements.txt"
+    }
+  ],
+  "predecessor": "tools/documents/dependency-successors/pypdf-2026-12-16/SUCCESSOR.json",
+  "reason": "PR #310 updates the root and geospatial pypdf pins from 7.3.1 to 7.4.2. The publication normalizer compatibility pin in tools/documents/requirements.txt is aligned to 7.4.2 to match.",
+  "schema": "SH_CURRENT_TOOLCHAIN_SUCCESSOR_V1",
+  "scope": "Active developer, geospatial and publication toolchains. The three before snapshots preserve the requirements at source_commit_before.",
+  "source_commit_before": "5c4dfc0759aed700e591d017f42d1113f2c15a60",
+  "state": "PROPOSED_PENDING_ACCEPTANCE",
+  "upstream_release": "https://github.com/py-pdf/pypdf/releases/tag/7.4.2",
+  "verification": [
+    "The frozen uv environment (pypdf 7.4.2) passed all 83 PDF normalization, publication successor-population, and evidence-universe tests.",
+    "The geospatial site-evidence suite passed 5 tests under geospatial/requirements.txt (pypdf 7.4.2).",
+    "Governance/J2 validation, institutional catalog validation, reader navigation validation, repository hygiene, and public safety checks passed."
+  ]
+}
