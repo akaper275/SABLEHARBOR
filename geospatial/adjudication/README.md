@@ -1,6 +1,6 @@
 # Geographic discovery adjudication
 
-This is the first bounded semantic review batch for [#108](https://github.com/akaper275/SABLEHARBOR/issues/108).
+This is the first bounded semantic review batch for [#108](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/108).
 It adds dispositions alongside the immutable rc4 discovery inventory. It does not overwrite
 the 919-source baseline, extracted wording, occurrence IDs, curated object register or maps.
 

@@ -6,12 +6,12 @@ This list helps maintainers check which source documents have formatted companio
 
 | State | Records |
 |---|---:|
-| COUNTERPART_REVIEW_REQUIRED | 486 |
+| COUNTERPART_REVIEW_REQUIRED | 484 |
 | HISTORICAL_COUNTERPART_UNRESOLVED | 57 |
 | NAVIGATION_ALIAS_NO_PUBLICATION | 3 |
 | READER_MAINTENANCE_NO_LETTERHEAD | 81 |
 | READER_OR_MAINTENANCE_PAGE | 253 |
-| UNRESOLVED_DOCUMENT_COUNTERPART | 211 |
+| UNRESOLVED_DOCUMENT_COUNTERPART | 213 |
 | VERIFIED_ACCEPTED_EVIDENCE_PACKET | 1 |
 | VERIFIED_DOCUMENT_PAIR | 148 |
 | VERIFIED_IDENTICAL_SOURCE_PUBLICATION | 3 |
@@ -474,7 +474,6 @@ Finance records route to [SH-FIN-HUMAN-001](../../finance/evidence/SH-FIN-HUMAN-
 - [Geographic continuation boundary](../../../geospatial/docs/NEXT_CHAT_HANDOFF.md) — Corporate document-format reconciliation
 - [Geographic program closeout matrix](../../../geospatial/docs/PROGRAM_CLOSEOUT_MATRIX.md) — Corporate document-format reconciliation
 - [Time, ownership and operating state](../../../geospatial/docs/TEMPORAL_MODEL.md) — Corporate document-format reconciliation
-- [Facility planning and atlas closeout — R02 / v0.2.0 / September 11, 2026](../../../geospatial/facilities/CLOSEOUT_2026-09-11.md) — Corporate document-format reconciliation
 - [Headcount, occupancy and space program](../../../geospatial/facilities/PROGRAM.md) — Corporate document-format reconciliation
 - [Facility coverage matrix](../../../geospatial/facilities/coverage/COVERAGE_MATRIX.md) — Corporate document-format reconciliation
 - [Headcount, occupancy and space bridge](../../../geospatial/facilities/population/BRIDGE.md) — Corporate document-format reconciliation
@@ -491,7 +490,6 @@ Finance records route to [SH-FIN-HUMAN-001](../../finance/evidence/SH-FIN-HUMAN-
 - [Provenance register](../../../geospatial/registers/PROVENANCE_REGISTER.md) — Corporate document-format reconciliation
 - [Geospatial validation report](../../../geospatial/reports/GEOSPATIAL_VALIDATION_REPORT.md) — Corporate document-format reconciliation
 - [Open geographic questions v0.1](../../../geospatial/reports/OPEN_CONFLICTS.md) — Corporate document-format reconciliation
-- [SABLE HARBOR MASTER GEOSPATIAL / MAPPING PROGRAM](../../../geospatial/sources/MASTER_EXECUTION_MANDATE.md) — Corporate document-format reconciliation
 - [Rail and geographic criteria — September 29, 2026 review](../../../geospatial/successors/RAIL_GEO_107_108_DISPOSITION_2026-09-29.md) — Corporate document-format reconciliation
 - [Early-rail case authority attribution correction](../../../geospatial/successors/rail_history_2026_09_29/ATTRIBUTION_CORRECTION_2026-09-29.md) — Corporate document-format reconciliation
 - [Local change/release source slice](../../../tools/audit_suite/CHANGE_RELEASE_SOURCE_SLICE.md) — Corporate document-format reconciliation

@@ -14,7 +14,7 @@ The reader layer was accepted through PR #128; catalog reconciliation followed i
 
 ## Finance packet accepted
 
-[PR #134](https://github.com/akaper275/SABLEHARBOR/pull/134) delivers the existing Foundry Field
+[PR #134](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/134) delivers the existing Foundry Field
 accounting evidence memo, two-page PDF, five-sheet workbook, native source links and review images.
 After the approved Foundry Field logo correction at `efce3a74b5c029e4010abd93934b7686b3751ba4`,
 the owner explicitly said “Accept this exact packet.” [The dated acceptance](../canon/FINANCE_HUMAN_EVIDENCE_001_ACCEPTANCE_2026-09-11.md)

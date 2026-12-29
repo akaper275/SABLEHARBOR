@@ -33,7 +33,7 @@ These are consecutive parts of the same program. Section 15 continues across the
 
 Target repository:
 
-    https://github.com/akaper275/SABLEHARBOR
+    https://github.com/SquirmyWormy275/SABLEHARBOR
 
 The move to Work does not itself transfer an authenticated repository connection, a checked-out branch, prior execution state, conversation history or uploaded image bytes. Establish what is actually accessible in Work. Inspect current main as required below. Do not claim that the repository was inspected, files were committed, geometry was engineered, or a release was built merely because this prompt describes those actions.
 
@@ -2202,7 +2202,7 @@ That is particularly important if the missing Red Wash pin map is ever recovered
 
 Repository:
 
-    akaper275/SABLEHARBOR
+    SquirmyWormy275/SABLEHARBOR
 
 Use the current `main` branch as the starting canon authority.
 

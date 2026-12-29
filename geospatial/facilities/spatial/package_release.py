@@ -44,7 +44,7 @@ def package(revision, output):
                 origin = "immutable_approved_source_archive"
             if item.name == "docs/releases/FACILITY_SPATIAL_RELEASES.md":
                 content = (
-                    f"# Spatial delivery\n\nSource `{revision}`. Open [the spatial review](../../geospatial/maps/spatial.html).\n\nSee [embedded hashes](../../SPATIAL_PACKAGE_MANIFEST.json) and [published acceptance and checksums](https://github.com/akaper275/SABLEHARBOR/releases/tag/facility-spatial-v1.0.0). This navigation avoids circular package checksums.\n"
+                    f"# Spatial delivery\n\nSource `{revision}`. Open [the spatial review](../../geospatial/maps/spatial.html).\n\nSee [embedded hashes](../../SPATIAL_PACKAGE_MANIFEST.json) and [published acceptance and checksums](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/facility-spatial-v1.0.0). This navigation avoids circular package checksums.\n"
                 ).encode()
                 origin = "generated_offline_navigation"
             write(bundle, item.name, content)

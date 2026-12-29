@@ -12,7 +12,7 @@ The company must own its operational history independently of engagements. Audit
 
 PR #142 records the source merge; execution states and validation receipts are tracked in [QUEUE.json](QUEUE.json) and [RESULTS.md](RESULTS.md). No new design acceptance is implied.
 
-Continue the existing reader/evidence work from a refreshed main. Read [the structured queue](QUEUE.json), [maintainer rules](../../../MAINTAINERS.md), and [format boundaries](../SOURCES_AND_FORMATS.md) before assigning work. Earlier finance overnight logs describe historical runs; this queue does not resume their stale commands.
+Continue the existing reader/evidence work from a refreshed main. Read [the structured queue](QUEUE.json), [maintainer rules](../../../MAINTAINERS.md), [format boundaries](../SOURCES_AND_FORMATS.md) and [finance handoff](../../handoffs/FINANCE_HUMAN_EVIDENCE_COMPLETION.md) before assigning work. Earlier finance overnight logs describe historical runs; this queue does not resume their stale commands.
 
 ## Instructor key addition — September 13
 

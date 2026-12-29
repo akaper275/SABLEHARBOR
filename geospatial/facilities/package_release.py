@@ -58,10 +58,10 @@ def main():
                         "Use [the embedded manifest](../../FACILITY_PACKAGE_MANIFEST.json) "
                         "for every included file hash. The enclosing archive checksum and accepted "
                         "release record belong with the [versioned release]"
-                        "(https://github.com/akaper275/SABLEHARBOR/releases/tag/facility-atlas-v0.2.0).\n\n"
+                        "(https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/facility-atlas-v0.2.0).\n\n"
                         "This generated navigation page avoids embedding a circular archive checksum "
                         "or stale draft-release metadata. The committed source record remains retrievable "
-                        f"at [its exact revision](https://github.com/akaper275/SABLEHARBOR/blob/{revision}/docs/releases/FACILITY_ATLAS_RELEASES.md).\n"
+                        f"at [its exact revision](https://github.com/SquirmyWormy275/SABLEHARBOR/blob/{revision}/docs/releases/FACILITY_ATLAS_RELEASES.md).\n"
                     ).encode()
                 info = zipfile.ZipInfo(member.name, (2026, 9, 11, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
