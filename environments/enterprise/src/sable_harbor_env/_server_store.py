@@ -12,8 +12,8 @@ import hmac
 import json
 import re
 import secrets
-from collections.abc import Callable
-from typing import Any
+from collections.abc import Callable, Mapping
+from typing import Any, Protocol
 
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict
@@ -37,8 +37,226 @@ def _check_ident(name: str) -> str:
     return name
 
 
+class EpisodeBackend(Protocol):
+    """Pluggable persistence backend interface for ``EpisodeStore``."""
+
+    name: str
+
+    def init_tables(
+        self,
+        connect,
+        *,
+        episodes_table: str,
+        requests_table: str,
+        extra_columns: tuple[str, ...],
+    ) -> None: ...
+
+    def count(self, db: Any, episodes_table: str) -> int: ...
+
+    def fetch_episode(
+        self, db: Any, episodes_table: str, episode_id: str
+    ) -> Mapping[str, Any] | None: ...
+
+    def insert_episode(self, db: Any, episodes_table: str, values: tuple[Any, ...]) -> None: ...
+
+    def update_episode(
+        self, db: Any, episodes_table: str, episode_id: str, record_json: str
+    ) -> None: ...
+
+    def fetch_request(
+        self, db: Any, requests_table: str, episode_id: str, request_id: str
+    ) -> Mapping[str, Any] | None: ...
+
+    def insert_request(
+        self,
+        db: Any,
+        requests_table: str,
+        episode_id: str,
+        request_id: str,
+        encoded_body: str,
+        response_json: str,
+    ) -> None: ...
+
+
+class SQLiteEpisodeBackend:
+    """Default zero-dependency SQLite backend for ``EpisodeStore``."""
+
+    name = "sqlite"
+
+    def init_tables(
+        self,
+        connect,
+        *,
+        episodes_table: str,
+        requests_table: str,
+        extra_columns: tuple[str, ...],
+    ) -> None:
+        extra_ddl = "".join(f"{col} TEXT NOT NULL, " for col in extra_columns)
+        with connect() as db:
+            db.executescript(f"""
+                CREATE TABLE IF NOT EXISTS {episodes_table} (
+                    id TEXT PRIMARY KEY,
+                    token_hash TEXT NOT NULL,
+                    {extra_ddl}record TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS {requests_table} (
+                    episode_id TEXT NOT NULL,
+                    request_id TEXT NOT NULL,
+                    body TEXT NOT NULL,
+                    response TEXT NOT NULL,
+                    PRIMARY KEY(episode_id, request_id)
+                );
+            """)
+
+    def count(self, db: Any, episodes_table: str) -> int:
+        return int(db.execute(f"SELECT count(*) FROM {episodes_table}").fetchone()[0])
+
+    def fetch_episode(
+        self, db: Any, episodes_table: str, episode_id: str
+    ) -> Mapping[str, Any] | None:
+        return db.execute(f"SELECT * FROM {episodes_table} WHERE id=?", (episode_id,)).fetchone()
+
+    def insert_episode(self, db: Any, episodes_table: str, values: tuple[Any, ...]) -> None:
+        placeholders = ",".join("?" for _ in values)
+        db.execute(f"INSERT INTO {episodes_table} VALUES ({placeholders})", values)
+
+    def update_episode(
+        self, db: Any, episodes_table: str, episode_id: str, record_json: str
+    ) -> None:
+        db.execute(
+            f"UPDATE {episodes_table} SET record=? WHERE id=?",
+            (record_json, episode_id),
+        )
+
+    def fetch_request(
+        self, db: Any, requests_table: str, episode_id: str, request_id: str
+    ) -> Mapping[str, Any] | None:
+        return db.execute(
+            f"SELECT * FROM {requests_table} WHERE episode_id=? AND request_id=?",
+            (episode_id, request_id),
+        ).fetchone()
+
+    def insert_request(
+        self,
+        db: Any,
+        requests_table: str,
+        episode_id: str,
+        request_id: str,
+        encoded_body: str,
+        response_json: str,
+    ) -> None:
+        db.execute(
+            f"INSERT INTO {requests_table} VALUES (?,?,?,?)",
+            (episode_id, request_id, encoded_body, response_json),
+        )
+
+
+class PostgresEpisodeBackend:
+    """PostgreSQL adapter for ``EpisodeStore`` (requires optional ``psycopg``).
+
+    Designed for multi-worker production deployments where SQLite single-writer
+    locking is replaced by PostgreSQL. Safe to import on SQLite-only installs:
+    ``psycopg`` is imported lazily only when ``open_connection()`` is called.
+    """
+
+    name = "postgresql"
+
+    def __init__(self, dsn: str):
+        if not dsn or not dsn.startswith(("postgres://", "postgresql://")):
+            raise ValueError("PostgresEpisodeBackend requires a postgresql:// DSN")
+        self.dsn = dsn
+
+    def open_connection(self):
+        """Open a psycopg connection (raises ImportError if psycopg is missing)."""
+        try:
+            import psycopg  # type: ignore[import-not-found]
+            from psycopg.rows import dict_row  # type: ignore[import-not-found]
+        except ImportError as exc:
+            raise ImportError(
+                "PostgresEpisodeBackend requires 'psycopg[binary]' to be installed"
+            ) from exc
+        return psycopg.connect(self.dsn, row_factory=dict_row)
+
+    def init_tables(
+        self,
+        connect,
+        *,
+        episodes_table: str,
+        requests_table: str,
+        extra_columns: tuple[str, ...],
+    ) -> None:
+        extra_ddl = "".join(f"{col} TEXT NOT NULL, " for col in extra_columns)
+        with connect() as db:
+            db.execute(f"""
+                CREATE TABLE IF NOT EXISTS {episodes_table} (
+                    id TEXT PRIMARY KEY,
+                    token_hash TEXT NOT NULL,
+                    {extra_ddl}record TEXT NOT NULL
+                )
+            """)
+            db.execute(f"""
+                CREATE TABLE IF NOT EXISTS {requests_table} (
+                    episode_id TEXT NOT NULL,
+                    request_id TEXT NOT NULL,
+                    body TEXT NOT NULL,
+                    response TEXT NOT NULL,
+                    PRIMARY KEY(episode_id, request_id)
+                )
+            """)
+
+    def count(self, db: Any, episodes_table: str) -> int:
+        row = db.execute(f"SELECT count(*) AS cnt FROM {episodes_table}").fetchone()
+        return int(row["cnt"] if isinstance(row, Mapping) else row[0])
+
+    def fetch_episode(
+        self, db: Any, episodes_table: str, episode_id: str
+    ) -> Mapping[str, Any] | None:
+        return db.execute(f"SELECT * FROM {episodes_table} WHERE id=%s", (episode_id,)).fetchone()
+
+    def insert_episode(self, db: Any, episodes_table: str, values: tuple[Any, ...]) -> None:
+        placeholders = ",".join("%s" for _ in values)
+        db.execute(f"INSERT INTO {episodes_table} VALUES ({placeholders})", values)
+
+    def update_episode(
+        self, db: Any, episodes_table: str, episode_id: str, record_json: str
+    ) -> None:
+        db.execute(
+            f"UPDATE {episodes_table} SET record=%s WHERE id=%s",
+            (record_json, episode_id),
+        )
+
+    def fetch_request(
+        self, db: Any, requests_table: str, episode_id: str, request_id: str
+    ) -> Mapping[str, Any] | None:
+        return db.execute(
+            f"SELECT * FROM {requests_table} WHERE episode_id=%s AND request_id=%s",
+            (episode_id, request_id),
+        ).fetchone()
+
+    def insert_request(
+        self,
+        db: Any,
+        requests_table: str,
+        episode_id: str,
+        request_id: str,
+        encoded_body: str,
+        response_json: str,
+    ) -> None:
+        db.execute(
+            f"INSERT INTO {requests_table} VALUES (%s,%s,%s,%s)",
+            (episode_id, request_id, encoded_body, response_json),
+        )
+
+
+def backend_from_dsn(dsn: str | None = None) -> EpisodeBackend:
+    """Return the appropriate ``EpisodeBackend`` for a DSN (SQLite by default)."""
+    if dsn and dsn.startswith(("postgres://", "postgresql://")):
+        return PostgresEpisodeBackend(dsn)
+    return SQLiteEpisodeBackend()
+
+
 class EpisodeStore:
-    """SQLite persistence + token auth + idempotency + LRU cache for single-token episodes."""
+    """Persistence + token auth + idempotency + LRU cache for single-token episodes."""
 
     def __init__(
         self,
@@ -56,6 +274,7 @@ class EpisodeStore:
         quota_detail: str = "retained episode quota reached",
         conflict_detail: str = "request id conflict",
         extra_columns: tuple[str, ...] = (),
+        backend: EpisodeBackend | None = None,
     ):
         self.namespace = namespace
         self.episodes_table = _check_ident(episodes_table)
@@ -70,27 +289,18 @@ class EpisodeStore:
         self.quota_detail = quota_detail
         self.conflict_detail = conflict_detail
         self.extra_columns = tuple(_check_ident(col) for col in extra_columns)
+        self.backend: EpisodeBackend = backend if backend is not None else SQLiteEpisodeBackend()
 
     def init_tables(self, connect) -> None:
-        extra_ddl = "".join(f"{col} TEXT NOT NULL, " for col in self.extra_columns)
-        with connect() as db:
-            db.executescript(f"""
-                CREATE TABLE IF NOT EXISTS {self.episodes_table} (
-                    id TEXT PRIMARY KEY,
-                    token_hash TEXT NOT NULL,
-                    {extra_ddl}record TEXT NOT NULL
-                );
-                CREATE TABLE IF NOT EXISTS {self.requests_table} (
-                    episode_id TEXT NOT NULL,
-                    request_id TEXT NOT NULL,
-                    body TEXT NOT NULL,
-                    response TEXT NOT NULL,
-                    PRIMARY KEY(episode_id, request_id)
-                );
-            """)
+        self.backend.init_tables(
+            connect,
+            episodes_table=self.episodes_table,
+            requests_table=self.requests_table,
+            extra_columns=self.extra_columns,
+        )
 
     def check_quota(self, db) -> None:
-        count = db.execute(f"SELECT count(*) FROM {self.episodes_table}").fetchone()[0]
+        count = self.backend.count(db, self.episodes_table)
         if count >= self.max_episodes:
             raise HTTPException(429, self.quota_detail)
 
@@ -116,9 +326,7 @@ class EpisodeStore:
     def get_with_row(
         self, db, episode_id: str, token: str | None = None, *, verify_replay: bool = False
     ) -> tuple[Any, Any]:
-        row = db.execute(
-            f"SELECT * FROM {self.episodes_table} WHERE id=?", (episode_id,)
-        ).fetchone()
+        row = self.backend.fetch_episode(db, self.episodes_table, episode_id)
         if row is None or (
             token is not None and not hmac.compare_digest(row["token_hash"], self.hash_fn(token))
         ):
@@ -144,18 +352,14 @@ class EpisodeStore:
         episode_id, token = secrets.token_hex(16), secrets.token_urlsafe(32)
         data = episode.export() if exported is None else exported
         values = (episode_id, self.hash_fn(token), *extra_values, json.dumps(data))
-        placeholders = ",".join("?" for _ in values)
-        db.execute(f"INSERT INTO {self.episodes_table} VALUES ({placeholders})", values)
+        self.backend.insert_episode(db, self.episodes_table, values)
         self.put_cache(episode_id, self.head_of(episode, data), episode)
         return episode_id, token, data
 
     def check_request(
         self, db, episode_id: str, request_id: str, encoded_body: str
     ) -> dict[str, Any] | None:
-        prior = db.execute(
-            f"SELECT * FROM {self.requests_table} WHERE episode_id=? AND request_id=?",
-            (episode_id, request_id),
-        ).fetchone()
+        prior = self.backend.fetch_request(db, self.requests_table, episode_id, request_id)
         if prior:
             if prior["body"] != encoded_body:
                 raise HTTPException(409, self.conflict_detail)
@@ -174,13 +378,9 @@ class EpisodeStore:
         exported: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         data = episode.export() if exported is None else exported
-        db.execute(
-            f"UPDATE {self.episodes_table} SET record=? WHERE id=?",
-            (json.dumps(data), episode_id),
-        )
-        db.execute(
-            f"INSERT INTO {self.requests_table} VALUES (?,?,?,?)",
-            (episode_id, request_id, encoded_body, json.dumps(result)),
+        self.backend.update_episode(db, self.episodes_table, episode_id, json.dumps(data))
+        self.backend.insert_request(
+            db, self.requests_table, episode_id, request_id, encoded_body, json.dumps(result)
         )
         self.put_cache(episode_id, self.head_of(episode, data), episode)
         return data

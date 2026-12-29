@@ -1913,7 +1913,7 @@ def write_manifest(
 ) -> dict[str, object]:
     statement_rows = financial_rows(core)
     statement = {(row["statement"], row["line"]): row["amount_usd"] for row in statement_rows}
-    repository = "SquirmyWormy275/SABLEHARBOR"
+    repository = "akaper275/SABLEHARBOR"
     visual_control_path = REPOSITORY_ROOT / "assets/brand/red_wash_visual_manifest.json"
     source_snapshot_ids = [
         {

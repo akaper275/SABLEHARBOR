@@ -9,7 +9,7 @@ The complete selected industrial successor is implemented in [industrial](../../
 
 ## Verified intake and prior work
 
-The received ZIP SHA-256 is `a13300543de9a66b08d715e062cffd10c21a37d8328910a7dc3bf61572a1643e`; its full Markdown is `6cc8b5093b2060f4a3d1cec44f295656681817c05035087b900979fdaf051751`. ZIP integrity and all 13 listed member checksums passed. The checksum file itself is the fourteenth preserved member. [Repository ingestion](../../handoffs/industrial_r2/repository_ingestion.json) binds every original member to its preserved bytes and classification.
+The received ZIP SHA-256 is `a13300543de9a66b08d715e062cffd10c21a37d8328910a7dc3bf61572a1643e`; its full Markdown is `6cc8b5093b2060f4a3d1cec44f295656681817c05035087b900979fdaf051751`. ZIP integrity and all 13 listed member checksums passed. The checksum file itself is the fourteenth preserved member. (Historical `docs/handoffs/industrial_r2/` execution package was pruned in repository hygiene; preserved in git history.)
 
 The handoff's `8d20e51` baseline was stale. Work started from current main `dd505286`, preserving the intervening canon closeout. PR #95 at `e385d29c4cd6fc49438e956027c8165102608e1b` supplied a limited baseline draft, not the completed operating/transaction case. Its useful headline arithmetic was independently reconciled; the full draft was not blindly merged. PRs #94 and #96 were reviewed as geospatial references. Only required public reference layers and screened candidate geometry were selectively reused. The earlier release archive, SQLite journal and inconsistent source-commit assertions were not imported as a release.
 

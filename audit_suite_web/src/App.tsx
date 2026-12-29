@@ -32,6 +32,11 @@ import {
   type Consultation,
 } from "./companyConsultation";
 import { ControlsSection } from "./ControlsSection";
+import {
+  CalendarSection,
+  KickoffSection,
+  PeopleSection,
+} from "./EngagementOverviewSections";
 import CustomAuthoring from "./CustomAuthoring";
 import {
   createDraftStore,
@@ -66,9 +71,7 @@ import { SavedViews, type SavedViewsProps } from "./SavedViews";
 import Setup from "./Setup";
 import SourceRecordCensus from "./SourceRecordCensus";
 import { TableWorkspace } from "./TableWorkspace";
-import { Timeline } from "./Timeline";
 import {
-  formatSimulationTimestamp,
   RailSidebar,
   TopHeader,
   UtilityBar,
@@ -1391,54 +1394,11 @@ export default function App() {
                     </section>
                   )}
                 {section === "kickoff" && (
-                  <>
-                    <div className="scope-strip">
-                      <div>
-                        <small>Programs</small>
-                        <strong>{e.scope.programs?.join(" + ")}</strong>
-                      </div>
-                      <div>
-                        <small>Report basis</small>
-                        <strong>{e.scope.report_type}</strong>
-                      </div>
-                      <div>
-                        <small>Period / assessment date</small>
-                        <strong>
-                          {e.scope.period_start} — {e.scope.period_end}
-                        </strong>
-                      </div>
-                      <div>
-                        <small>Boundaries</small>
-                        <strong>{e.scope.boundaries?.join(", ")}</strong>
-                      </div>
-                      <button
-                        onClick={() =>
-                          edit(
-                            "Propose scope revision",
-                            "scope.update",
-                            [
-                              f("rationale", "Reason for revision", "textarea"),
-                              f("period_start", "Period starts", "date"),
-                              f("period_end", "Period ends", "date"),
-                              f("timezone", "Engagement timezone (IANA)"),
-                              f("fieldwork_start", "Fieldwork begins", "date"),
-                              f("programs", "Programs, comma separated"),
-                              f("boundaries", "Boundaries, comma separated"),
-                            ],
-                            {
-                              ...e.scope,
-                              programs: e.scope.programs.join(", "),
-                              boundaries: e.scope.boundaries.join(", "),
-                            },
-                            "Earlier work remains bound to its original scope version.",
-                          )
-                        }
-                      >
-                        Revise scope
-                      </button>
-                    </div>
-                    {meetingView}
-                  </>
+                  <KickoffSection
+                    engagement={e}
+                    meetingView={meetingView}
+                    onEdit={edit}
+                  />
                 )}
                 {section === "controls" && (
                   <ControlsSection
@@ -1547,20 +1507,11 @@ export default function App() {
                   </>
                 )}
                 {section === "people" && (
-                  <Table
-                    memoryKey="people"
+                  <PeopleSection
                     rows={e.people}
-                    onOpen={(r, sequence) =>
+                    onOpenPerson={(r, sequence) =>
                       setDetail({ row: r, kind: "person", sequence })
                     }
-                    columns={[
-                      { key: "name", label: "Person" },
-                      { key: "title", label: "Role" },
-                      { key: "department", label: "Team" },
-                      { key: "location", label: "Location" },
-                      { key: "control_ids", label: "Responsibilities" },
-                      { key: "effective_from", label: "Effective from" },
-                    ]}
                   />
                 )}
                 {bootstrap.capabilities.company_source_census && (
@@ -1596,78 +1547,14 @@ export default function App() {
                     onDetail={setDetail}
                   />
                 )}
-                {section === "calendar" &&
-                  (() => {
-                    const clockSim = formatSimulationTimestamp(
-                      e.simulated_at,
-                      e.scope?.timezone,
-                      { dateStyle: "full", timeStyle: "short" },
-                    );
-                    return (
-                      <>
-                        <div className="clock-panel">
-                          <div>
-                            <p className="eyebrow">Simulated time</p>
-                            <h2>{clockSim.formatted}</h2>
-                            <p>Engagement timezone: {clockSim.timeZone}</p>
-                            <p>
-                              Advancement processes scheduled events. Real login
-                              expiry is unaffected.
-                            </p>
-                          </div>
-                          <div className="actions">
-                            <button
-                              onClick={() =>
-                                run("clock.advance", { mode: "next_event" })
-                              }
-                              disabled={busy}
-                            >
-                              Next event
-                            </button>
-                            <button
-                              onClick={() =>
-                                run("clock.advance", { mode: "business_day" })
-                              }
-                              disabled={busy}
-                            >
-                              One business day
-                            </button>
-                            <button
-                              onClick={() =>
-                                edit(
-                                  "Advance to a date",
-                                  "clock.advance",
-                                  [f("target", "Target date", "date")],
-                                  { mode: "date" },
-                                  "Every eligible intervening event is processed in order.",
-                                )
-                              }
-                            >
-                              Go to date
-                            </button>
-                          </div>
-                        </div>
-                        <Timeline
-                          rows={e.calendar}
-                          current={e.simulated_at}
-                          timezone={clockSim.timeZone}
-                        />
-                        <h2>Recorded activity</h2>
-                        <Table
-                          memoryKey="events"
-                          rows={e.events}
-                          columns={[
-                            { key: "id", label: "Event" },
-                            { key: "kind", label: "Activity" },
-                            { key: "simulated_at", label: "In-world date" },
-                            { key: "recorded_at", label: "Recorded at" },
-                            { key: "actor_id", label: "Actor" },
-                            { key: "summary", label: "Record" },
-                          ]}
-                        />
-                      </>
-                    );
-                  })()}
+                {section === "calendar" && (
+                  <CalendarSection
+                    engagement={e}
+                    busy={busy}
+                    onRun={run}
+                    onEdit={edit}
+                  />
+                )}
                 {section === "findings" && (
                   <FindingsSection
                     engagement={e}

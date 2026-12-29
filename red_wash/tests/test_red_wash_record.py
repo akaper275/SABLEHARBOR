@@ -267,7 +267,7 @@ class RedWashRecordTests(unittest.TestCase):
         )
         self.assertTrue(
             all(
-                row["repository"] == "SquirmyWormy275/SABLEHARBOR"
+                row["repository"] == "akaper275/SABLEHARBOR"
                 and row["revision"].startswith("sha256:")
                 and len(row["revision"]) == 71
                 for row in manifest["source_snapshot_ids"]

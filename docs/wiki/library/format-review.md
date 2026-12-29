@@ -6,23 +6,24 @@ This list helps maintainers check which source documents have formatted companio
 
 | State | Records |
 |---|---:|
-| COUNTERPART_REVIEW_REQUIRED | 470 |
+| COUNTERPART_REVIEW_REQUIRED | 484 |
 | HISTORICAL_COUNTERPART_UNRESOLVED | 57 |
 | NAVIGATION_ALIAS_NO_PUBLICATION | 3 |
-| READER_MAINTENANCE_NO_LETTERHEAD | 90 |
-| READER_OR_MAINTENANCE_PAGE | 252 |
-| UNRESOLVED_DOCUMENT_COUNTERPART | 218 |
+| READER_MAINTENANCE_NO_LETTERHEAD | 81 |
+| READER_OR_MAINTENANCE_PAGE | 253 |
+| UNRESOLVED_DOCUMENT_COUNTERPART | 213 |
 | VERIFIED_ACCEPTED_EVIDENCE_PACKET | 1 |
 | VERIFIED_DOCUMENT_PAIR | 148 |
 | VERIFIED_IDENTICAL_SOURCE_PUBLICATION | 3 |
 
 ## Records requiring counterpart reconciliation
 
-Finance records route to [SH-FIN-HUMAN-001](../../handoffs/FINANCE_HUMAN_EVIDENCE_COMPLETION.md). Other corporate records require scoped format review before any batch rendering. Existing approved visuals are retained; this queue does not authorize automatic publication.
+Finance records route to [SH-FIN-HUMAN-001](../../finance/evidence/SH-FIN-HUMAN-001/README.md). Other corporate records require scoped format review before any batch rendering. Existing approved visuals are retained; this queue does not authorize automatic publication.
 
 - [Contributing to Sable Harbor](../../../CONTRIBUTING.md) — Corporate document-format reconciliation
 - [Sable Harbor Advisory logo and letterhead](../../../assets/brand/history/advisory-proposal-2026-09-09/SOURCE_README.md) — Corporate document-format reconciliation
 - [Withdrawn visual source record](../../../assets/headquarters/CANONICAL_HEADQUARTERS_IMAGE_MANIFEST.md) — Corporate document-format reconciliation
+- [Blackridge Public/Private Data Boundary](../../../blackridge/docs/case/BLACKRIDGE_PUBLIC_PRIVATE_DATA_BOUNDARY.md) — SH-FIN-HUMAN-001
 - [SABLE HARBOR CONTROLLED DOCUMENT INDEX](../../CONTROLLED_DOCUMENT_INDEX.md) — Corporate document-format reconciliation
 - [Use the CLEAN and MESSY company records in audit software](../../audit-suite/CLEAN_MESSY_INTAKE.md) — Corporate document-format reconciliation
 - [Read Sable Harbor company data from the repository](../../audit-suite/DATA_AVAILABILITY.md) — Corporate document-format reconciliation
@@ -55,6 +56,8 @@ Finance records route to [SH-FIN-HUMAN-001](../../handoffs/FINANCE_HUMAN_EVIDENC
 - [Klein shop and Fort occupancy continuity](../../canon/KLEIN_FORT_OCCUPANCY_2026-09-13.md) — Corporate document-format reconciliation
 - [SABLE HARBOR — Recovered office and estate work](../../facilities/history/office-estate-review-2026-09-11/original/START_HERE_Recovery_Status.md) — Corporate document-format reconciliation
 - [SABLE HARBOR — Offices, Facilities, and Locations Handover](../../facilities/history/office-estate-review-2026-09-11/original/context/SABLE_HARBOR_Offices_and_Locations_Handover_2026-09-11.md) — Corporate document-format reconciliation
+- [Overnight run state](../../finance/OVERNIGHT_RUN_STATE.md) — SH-FIN-HUMAN-001
+- [Enterprise platform v0.1 acceptance](../../finance/PLATFORM_ACCEPTANCE_v0.1.md) — SH-FIN-HUMAN-001
 - [Accounting, finance and audit practice](../../finance/READER_EXERCISES.md) — SH-FIN-HUMAN-001
 - [Current disposition of the Foundry Field billing proposal](../../finance/evidence/billing-proposal/CURRENT.md) — SH-FIN-HUMAN-001
 - [Invoice](../../finance/evidence/billing/FF-003-v1/INVOICE.md) — SH-FIN-HUMAN-001
@@ -83,6 +86,8 @@ Finance records route to [SH-FIN-HUMAN-001](../../handoffs/FINANCE_HUMAN_EVIDENC
 - [SABLE HARBOR — FULL-STATE CODEX IMPLEMENTATION HANDOFF](../../handoffs/industrial_r1/SABLE_HARBOR_ARU_RED_WASH_PALE_SUN_CODEX_HANDOFF_FULL_STATE.md) — Corporate document-format reconciliation
 - [Daedalus local-model boundary receipt — September 28, 2026](../../internal/DAEDALUS_MODEL_BOUNDARY_RECEIPT_2026-09-28.md) — Corporate document-format reconciliation
 - [Open Canon and Post-Merge Hygiene Issue Index](../../internal/OPEN_CANON_AND_HYGIENE_ISSUE_INDEX.md) — Corporate document-format reconciliation
+- [Post-Merge Hygiene Status v0.3.1](../../internal/POST_MERGE_HYGIENE_STATUS_v0.3.1.md) — Corporate document-format reconciliation
+- [Release Notes — canon-v0.3-ccf-j2-alexandria](../../internal/RELEASE_NOTES_canon-v0.3-ccf-j2-alexandria.md) — Corporate document-format reconciliation
 - [Independent capital export and selected-review route](../../internal/company-closeout/CAPITAL_EXPORT_REVIEW_2026-09-22.md) — Corporate document-format reconciliation
 - [Exact historical capitalization — reviewable authoring proposal](../../internal/company-closeout/CAPITAL_HISTORY_PROPOSAL.md) — Corporate document-format reconciliation
 - [Debt and selected host evidence — August 2026](../../internal/company-closeout/DEBT_AND_HOST_DISPOSITIONS.md) — Corporate document-format reconciliation
@@ -113,13 +118,18 @@ Finance records route to [SH-FIN-HUMAN-001](../../handoffs/FINANCE_HUMAN_EVIDENC
 - [SABLE HARBOR — Three Decisions: Voice Outcomes and Return Handover](../../internal/company-closeout/history/voice-and-readiness-2026-09-14-15/three_decisions_voice_outcomes_2026-09-14.md) — Corporate document-format reconciliation
 - [HOST-R01 — precise prospective terms for decision](../../internal/company-closeout/host-residual-successor/TERMS_PROPOSAL.md) — Corporate document-format reconciliation
 - [Pending implementation text — recommended current-rights bundle](../../internal/company-closeout/residual-finance-2026-09-22/PENDING_INSTRUMENT.md) — Corporate document-format reconciliation
+- [Business finance and evidence implementation delivery](../../internal/development/BUSINESS_FINANCE_DELIVERY_2026-09-09.md) — Corporate document-format reconciliation
 - [Actionable CCF procedure deltas](../../internal/development/CCF_ACTIONABLE_CONTROL_DELTAS_2026-09-12.md) — Corporate document-format reconciliation
+- [CCF preparation compared with Compliance Atlas](../../internal/development/CCF_COMPLIANCE_ATLAS_COMPARISON_2026-09-11.md) — Corporate document-format reconciliation
 - [Integrated CCF delivery workflow](../../internal/development/CCF_INTEGRATED_DELIVERY_WORKFLOW_2026-09-12.md) — Corporate document-format reconciliation
 - [A practical first CCF system](../../internal/development/CCF_PILOT_SYSTEM_DESIGN_2026-09-12.md) — Corporate document-format reconciliation
+- [CCF prebuild repository audit — September 11, 2026](../../internal/development/CCF_PREBUILD_REPOSITORY_AUDIT_2026-09-11.md) — Corporate document-format reconciliation
 - [Consolidated company history successor V3](../../internal/development/COMPANY_OPERATIONAL_LIBRARY_SUCCESSOR_V3_2026-10-01.md) — Corporate document-format reconciliation
 - [Bounded 2027 person and account operations](../../internal/development/COMPANY_WORKFORCE_IDENTITY_2027_2026-10-01.md) — Corporate document-format reconciliation
 - [Fresh identity family fieldwork](../../internal/development/FRESH_IDENTITY_FAMILY_PROCEDURE_2026-10-01.md) — Corporate document-format reconciliation
 - [Selected privacy fieldwork](../../internal/development/FRESH_PRIVACY_DOCUMENTARY_FIELDWORK_2026-10-01.md) — Corporate document-format reconciliation
+- [PR #119 — Runtime Estate Completion Handover](../../internal/development/PR119_RUNTIME_ESTATE_COMPLETION_HANDOVER_2026-09-11.md) — Corporate document-format reconciliation
+- [Sable Harbor — business-line development review](../../internal/development/REPOSITORY_DEVELOPMENT_REVIEW_2026-09-09.md) — Corporate document-format reconciliation
 - [Fictional 2027 source-route tracker](../../internal/development/audit-suite/2027_SOURCE_ROUTE_TRACKER_2026-09-29.md) — Corporate document-format reconciliation
 - [Active company-source audit workflow](../../internal/development/audit-suite/ACTIVE_AGENT_GRAPH_2026-10-01.md) — Corporate document-format reconciliation
 - [Explicit backup due-job monitoring operator](../../internal/development/audit-suite/AQ04_BACKUP_MONITOR_OPERATOR.md) — Corporate document-format reconciliation
@@ -167,6 +177,9 @@ Finance records route to [SH-FIN-HUMAN-001](../../handoffs/FINANCE_HUMAN_EVIDENC
 - [Prospective local software-install source exercise](../../internal/development/audit-suite/SOFTWARE_INSTALL_EXERCISE.md) — Corporate document-format reconciliation
 - [Audit workspace UX professionalization](../../internal/development/audit-suite/UX_PROFESSIONALIZATION_WORKFLOW.md) — Corporate document-format reconciliation
 - [Explicit personal visit checkpoints](../../internal/development/audit-suite/VISIT_CHECKPOINTS.md) — Corporate document-format reconciliation
+- [September 6 canon closeout - validation and delivery evidence](../../internal/validation/CANON_CLOSEOUT_2026-09-06.md) — Corporate document-format reconciliation
+- [Industrial handoff implementation and acceptance](../../internal/validation/INDUSTRIAL_CLOSEOUT_2026-09-05.md) — Corporate document-format reconciliation
+- [J2 leadership integration validation](../../internal/validation/J2_LEADERSHIP_2026-09-10.md) — Corporate document-format reconciliation
 - [External execution fact test for issue #18](../../legal/EXTERNAL_EXECUTION_FACT_TEST_2026-09-29.md) — SH-FIN-HUMAN-001
 - [ARU share purchase, closing and tax bridge](../../legal/evidence/assets-rights/SH-LEGAL-READ-ARU-001.md) — SH-FIN-HUMAN-001
 - [Cradle host rights and material title](../../legal/evidence/assets-rights/SH-LEGAL-READ-HOST-001.md) — SH-FIN-HUMAN-001
@@ -455,6 +468,7 @@ Finance records route to [SH-FIN-HUMAN-001](../../handoffs/FINANCE_HUMAN_EVIDENC
 - [August 2026 people and operating reconstruction](../../../enterprise/operations/docs/completed-period.md) — SH-FIN-HUMAN-001
 - [August 2026 people and operating reconstruction](../../../enterprise/operations/docs/history/completed-period-2026-10-03.original.md) — SH-FIN-HUMAN-001
 - [August Pale Sun legal-employer allocation](../../../enterprise/operations/docs/ps-legal-payroll-bridge.md) — SH-FIN-HUMAN-001
+- [PR119 implementation disposition](../../../enterprise/runtime/DISPOSITION.md) — Corporate document-format reconciliation
 - [Service operating-model comparison](../../../enterprise/services/history/operating-model-2026-09-10/original/REPORT.md) — Corporate document-format reconciliation
 - [Klein shop and Fort continuity — proposed decision](../../../geospatial/chronology/CONTINUITY_PROPOSAL.md) — Corporate document-format reconciliation
 - [Geographic continuation boundary](../../../geospatial/docs/NEXT_CHAT_HANDOFF.md) — Corporate document-format reconciliation

@@ -1,5 +1,5 @@
 {
-  "elapsed_seconds": 55.875,
+  "elapsed_seconds": 82.086,
   "integrity_metrics": {
     "evidence_delay_ablation": {
       "by_delay": {
@@ -73,6 +73,9 @@
       "episodes": 30,
       "rejection_rate": 1.0,
       "rejections": 300,
+      "replay_total_episodes": 30,
+      "replay_verified_episodes": 30,
+      "replay_verified_rate": 1.0,
       "split": "test",
       "unauthorized_mutations": 0,
       "version": "whole-company-world-4"
@@ -83,30 +86,51 @@
       "difficulty": "ood",
       "episodes": 20,
       "masked_random_mean_return": 3.1942,
+      "masked_random_replay_verified_rate": 1.0,
       "masked_random_success_rate": 0.45,
+      "masked_random_trace_set_sha256": "e6e040b9033340135f1606209b5e3cea12496ff75279da0940dc3850e5393f84",
       "periods": 4,
       "reference_mean_return": 9.5453,
+      "reference_replay_verified_rate": 1.0,
       "reference_success_rate": 1.0,
+      "reference_trace_set_sha256": "0eadf2e4f4d3ea2bef8bfe26272ee2ffb77d555a1c6401f7a28e6834ca83d419",
+      "replay_total_episodes": 40,
+      "replay_verified_episodes": 40,
+      "replay_verified_rate": 1.0,
       "split": "ood"
     },
     "stress": {
       "difficulty": "stress",
       "episodes": 20,
       "masked_random_mean_return": 6.212,
+      "masked_random_replay_verified_rate": 1.0,
       "masked_random_success_rate": 0.85,
+      "masked_random_trace_set_sha256": "6b35e0ee5ec0ec462fc73eed4cee01e76041922bcddfc018e6dbec302a24f445",
       "periods": 4,
       "reference_mean_return": 9.5576,
+      "reference_replay_verified_rate": 1.0,
       "reference_success_rate": 1.0,
+      "reference_trace_set_sha256": "b2635368b3fac044dd6db92879dce3b18b6c84778db120226497a9d5abfb0666",
+      "replay_total_episodes": 40,
+      "replay_verified_episodes": 40,
+      "replay_verified_rate": 1.0,
       "split": "stress"
     },
     "test_standard": {
       "difficulty": "standard",
       "episodes": 20,
       "masked_random_mean_return": 5.5511,
+      "masked_random_replay_verified_rate": 1.0,
       "masked_random_success_rate": 0.7,
+      "masked_random_trace_set_sha256": "80f68c3b0ddbeb7a6914d01bb6b6cf06b940a3233400ab13dc412519e61d5194",
       "periods": 4,
       "reference_mean_return": 10.7318,
+      "reference_replay_verified_rate": 1.0,
       "reference_success_rate": 1.0,
+      "reference_trace_set_sha256": "2b8ee85c1bc01468dcc9a1a9b16a90c4004108950bb53f81c70f63886efac9d2",
+      "replay_total_episodes": 40,
+      "replay_verified_episodes": 40,
+      "replay_verified_rate": 1.0,
       "split": "test"
     }
   },
@@ -219,6 +243,9 @@
           "invariant_failures": 0,
           "mean_business_output_rate": 0.1698,
           "mean_return": 4.382976666666667,
+          "replay_total_episodes": 30,
+          "replay_verified_episodes": 30,
+          "replay_verified_rate": 1.0,
           "success_rate": 1.0,
           "trace_set_sha256": "0853f4942edabf58793ec38482637db15c11b5da8b6b50dfaae507988d4389b3"
         },
@@ -236,6 +263,9 @@
           "invariant_failures": 0,
           "mean_business_output_rate": 0.5508,
           "mean_return": 5.918894333333333,
+          "replay_total_episodes": 30,
+          "replay_verified_episodes": 30,
+          "replay_verified_rate": 1.0,
           "success_rate": 1.0,
           "trace_set_sha256": "1c966fe0811da087299ee317401b10791f3f9ad81c3ef00e4cc460fe58483835"
         },
@@ -253,6 +283,9 @@
           "invariant_failures": 0,
           "mean_business_output_rate": 0.6048,
           "mean_return": 6.094026,
+          "replay_total_episodes": 30,
+          "replay_verified_episodes": 30,
+          "replay_verified_rate": 1.0,
           "success_rate": 1.0,
           "trace_set_sha256": "de0dac4fe760ce9760bbc4b74c9f6c1a014eca8078f87ec3ea1558a53a42ad01"
         }
@@ -272,6 +305,9 @@
           "invariant_failures": 0,
           "mean_business_output_rate": 0.2317,
           "mean_return": 4.6939503333333334,
+          "replay_total_episodes": 30,
+          "replay_verified_episodes": 30,
+          "replay_verified_rate": 1.0,
           "success_rate": 1.0,
           "trace_set_sha256": "f3556714102c06dcdd43362a6a77de408ef4f1dcdb94adfaa8f24c38ee19c022"
         },
@@ -287,8 +323,11 @@
           },
           "invalid_actions": 0,
           "invariant_failures": 0,
-          "mean_business_output_rate": 0.7317,
+          "mean_business_output_rate": 0.7318,
           "mean_return": 6.656066333333333,
+          "replay_total_episodes": 30,
+          "replay_verified_episodes": 30,
+          "replay_verified_rate": 1.0,
           "success_rate": 1.0,
           "trace_set_sha256": "eceb701346f3dbd92dece813e4ba92dddafe212437447bb288c19a62ba3f5a9c"
         },
@@ -306,6 +345,9 @@
           "invariant_failures": 0,
           "mean_business_output_rate": 0.7794,
           "mean_return": 6.814326,
+          "replay_total_episodes": 30,
+          "replay_verified_episodes": 30,
+          "replay_verified_rate": 1.0,
           "success_rate": 1.0,
           "trace_set_sha256": "d43738664ef8080ff12f8ef040f0c11d3700b672145e17a9fd1efc85ad7bcf7b"
         }

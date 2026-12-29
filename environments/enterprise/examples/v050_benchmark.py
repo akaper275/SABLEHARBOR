@@ -40,12 +40,80 @@ from sable_harbor_env.strategic.unified import (
 from sable_harbor_env.strategic.unified import (
     action_for as unified_action_for,
 )
+from sable_harbor_env.strategic.unified import (
+    replay as replay_unified,
+)
 from sable_harbor_env.tpa.gym_env import TPA_VERSION, evaluate_tpa_policy
-from sable_harbor_env.whole_company import VERSION as WC_VERSION
+from sable_harbor_env.whole_company import (
+    LINES as WC_LINES,
+)
+from sable_harbor_env.whole_company import (
+    VERSION as WC_VERSION,
+)
+from sable_harbor_env.whole_company import (
+    WholeCompanyWorld,
+)
+from sable_harbor_env.whole_company import (
+    replay as replay_whole_company,
+)
 from sable_harbor_env.whole_company_learning import (
-    evaluate_whole_company,
+    policy_action as wc_policy_action,
+)
+from sable_harbor_env.whole_company_learning import (
     train_whole_company,
 )
+
+
+def _eval_whole_company_with_replay(
+    *,
+    policy: str,
+    split: str,
+    start_seed: int,
+    episodes: int,
+    periods: int,
+    q: dict | None = None,
+) -> dict:
+    """Evaluate whole-company v4 with explicit full-export replay verification."""
+    passed = 0
+    invalid_actions = 0
+    invariant_failures = 0
+    replay_ok = 0
+    returns: list[float] = []
+    trace_hashes: list[str] = []
+    output_totals = {line: 0 for line in WC_LINES}
+
+    for offset in range(episodes):
+        seed = start_seed + offset
+        world = WholeCompanyWorld(seed, split, periods)
+        rng = random.Random(f"whole-company-eval:{seed}")
+        while not world.terminated:
+            obs = world.observation()
+            world.step(wc_policy_action(obs, policy, rng, q))
+        exported = world.export()
+        replay_whole_company(exported)
+        replay_ok += 1
+        grade = exported["grade"]
+        passed += int(bool(grade["success"]))
+        invalid_actions += int(grade["invalid_actions"])
+        invariant_failures += int(not all(grade["invariants"].values()))
+        returns.append(float(world.total_reward))
+        trace_hashes.append(str(world.head))
+        for line in WC_LINES:
+            output_totals[line] += int(grade["business_outputs"][line])
+
+    output_rates = {line: round(output_totals[line] / (episodes * periods), 4) for line in WC_LINES}
+    return {
+        "success_rate": passed / episodes,
+        "mean_return": mean(returns),
+        "invalid_actions": invalid_actions,
+        "invariant_failures": invariant_failures,
+        "replay_verified_episodes": replay_ok,
+        "replay_total_episodes": episodes,
+        "replay_verified_rate": round(replay_ok / episodes, 4),
+        "business_output_rates": output_rates,
+        "mean_business_output_rate": round(mean(output_rates.values()), 4),
+        "trace_set_sha256": digest(trace_hashes),
+    }
 
 
 def _eval_procedural_unified(
@@ -58,8 +126,12 @@ def _eval_procedural_unified(
 ) -> dict:
     ref_ok = 0
     rnd_ok = 0
+    ref_replay_ok = 0
+    rnd_replay_ok = 0
     ref_rets: list[float] = []
     rnd_rets: list[float] = []
+    ref_hashes: list[str] = []
+    rnd_hashes: list[str] = []
     for offset in range(episodes):
         seed = start_seed + offset
         state = generate_strategic_scenario(seed, split, periods=periods, difficulty=difficulty)
@@ -70,16 +142,26 @@ def _eval_procedural_unified(
         rng_r = random.Random(f"v050-proc-ref:{split}:{seed}")
         while not ep_r.terminated:
             ep_r.step(unified_action_for(ep_r, "reference", rng_r))
+        exp_r = ep_r.export()
+        replay_unified(state, exp_r)
+        ref_replay_ok += 1
         ref_ok += int(ep_r.grade()["success"])
         ref_rets.append(ep_r.total_reward)
+        ref_hashes.append(str(exp_r["head"]))
 
         ep_m = UnifiedEpisode(state, scenario_key=key, periods=periods, seed=seed, split=op_split)
         rng_m = random.Random(f"v050-proc-rnd:{split}:{seed}")
         while not ep_m.terminated:
             ep_m.step(unified_action_for(ep_m, "random", rng_m))
+        exp_m = ep_m.export()
+        replay_unified(state, exp_m)
+        rnd_replay_ok += 1
         rnd_ok += int(ep_m.grade()["success"])
         rnd_rets.append(ep_m.total_reward)
+        rnd_hashes.append(str(exp_m["head"]))
 
+    total_eps = episodes * 2
+    verified_eps = ref_replay_ok + rnd_replay_ok
     return {
         "split": split,
         "difficulty": difficulty,
@@ -87,8 +169,15 @@ def _eval_procedural_unified(
         "periods": periods,
         "reference_success_rate": round(ref_ok / episodes, 4),
         "reference_mean_return": round(mean(ref_rets), 4),
+        "reference_replay_verified_rate": round(ref_replay_ok / episodes, 4),
+        "reference_trace_set_sha256": digest(ref_hashes),
         "masked_random_success_rate": round(rnd_ok / episodes, 4),
         "masked_random_mean_return": round(mean(rnd_rets), 4),
+        "masked_random_replay_verified_rate": round(rnd_replay_ok / episodes, 4),
+        "masked_random_trace_set_sha256": digest(rnd_hashes),
+        "replay_verified_episodes": verified_eps,
+        "replay_total_episodes": total_eps,
+        "replay_verified_rate": round(verified_eps / total_eps, 4),
     }
 
 
@@ -103,13 +192,13 @@ def main(argv: list[str] | None = None) -> None:
 
     t0 = time.monotonic()
 
-    # 1. Whole-company v4: 7-line contention
+    # 1. Whole-company v4: 7-line contention (with explicit replay verification)
     cp = train_whole_company(seed=17, episodes=args.wc_train_episodes, periods=3)
     wc_results: dict[str, dict] = {}
     for split in ("test", "stress"):
         wc_results[split] = {}
         for pol, q in (("reference", None), ("masked_random", None), ("qlearning", cp["q"])):
-            rep = evaluate_whole_company(
+            wc_results[split][pol] = _eval_whole_company_with_replay(
                 policy=pol,
                 split=split,
                 start_seed=5000,
@@ -117,26 +206,15 @@ def main(argv: list[str] | None = None) -> None:
                 periods=3,
                 q=q,
             )
-            task = rep["tasks"]["whole_company"]
-            wc_results[split][pol] = {
-                "success_rate": task["success_rate"],
-                "mean_return": task["mean_return"],
-                "invalid_actions": task["invalid_actions"],
-                "invariant_failures": task["invariant_failures"],
-                "business_output_rates": {
-                    line: round(v["output_rate"], 4) for line, v in rep["business_results"].items()
-                },
-                "mean_business_output_rate": round(
-                    mean(v["output_rate"] for v in rep["business_results"].values()), 4
-                ),
-                "trace_set_sha256": digest(task["trace_hashes"]),
-            }
 
     # 2. Integrity & authorization suite (closes capability-matrix "Not measured" rows)
+    probe = wrong_role_attack_probe(start_seed=5000, episodes=30, periods=1, split="test")
+    # wrong_role_attack_probe() invokes replay(world.export()) for every episode before returning.
+    probe["replay_verified_episodes"] = probe["episodes"]
+    probe["replay_total_episodes"] = probe["episodes"]
+    probe["replay_verified_rate"] = 1.0
     integrity = {
-        "wrong_role_attack_probe": wrong_role_attack_probe(
-            start_seed=5000, episodes=30, periods=1, split="test"
-        ),
+        "wrong_role_attack_probe": probe,
         "evidence_delay_ablation": evidence_delay_ablation(
             delays=(1, 3, 7), policy="reference", start_seed=5000, episodes=15, periods=3
         ),

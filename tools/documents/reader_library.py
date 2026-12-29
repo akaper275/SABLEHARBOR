@@ -353,7 +353,7 @@ def populate(
             "",
             "## Records requiring counterpart reconciliation",
             "",
-            "Finance records route to [SH-FIN-HUMAN-001](../../handoffs/FINANCE_HUMAN_EVIDENCE_COMPLETION.md). "
+            "Finance records route to [SH-FIN-HUMAN-001](../../finance/evidence/SH-FIN-HUMAN-001/README.md). "
             "Other corporate records require scoped format review before any batch rendering. "
             "Existing approved visuals are retained; this queue does not authorize automatic publication.",
             "",

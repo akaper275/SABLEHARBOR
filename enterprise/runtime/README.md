@@ -1,7 +1,7 @@
 # Runtime estate implementation
 
-Version 1.0.0 was accepted through [PR #119](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/119)
-and published as [runtime-estate-v1.0.0](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/runtime-estate-v1.0.0).
+Version 1.0.0 was accepted through [PR #119](https://github.com/akaper275/SABLEHARBOR/pull/119)
+and published as [runtime-estate-v1.0.0](https://github.com/akaper275/SABLEHARBOR/releases/tag/runtime-estate-v1.0.0).
 **Accepted synthetic design; not an operating estate.** The September 11 source pair under
 `enterprise/services/source/runtime_*.json` controls this layer. The six legacy
 service inputs retain their original comparison scope and source locks.

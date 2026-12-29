@@ -891,7 +891,7 @@ def validate(generate: bool = False) -> dict[str, object]:
         "constitutional source snapshot IDs bind every controlled source and visual",
     )
     check(
-        all(row["repository"] == "SquirmyWormy275/SABLEHARBOR" for row in snapshot_rows),
+        all(row["repository"] == "akaper275/SABLEHARBOR" for row in snapshot_rows),
         "constitutional source snapshot IDs name the public repository",
     )
     check(

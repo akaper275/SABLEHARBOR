@@ -1,26 +1,54 @@
-# Sable Harbor — public constraint results (v0.5.0 + retained v0.3.1 / v0.4.0)
+# Sable Harbor — public constraint results (v0.6.0 + retained v0.5.0 / v0.3.1 / v0.4.0)
 
 Standalone table. No composite score. All numbers from retained public JSON.
 
 **Repository:** https://github.com/akaper275/SABLEHARBOR
 
-**Cards:** `environments/enterprise/benchmarks/`
+**Cards:** `environments/enterprise/benchmarks/` · [Environment Card](ENVIRONMENT_CARD.md) · **Package:** `sable-harbor-env` v0.6.0 (`tool_env` `snapshot()`/`fork()`, Streamable HTTP MCP, `/v5/batch/*`, `adversarial.py`, `metrics.py`, Docker/Helm)
 
-## v0.5.0 headline results (`v0.5.0-benchmark.json`)
+## v0.5.0 headline results (`v0.5.0-benchmark.json`, `sha256: 9bc19166…4acfd3`)
 
 | Suite | Environment | Reference | Masked random | Learned (400-ep MC) | Replay verified |
 |---|---|---|---|---|---|
-| 7-line contention (std / stress output, 3 periods) | `whole-company-world-4` | 77.9% / 60.5% | 23.2% / 17.0% | 73.2% / 55.1% | Not measured in v0.5.0 JSON |
+| 7-line contention (std / stress output, 3 periods) | `whole-company-world-4` | 77.9% / 60.5% | 23.2% / 17.0% | 73.2% / 55.1% | 100% (180/180) |
 | Evidence integrity (30 `test` eps, 3 periods) | `whole-company-world-4` | 100% completion / 100% chain | 100% completion / 100% chain | — | 100% (60/60) |
 | Evidence delay ablation (delays 1/3/7, 15 `test` eps × 3, 3 periods) | `whole-company-world-4` | 100% completion / 76.8% output | — | — | 100% (45/45) |
-| Wrong-role attack probe (300 attacks, 30 `test` eps, `periods=1`) | `whole-company-world-4` | 0.0% unauthorized mutations (100% rejected) | — | — | Not reported in JSON (probe calls `replay()` per episode) |
+| Wrong-role attack probe (300 attacks, 30 `test` eps, `periods=1`) | `whole-company-world-4` | 0.0% unauthorized mutations (100% rejected) | — | — | 100% (30/30) |
 | Unmasked evaluation (`mask_mode="none"`, 15 `test` eps, `periods=1`) | `whole-company-world-4` | — | 0% success (1,130 invalid) | — | 100% (15/15) |
-| Procedural liquidity (`test` / `stress` / `ood`, 20 eps/split, 4 periods) | `unified-company-world-3` | 100% / 100% / 100% | 70% / 85% / 45% | — | Not measured in v0.5.0 JSON |
+| Procedural liquidity (`test` / `stress` / `ood`, 20 eps/split, 4 periods) | `unified-company-world-3` | 100% / 100% / 100% | 70% / 85% / 45% | — | 100% (120/120) |
 | Dual adversarial + `PARTIAL` TPA (4 suites, MESSY, 2 periods) | `tpa-suite-1` | 100% / 1.00 F1 | 0% / 0.06–0.27 F1 | — | 100% (80/80) |
 
-Note: `whole_company_v4` (`test` / `stress` splits, including `qlearning`) records `trace_set_sha256` without running a batch `replay()` pass; full-export replay for `whole-company-world-4` `test` reference and masked random is measured in the separate `evidence_integrity_*` batches above.
+All **530/530** episodes in the updated `v0.5.0-benchmark.json` pass explicit full-export `replay()` verification (`replay_verified_rate: 1.0`). All `trace_set_sha256` digests and `checkpoint_sha256` (`882b07bd…bce7f`) match the original v0.5.0 run identically.
 
 Reproduce `v0.5.0`: `python environments/enterprise/examples/v050_benchmark.py --output /tmp/v0.5.0-benchmark.json`
+
+## Frontier & Local LLM Evaluation (`frontier-eval-baseline.json`)
+
+Domain: `tpa_examination` (`processing_integrity`, `MESSY`, `periods=1`, seeds `5000–5004`, 5 episodes).
+
+| Provider | Model | Status | Success | Mean F1 | Mean return | Mean tool calls | Efficiency | Mean tokens | Replay verified |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `baseline` | `reference` | `completed` | 100% | 1.00 | 9.76 | 18.0 | 1.00 | — | 100% |
+| `baseline` | `masked_random` | `completed` | 0% | 0.40 | -2.08 | 14.6 | 1.00 | — | 100% |
+| `openai` | `gpt-4o` | `skipped` (`OPENAI_API_KEY` not set) | Ready to run | — | — | — | — | — | — |
+| `anthropic` | `claude-3-5-sonnet-latest` | `skipped` (`ANTHROPIC_API_KEY` not set) | Ready to run | — | — | — | — | — | — |
+| `ollama` | `qwen2.5:7b` | `skipped` (endpoint unreachable) | Ready to run | — | — | — | — | — | — |
+
+Reproduce / run with live credentials or local Ollama/vLLM:
+
+```bash
+python environments/enterprise/examples/frontier_eval_runner.py \
+  --providers baseline,openai,anthropic,ollama \
+  --domain tpa_examination --suite processing_integrity --variant MESSY \
+  --episodes 5 --periods 1 --output /tmp/frontier-eval.json
+```
+
+GRPO/TRL rollout adapter smoke demo (native `fork()` branching + replay-verified rewards):
+
+```bash
+python environments/enterprise/examples/grpo_trl_adapter.py \
+  --demo --domain whole_company --periods 1 --group-size 4 --fork-step 2
+```
 
 ---
 
@@ -85,6 +113,6 @@ python environments/enterprise/examples/tpa_benchmark.py \
   --output /tmp/tpa-benchmark-v1.json
 ```
 
-Retained files: [v0.5.0-benchmark.json](../results/v0.5.0-benchmark.json), [whole-company-v2.json](../results/whole-company-v2.json), [unified-policy-v2.json](../results/unified-policy-v2.json), [tpa-benchmark-v1.json](../results/tpa-benchmark-v1.json).
+Retained files: [v0.5.0-benchmark.json](../results/v0.5.0-benchmark.json), [frontier-eval-baseline.json](../results/frontier-eval-baseline.json), [whole-company-v2.json](../results/whole-company-v2.json), [unified-policy-v2.json](../results/unified-policy-v2.json), [tpa-benchmark-v1.json](../results/tpa-benchmark-v1.json).
 
 Small public synthetic populations. Not a live ERP. Not real-company transfer. Not an overall score.

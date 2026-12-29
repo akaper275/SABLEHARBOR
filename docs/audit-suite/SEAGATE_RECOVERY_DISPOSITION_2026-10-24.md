@@ -23,7 +23,7 @@ Sable Harbor local copies. Each archive was removed only after its recorded
 accepted preservation or equivalence decision and retrieval gate. Twenty loose
 recovery originals and one additional restricted control item also received
 individual dispositions. Their detailed private records are available through
-the [private evidence continuation](https://github.com/SquirmyWormy275/SABLEHARBOR-ALEXANDRIA-CONTROL/releases/tag/sableharbor-recovery-ledgers-provisional-part2-2026-10-24).
+the [private evidence continuation](https://github.com/akaper275/SABLEHARBOR-ALEXANDRIA-CONTROL/releases/tag/sableharbor-recovery-ledgers-provisional-part2-2026-10-24).
 
 At the dated observation in the index, this named Seagate folder contained no
 regular files or links. Its root and seven empty descendant directories remained.
@@ -55,7 +55,7 @@ computer or a running workroom.
 
 This is a Seagate archive disposition record. The wider laptop reconciliation,
 unique Git changes, operating dependencies and remaining historical sources are
-still tracked in [recovery issue #203](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/203).
+still tracked in [recovery issue #203](https://github.com/akaper275/SABLEHARBOR/issues/203).
 The 1,232-row candidate inventory remains a source-discovery ledger, not a claim
 of 1,232 unique projects. No whole-workstation cleanup clearance or branch-pruning
 authorization follows from this index. Empty-directory removal and later

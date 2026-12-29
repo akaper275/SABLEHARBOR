@@ -11,7 +11,7 @@
 - Calibration: `origin/architecture/corporate-operating-model-v0.1` at `f12d359f3c3f009a1eea1d290f61be0462ca1f2e`
 - Final implementation branch: `finance/enterprise-financial-platform-v0.1` at
   `8699eca44efc22622930f57b69bc92a71a476c4c`.
-- PR: `https://github.com/SquirmyWormy275/SABLEHARBOR/pull/9`, merged by regular two-parent commit
+- PR: `https://github.com/akaper275/SABLEHARBOR/pull/9`, merged by regular two-parent commit
   `b048e121b280e752ca5289e734d49208388e0f42`.
 - Final implementation evidence commit: `3fb7fc7d5ae3b138760e64560d3143fde18a8a47`.
 - Current phase: v0.1 accepted and merged. Both final-head PR/push matrices passed, and post-merge

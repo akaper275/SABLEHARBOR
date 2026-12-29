@@ -322,6 +322,18 @@ export function Modal({
       onKeyDown={(event) => {
         const dialog = event.currentTarget;
         if (
+          event.key === "Escape" &&
+          !event.altKey &&
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.defaultPrevented &&
+          (event.target as HTMLElement).closest("dialog") === dialog
+        ) {
+          event.preventDefault();
+          onClose();
+          return;
+        }
+        if (
           event.key !== "Tab" ||
           event.altKey ||
           event.ctrlKey ||

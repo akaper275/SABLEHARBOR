@@ -95,7 +95,7 @@
     "observed_date": "2026-09-06",
     "scope": "Two ZIP packages tracked in the closeout checkout and the existing finance v0.1.0 GitHub Release; not an inventory of every past commit's artifacts.",
     "local_hash_method": "SHA-256 calculated from local tracked ZIP bytes.",
-    "release_metadata_source": "https://api.github.com/repos/SquirmyWormy275/SABLEHARBOR/releases/tags/sable-harbor-finance-v0.1.0",
+    "release_metadata_source": "https://api.github.com/repos/akaper275/SABLEHARBOR/releases/tags/sable-harbor-finance-v0.1.0",
     "release_verification_scope": "GitHub API asset metadata/digests and published release record read; no new local download or revalidation of internal manifests claimed.",
     "historical_exceptions": [
       {
@@ -135,7 +135,7 @@
     "releases": [
       {
         "tag": "sable-harbor-finance-v0.1.0",
-        "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/sable-harbor-finance-v0.1.0",
+        "url": "https://github.com/akaper275/SABLEHARBOR/releases/tag/sable-harbor-finance-v0.1.0",
         "published_at": "2026-09-05T16:39:26Z",
         "source_commit": "4f837ebb229c68baa3655312726febb31cd0d2ba",
         "pinned_canon_source": "712076751a31534cd9e6e41458336cdc7b6585b5",
@@ -152,19 +152,19 @@
             "name": "sable-harbor-finance-public-demo-v0.1.0.zip",
             "bytes": 364064,
             "sha256": "9eee33de25040a784abe82c12252011a98c129a94637268ba1fd8598f8cbbb8d",
-            "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-finance-v0.1.0/sable-harbor-finance-public-demo-v0.1.0.zip"
+            "url": "https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-finance-v0.1.0/sable-harbor-finance-public-demo-v0.1.0.zip"
           },
           {
             "name": "sable-harbor-finance-business-unit-evidence-v0.1.0.zip",
             "bytes": 216637,
             "sha256": "ee2253e4ca340aa38f08bc6a1b9d4bd0b045ceccdb58139e6204be9f51e52f36",
-            "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-finance-v0.1.0/sable-harbor-finance-business-unit-evidence-v0.1.0.zip"
+            "url": "https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-finance-v0.1.0/sable-harbor-finance-business-unit-evidence-v0.1.0.zip"
           },
           {
             "name": "sable-harbor-finance-v0.1.0-SHA256SUMS.txt",
             "bytes": 231,
             "sha256": "0b252f7c54d724bd9cbc0ee790d03d770d571e7c998bf2b67d356eb70ba5e515",
-            "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/releases/download/sable-harbor-finance-v0.1.0/sable-harbor-finance-v0.1.0-SHA256SUMS.txt"
+            "url": "https://github.com/akaper275/SABLEHARBOR/releases/download/sable-harbor-finance-v0.1.0/sable-harbor-finance-v0.1.0-SHA256SUMS.txt"
           }
         ]
       }

@@ -7,7 +7,6 @@ on:
       - docs/wiki/**
       - docs/reader/**
       - docs/finance/READER_EXERCISES.md
-      - docs/handoffs/FINANCE_HUMAN_EVIDENCE_COMPLETION.md
       - scripts/validate_reader_navigation.py
       - scripts/validate_reader_workqueue.py
       - docs/canon/**
@@ -39,7 +38,6 @@ on:
       - docs/wiki/**
       - docs/reader/**
       - docs/finance/READER_EXERCISES.md
-      - docs/handoffs/FINANCE_HUMAN_EVIDENCE_COMPLETION.md
       - scripts/validate_reader_navigation.py
       - scripts/validate_reader_workqueue.py
       - docs/canon/**

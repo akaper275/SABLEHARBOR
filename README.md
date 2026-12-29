@@ -57,14 +57,15 @@ assert env.verify_underlying_replay()
 
 - **Gymnasium (`[gym]`):** `from sable_harbor_env.registry import register_gym_envs; register_gym_envs()` → `gym.make("SableHarbor/WholeCompany-v4")`, `gym.make("SableHarbor/UnifiedCompany-v3")`, or `gym.make("SableHarbor/TPAExamination-v2")`
 - **Multi-agent (MARL; add `[marl]` for PettingZoo AEC):** `RolePartitionedWholeCompanyEnv` (5 role-scoped seats, SoD enforcement)
-- **HTTP server (`/v1`–`/v5`, `[server]`):** `sable-env serve --state /tmp/sable-state --port 8790`
-- **MCP server (stdio; included in core install, optional `[mcp]` SDK extra):** `sable-mcp --domain tpa_examination --suite processing_integrity --variant MESSY`
+- **HTTP server (`/v1`–`/v5`, `[server]`):** `sable-env serve --state /tmp/sable-state --port 8790` (includes `/v5/batch/create`, `/v5/batch/call`, pluggable SQLite/Postgres `EpisodeBackend`, and opt-in Prometheus `/metrics`)
+- **MCP server (stdio & Streamable HTTP; core install, optional `[mcp]` SDK extra):** `sable-mcp --domain tpa_examination --suite processing_integrity --variant MESSY` or `sable-mcp serve --port 8791 --token-file /tmp/mcp-token`
+- **Deployment:** [Dockerfile](environments/enterprise/Dockerfile) · [docker-compose.enterprise.yml](docker-compose.enterprise.yml) · [Helm chart](deploy/helm/sable-harbor/)
 
 See [environments/enterprise/README.md](environments/enterprise/README.md) for full contracts, CLI flags, and baseline training scripts.
 
 ---
 
-## Environments (`sable-harbor-env` v0.5.0)
+## Environments (`sable-harbor-env` v0.6.0)
 
 | Environment | What the agent does | Key mechanics | CLI |
 |---|---|---|---|
@@ -72,9 +73,10 @@ See [environments/enterprise/README.md](environments/enterprise/README.md) for f
 | **Seven-business operations** (`whole-company-world-4`) | Operate 7 businesses across 1–12 months under shared cash, IT capacity, and supply contention | 40 actions, multi-objective reward vector, optional 5-seat MARL & unmasked modes | `sable-world` |
 | **Operations + strategy** (`unified-company-world-3`) | Balance monthly operating cash against capital projects, covenants, and regulatory shocks | Procedural scenario generator (`train`/`validation`/`test`/`stress`/`ood`), `fork_unified()` | `sable-unified` |
 | **TPA / SOC 1 & SOC 2 audits** (`tpa-suite-1`) | Request evidence, declare populations, sample, test controls, draft report, and issue an opinion | `CLEAN`/`MESSY` histories, `DELAYED`/`PARTIAL` client modes, dual-mode adversarial operator | `sable-tpa` |
-| **Tool-Use & MCP** (`sable-tool-env-1`) | Drive any environment above via typed JSON-Schema tool calls | `/v5/tool-episodes` HTTP API + `sable-mcp` stdio server, exact replay | `sable-mcp` |
+| **Tool-Use & MCP** (`sable-tool-env-1`) | Drive any environment above via typed JSON-Schema tool calls | `snapshot()` / `fork(step)`, `reward_breakdown` & cost hooks, `/v5/batch/*`, `sable-mcp` stdio & Streamable HTTP, exact replay | `sable-mcp` |
+| **RLVR, Evals & Safety** (v0.6.0) | GRPO branching, frontier/local LLM evals, prompt-injection tests, telemetry | `grpo_trl_adapter.py`, `frontier_eval_runner.py`, opt-in `adversarial.py` & `metrics.py` | `python` |
 
-**Benchmarks & methodology:** [Citable note](environments/enterprise/benchmarks/CITABLE_NOTE.md) · [Results table](environments/enterprise/benchmarks/RESULTS_TABLE.md) · [Capability matrix](environments/enterprise/benchmarks/capability-matrix.md) · [Evaluation guide](environments/enterprise/EVALUATION.md)
+**Benchmarks & methodology:** [Environment card](environments/enterprise/benchmarks/ENVIRONMENT_CARD.md) · [Citable note](environments/enterprise/benchmarks/CITABLE_NOTE.md) · [Results table](environments/enterprise/benchmarks/RESULTS_TABLE.md) · [Capability matrix](environments/enterprise/benchmarks/capability-matrix.md) · [Evaluation guide](environments/enterprise/EVALUATION.md)
 
 **Opt-in research studies:** [Progress-tie policy](environments/enterprise/results/unified-progress-v1/README.md) · [Pooled decision-state MC](environments/enterprise/results/unified-state-pool-v1/README.md) · [Cradle capture rule](environments/enterprise/results/whole-company-capture-v1/README.md) · [Optional-capital abstention](environments/enterprise/results/unified-capital-abstention-v1/README.md)
 

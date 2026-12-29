@@ -10,7 +10,7 @@ The initial source-only draft was saved in commit `26644c3bb51625fde8e5f866cb561
 The owner subsequently authorized the compatible PDF normalization path and completion of
 source reconciliation, validation, and merge. This record documents executed checks, not
 approval inferred from a generated artifact. The accepted commit and integration time are
-recorded by [PR #97](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/97); a branch copy
+recorded by [PR #97](https://github.com/akaper275/SABLEHARBOR/pull/97); a branch copy
 does not assert that the merge has already happened.
 
 ## Executed documentation and publication checks
@@ -33,7 +33,7 @@ does not assert that the merge has already happened.
 
 The complete finance/SQLite test suite and PostgreSQL 16 matrix are acceptance gates on the
 committed PR head. Their executed logs, exact totals, package-generation results, and check
-conclusions are retained in the [PR checks](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/97/checks).
+conclusions are retained in the [PR checks](https://github.com/akaper275/SABLEHARBOR/pull/97/checks).
 Local structural or PDF checks are not a substitute for those gates. Merge requires their
 successful completion; this pre-merge record does not predeclare a future CI result.
 
@@ -83,12 +83,12 @@ The controlling sources and current PDFs are linked from the
 [controlled-document index](../../CONTROLLED_DOCUMENT_INDEX.md). GitHub issue state supplies
 the actual closure event after accepted integration:
 
-- [#23](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/23): Routine / Priority / Immediate / Flash, handling urgency only.
-- [#25](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/25): ordinary desktop usability and planned future AR and VR integration; interface implementation, vendor, hardware, and date remain OPEN.
-- [#35](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/35): repository delivery/packaging policy and documented historical package exceptions.
+- [#23](https://github.com/akaper275/SABLEHARBOR/issues/23): Routine / Priority / Immediate / Flash, handling urgency only.
+- [#25](https://github.com/akaper275/SABLEHARBOR/issues/25): ordinary desktop usability and planned future AR and VR integration; interface implementation, vendor, hardware, and date remain OPEN.
+- [#35](https://github.com/akaper275/SABLEHARBOR/issues/35): repository delivery/packaging policy and documented historical package exceptions.
 - Daniel Mercer/COL-013: name resolved, stable identities preserved, no family relationship with Evan Mercer inferred.
 
-[#37](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/37) remains OPEN for the specific
+[#37](https://github.com/akaper275/SABLEHARBOR/issues/37) remains OPEN for the specific
 catalog/SQLite lifecycle. Other open canon questions and separate geospatial/ARU draft PRs
 are outside this acceptance. The PR merge, controlling repository records, checks, and
 retrievable publication bytes are the delivery evidence; this conversation alone is not.

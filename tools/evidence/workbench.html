@@ -78,14 +78,14 @@ function show(){
  $('draft-count').textContent=num(Object.keys(notes).length)+' saved draft records';
 }
 function choose(key){collection=key;page=0;$('search').value='';const c=collections[key];$('section-title').textContent=c.title;$('section-description').textContent=c.description;$('filter-label').hidden=!c.filter;$('filter').replaceChildren(new Option('All records',''));if(c.filter){const values=key==='backlog'?states:[...new Set(c.rows.map(r=>text(field(r,c.filter))))].sort();for(const v of values)$('filter').append(new Option(v,v));}for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.key===key));show();}
-function sourceLink(path,revision){return 'https://github.com/SquirmyWormy275/SABLEHARBOR/blob/'+encodeURIComponent(revision)+'/'+path.split('/').map(encodeURIComponent).join('/');}
+function sourceLink(path,revision){return 'https://github.com/akaper275/SABLEHARBOR/blob/'+encodeURIComponent(revision)+'/'+path.split('/').map(encodeURIComponent).join('/');}
 function link(label,url){const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';$('detail-links').append(a);}
 function detail(row){
  active=row;$('detail-title').textContent=text(row[collections[collection].id]);$('detail-record').textContent=JSON.stringify(row,null,2);$('detail-links').replaceChildren();
  if(row.source_path)link('Open recorded source',sourceLink(row.source_path,row.source_commit||(collection==='changes'&&row.change==='REMOVED'?data.inventory.baseline_revision:data.revision)));
  if(collection==='ocr'){link('Word positions and confidence',row.tsv);link('OCR execution log',row.log);}
- if(collection==='issues'){link('Open issue #'+row.number,'https://github.com/SquirmyWormy275/SABLEHARBOR/issues/'+row.number);link('Controlling source',sourceLink(row.source,data.revision));}
- if(collection==='cases')for(const issue of row.issues)link('Issue #'+issue,'https://github.com/SquirmyWormy275/SABLEHARBOR/issues/'+issue);
+ if(collection==='issues'){link('Open issue #'+row.number,'https://github.com/akaper275/SABLEHARBOR/issues/'+row.number);link('Controlling source',sourceLink(row.source,data.revision));}
+ if(collection==='cases')for(const issue of row.issues)link('Issue #'+issue,'https://github.com/akaper275/SABLEHARBOR/issues/'+issue);
  $('note-form').hidden=collection!=='backlog';if(collection==='backlog'){$('note-state').value=notes[row.occurrence_id]?.status||'needs-review';$('note-text').value=notes[row.occurrence_id]?.note||'';}$('detail').showModal();
 }
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}

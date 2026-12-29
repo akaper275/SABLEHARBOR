@@ -24,7 +24,6 @@ LABELS = {
     "docs/canon": "Company decisions and history",
     "docs": "General document indexes",
     "docs/commercialization": "Commercial planning",
-    "docs/handoffs": "Document completion guides",
     "docs/procurement": "Procurement records",
     "docs/structured": "Structured company records",
     "docs/technology": "Technology records",

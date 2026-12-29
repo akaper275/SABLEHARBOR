@@ -6,7 +6,7 @@
 
 **State:** Reviewable company-source input; not an audit conclusion or portal acceptance
 
-The [machine-readable handoff](PORTAL_PERIOD_SOURCE_HANDOFF_2026-09-28.json) describes only the accepted [company edition 1.2.0](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/sable-harbor-company-edition-v1.2.0) at source commit `ddca0d93b16c743e90ce5ac3f9cc74fb74ec6d1f`. Its release receipt says `ACCEPTED_SCOPED_EDITION`; its SHA-256 is `bc0b66500d682c1ea1705601bc1b45e1c6e166d3d28b308df9c729c53767e`. The release ZIP SHA-256 is `8136d8cae07dd4f9fc1f488a7d1034275f5c4149f8606774c6370bbaff7c597c`. The source's old `PENDING_REPOSITORY_ACCEPTANCE` row labels are preserved historical metadata; the later release receipt establishes this edition's scoped acceptance. It does not backdate any row's availability.
+The [machine-readable handoff](PORTAL_PERIOD_SOURCE_HANDOFF_2026-09-28.json) describes only the accepted [company edition 1.2.0](https://github.com/akaper275/SABLEHARBOR/releases/tag/sable-harbor-company-edition-v1.2.0) at source commit `ddca0d93b16c743e90ce5ac3f9cc74fb74ec6d1f`. Its release receipt says `ACCEPTED_SCOPED_EDITION`; its SHA-256 is `bc0b66500d682c1ea1705601bc1b45e1c6e166d3d28b308df9c729c53767e`. The release ZIP SHA-256 is `8136d8cae07dd4f9fc1f488a7d1034275f5c4149f8606774c6370bbaff7c597c`. The source's old `PENDING_REPOSITORY_ACCEPTANCE` row labels are preserved historical metadata; the later release receipt establishes this edition's scoped acceptance. It does not backdate any row's availability.
 
 ## Exact declared August populations
 
@@ -33,7 +33,7 @@ The [read-only verifier](../../../tools/company_closeout/period_source_handoff.p
 cd /path/to/accepted-ddca-checkout
 python -m enterprise.operations.completed_period --output /new/private/completed-period-ddca
 cd /path/to/review-branch-checkout
-gh release download sable-harbor-company-edition-v1.2.0 --repo SquirmyWormy275/SABLEHARBOR --pattern RELEASE_RECEIPT.json --dir /new/private/release-v1.2.0
+gh release download sable-harbor-company-edition-v1.2.0 --repo akaper275/SABLEHARBOR --pattern RELEASE_RECEIPT.json --dir /new/private/release-v1.2.0
 python -m tools.company_closeout.period_source_handoff \
   --records /new/private/completed-period-ddca/records.json \
   --receipt /new/private/release-v1.2.0/RELEASE_RECEIPT.json \
