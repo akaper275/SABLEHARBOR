@@ -311,6 +311,23 @@ def validate():
         assert update["previous_current_sha256"] == updates[relative]["current_sha256"]
         assert update["historical_sha256"] == receipt["input_hashes"][relative]
     updates.update(deslop_records)
+    # Opt-in research study links in README.md refresh README-derived route hashes
+    # while preserving all six reader routes and historical legal receipts.
+    studies_path = BASE / "review-support/qa/v3/NAVIGATION_SUCCESSOR_2026-12-28.json"
+    studies = json.loads(studies_path.read_text())
+    assert studies["state"] == "AUTOMATED_NAVIGATION_REVIEW"
+    assert studies["historical_receipt_sha256"] == successor["historical_receipt_sha256"]
+    assert studies["previous_successor_sha256"] == sha(deslop_path)
+    studies_records = {record["path"]: record for record in studies["records"]}
+    assert len(studies["records"]) == len(studies_records) == 2
+    assert set(studies_records) == {
+        "docs/reader/usability/RESULTS.json",
+        "tools/legal_gaps/validate_practical_work.py",
+    }
+    for relative, update in studies_records.items():
+        assert update["previous_current_sha256"] == updates[relative]["current_sha256"]
+        assert update["historical_sha256"] == receipt["input_hashes"][relative]
+    updates.update(studies_records)
     for group in ("input_hashes", "evidence_hashes"):
         assert receipt[group], "Empty review coverage"
         for relative, digest in receipt[group].items():

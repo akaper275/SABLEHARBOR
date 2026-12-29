@@ -1,0 +1,31 @@
+{
+  "record_id": "SH-LEGAL-V3-NAVIGATION-SUCCESSOR-2026-12-28",
+  "state": "AUTOMATED_NAVIGATION_REVIEW",
+  "historical_receipt_sha256": "177c3e64fa7dc00df005a42c29d1e1d9192cd31cb2db711dc3e6bbf8be7321e1",
+  "previous_successor_sha256": "6422f54daa6d5393dd86131504e9650d7f7b7d9336f6bafdc70995cf2c86a2f9",
+  "records": [
+    {
+      "path": "docs/reader/usability/RESULTS.json",
+      "historical_revision": "1d86f78944c95d3fdde72c4dcc31cd9b50c2ada9",
+      "historical_sha256": "db7f50a06446ebcef37c850092a4055bd699e9c969a367df9c0ba58d70116932",
+      "previous_current_sha256": "2c5bfc70d80b7e5e2e2f80aa4bf63d60f05843b29e6ca416ca66c6401249094a",
+      "current_sha256": "5e9d8171be636ae7969306f98026b476b080bd669b0b2ce6020a2b3483f4b2d5",
+      "scope": "Refresh README.md input hash after adding opt-in research study links while preserving all six reader routes."
+    },
+    {
+      "path": "tools/legal_gaps/validate_practical_work.py",
+      "historical_revision": "1d86f78944c95d3fdde72c4dcc31cd9b50c2ada9",
+      "historical_sha256": "9d8682a15cc655ae7ed124ff459d769a0547270f17d1316eb886e40fbb363861",
+      "previous_current_sha256": "eb6624c8547cd2e4ac794dadb83ce5a00f26abbe0757b6a1306b77e53ea477ee",
+      "current_sha256": "8ed8d26368395092fb90cb29acafc3f198c3cbab86593648cd95cdcd8ce76661",
+      "scope": "Chain NAVIGATION_SUCCESSOR_2026-12-28.json for opt-in research study links in README.md."
+    }
+  ],
+  "verification": {
+    "complete_document_routes": 6,
+    "method": "Replayed all six reader routes and verified promised PDF text and workbook sheets after reconciling README.md with main.",
+    "limits": "This automated check covers navigation only. The original legal design review and pending owner acceptance remain unchanged."
+  },
+  "reviewed_on": "2026-12-28",
+  "scope": "Automated navigation receipt only: opt-in research study links in README.md update README-derived route hashes. Earlier manual legal design review and pending owner acceptance remain unchanged."
+}
