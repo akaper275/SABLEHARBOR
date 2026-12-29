@@ -10,8 +10,8 @@ This list helps maintainers check which source documents have formatted companio
 | HISTORICAL_COUNTERPART_UNRESOLVED | 57 |
 | NAVIGATION_ALIAS_NO_PUBLICATION | 3 |
 | READER_MAINTENANCE_NO_LETTERHEAD | 76 |
-| READER_OR_MAINTENANCE_PAGE | 246 |
-| UNRESOLVED_DOCUMENT_COUNTERPART | 209 |
+| READER_OR_MAINTENANCE_PAGE | 247 |
+| UNRESOLVED_DOCUMENT_COUNTERPART | 210 |
 | VERIFIED_ACCEPTED_EVIDENCE_PACKET | 1 |
 | VERIFIED_DOCUMENT_PAIR | 148 |
 | VERIFIED_IDENTICAL_SOURCE_PUBLICATION | 3 |
@@ -54,7 +54,6 @@ Finance records route to [SH-FIN-HUMAN-001](../../finance/evidence/SH-FIN-HUMAN-
 - [Geographic closeout — synthetic edition scope](../../canon/GEOGRAPHIC_SYNTHETIC_SCOPE_DISPOSITION_2026-09-29.md) — Corporate document-format reconciliation
 - [Headquarters exterior visual withdrawn](../../canon/HEADQUARTERS_VISUAL_WITHDRAWAL_2026-09-22.md) — Corporate document-format reconciliation
 - [Klein shop and Fort occupancy continuity](../../canon/KLEIN_FORT_OCCUPANCY_2026-09-13.md) — Corporate document-format reconciliation
-- [SABLE HARBOR — CANONICAL ARCHITECTURE HANDOVER](../../canon/SABLE_HARBOR_CANONICAL_ARCHITECTURE_HANDOVER.md) — Corporate document-format reconciliation
 - [SABLE HARBOR — Recovered office and estate work](../../facilities/history/office-estate-review-2026-09-11/original/START_HERE_Recovery_Status.md) — Corporate document-format reconciliation
 - [SABLE HARBOR — Offices, Facilities, and Locations Handover](../../facilities/history/office-estate-review-2026-09-11/original/context/SABLE_HARBOR_Offices_and_Locations_Handover_2026-09-11.md) — Corporate document-format reconciliation
 - [CODEX HANDOVER — CLOSE OUT SABLE HARBOR HEADCOUNT / CAMPUS / BUILDING / FLOOR-PLAN / ATLAS WORKFLOW](../../facilities/references/sacramento-hq/r01-approved/SABLE_HARBOR_Headcount_Campus_Building_Atlas_Closeout_HANDOVER_2026-09-11.md) — Corporate document-format reconciliation
@@ -83,6 +82,7 @@ Finance records route to [SH-FIN-HUMAN-001](../../finance/evidence/SH-FIN-HUMAN-
 - [Procurement, payables and Treasury](../../finance/evidence/treasury/draft/WORKING_PAPER.md) — SH-FIN-HUMAN-001
 - [Sable Harbor financial reconstruction — Phase 0/1](../../finance/history/corporate-reconstruction-remote-2026-09-03/originals/executable/docs/finance/SABLE_HARBOR_FINANCIAL_RECONSTRUCTION_PHASE_0_1.md) — SH-FIN-HUMAN-001
 - [Sable Harbor financial reconstruction — Phase 0/1](../../finance/history/corporate-reconstruction-remote-2026-09-03/originals/initial/docs/finance/SABLE_HARBOR_FINANCIAL_RECONSTRUCTION_PHASE_0_1.md) — SH-FIN-HUMAN-001
+- [Finance and accounting: human evidence completion handoff](../../handoffs/FINANCE_HUMAN_EVIDENCE_COMPLETION.md) — Corporate document-format reconciliation
 - [Daedalus local-model boundary receipt — September 28, 2026](../../internal/DAEDALUS_MODEL_BOUNDARY_RECEIPT_2026-09-28.md) — Corporate document-format reconciliation
 - [Open Canon and Post-Merge Hygiene Issue Index](../../internal/OPEN_CANON_AND_HYGIENE_ISSUE_INDEX.md) — Corporate document-format reconciliation
 - [Post-Merge Hygiene Status v0.3.1](../../internal/POST_MERGE_HYGIENE_STATUS_v0.3.1.md) — Corporate document-format reconciliation

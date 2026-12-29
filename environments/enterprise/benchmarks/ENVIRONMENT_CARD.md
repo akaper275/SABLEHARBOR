@@ -1,8 +1,8 @@
 # Sable Harbor Enterprise Environment Card
 
-**Package:** `sable-harbor-env` (`environments/enterprise/`)  
-**License:** See `environments/enterprise/LICENSE`  
-**Repository:** https://github.com/akaper275/SABLEHARBOR  
+**Package:** `sable-harbor-env` (`environments/enterprise/`)
+**License:** See `environments/enterprise/LICENSE`
+**Repository:** https://github.com/akaper275/SABLEHARBOR
 **Target release:** v0.6.0 (RLVR & tool-use suite: `snapshot()`/`fork()`, Streamable HTTP MCP, `/v5/batch/*`, `adversarial.py`, `metrics.py`, Docker/Helm)
 
 ---

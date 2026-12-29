@@ -40,9 +40,7 @@ def _validate_value_type(value: Any, schema: dict[str, Any], field: str) -> str 
         return f"Argument '{field}' must be a string"
     if expected == "integer" and (isinstance(value, bool) or not isinstance(value, int)):
         return f"Argument '{field}' must be an integer"
-    if expected == "number" and (
-        isinstance(value, bool) or not isinstance(value, (int, float))
-    ):
+    if expected == "number" and (isinstance(value, bool) or not isinstance(value, (int, float))):
         return f"Argument '{field}' must be a number"
     if expected == "boolean" and not isinstance(value, bool):
         return f"Argument '{field}' must be a boolean"
@@ -178,8 +176,7 @@ class MCPToolSession:
                     },
                 }
             schema_map = {
-                t["function"]["name"]: t["function"]["parameters"]
-                for t in self.env.tool_schemas()
+                t["function"]["name"]: t["function"]["parameters"] for t in self.env.tool_schemas()
             }
             if tool_name in schema_map:
                 err = _validate_tool_arguments(schema_map[tool_name], arguments)

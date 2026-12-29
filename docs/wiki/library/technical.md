@@ -84,6 +84,10 @@ Browse the documents below, grouped by folder. Earlier editions remain available
 - [Release process](../../commercialization/RELEASE_PROCESS.md) — MD
 - [Sable Harbor synthetic enterprise data product](../../commercialization/SABLE_HARBOR_DATA_PRODUCT.md) — MD
 
+## `docs/handoffs`
+
+- [Finance and accounting: human evidence completion handoff](../../handoffs/FINANCE_HUMAN_EVIDENCE_COMPLETION.md) — MD
+
 ## `docs/internal`
 
 - [Alexandria Control public/private scenario boundary](../../internal/ALEXANDRIA_CONTROL_BOUNDARY.md) — MD
@@ -479,6 +483,7 @@ Browse the documents below, grouped by folder. Earlier editions remain available
 ## `environments/enterprise/benchmarks`
 
 - [Learned policies close the period and still lose on output and delayed cash](../../../environments/enterprise/benchmarks/CITABLE_NOTE.md) — MD
+- [Sable Harbor Enterprise Environment Card](../../../environments/enterprise/benchmarks/ENVIRONMENT_CARD.md) — MD
 - [Sable Harbor — public constraint results (v0.6.0 + retained v0.5.0 / v0.3.1 / v0.4.0)](../../../environments/enterprise/benchmarks/RESULTS_TABLE.md) — MD
 - [Capability matrix: measured strengths and remaining gaps](../../../environments/enterprise/benchmarks/capability-matrix.md) — MD
 - [Liquidity and delayed obligation survival](../../../environments/enterprise/benchmarks/liquidity-delayed-obligation.md) — MD

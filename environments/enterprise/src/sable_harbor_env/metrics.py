@@ -107,9 +107,7 @@ class MetricsRegistry:
                 "invalid_tool_calls": dict(self._invalid_tool_calls),
                 "invalid_tool_call_rate": (total_invalid / total_calls) if total_calls > 0 else 0.0,
                 "step_latency_count": dict(self._latency_counts),
-                "step_latency_sum_seconds": {
-                    k: round(v, 8) for k, v in self._latency_sums.items()
-                },
+                "step_latency_sum_seconds": {k: round(v, 8) for k, v in self._latency_sums.items()},
             }
 
     def render_prometheus(self) -> str:
@@ -166,9 +164,7 @@ class MetricsRegistry:
                     f'sable_invalid_tool_call_rate{{domain="{_escape_label(domain)}"}} {rate:.8f}'
                 )
 
-            lines.append(
-                "# HELP sable_step_latency_seconds Step execution latency in seconds."
-            )
+            lines.append("# HELP sable_step_latency_seconds Step execution latency in seconds.")
             lines.append("# TYPE sable_step_latency_seconds histogram")
             for domain in sorted(self._latency_counts):
                 d_label = _escape_label(domain)

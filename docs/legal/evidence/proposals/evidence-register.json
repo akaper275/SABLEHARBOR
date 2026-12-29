@@ -52,11 +52,11 @@
     "proposal_id": "SH-FIN-BILL-PROP-001",
     "version": "0.1.0",
     "status": "UNACCEPTED_REFERENCE_ONLY",
-    "pull_request": "https://github.com/akaper275/SABLEHARBOR/pull/138",
+    "pull_request": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/138",
     "commit": "e4995ba",
     "path": "docs/finance/evidence/billing-proposal/proposal.json",
     "sha256": "23d8d6080ad296468d6b649eda55593d49c33cde0e6b038343ce11e4973e23f8",
-    "url": "https://github.com/akaper275/SABLEHARBOR/blob/e4995ba/docs/finance/evidence/billing-proposal/proposal.json",
+    "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/blob/e4995ba/docs/finance/evidence/billing-proposal/proposal.json",
     "acceptance": {
       "state": "NOT_ACCEPTED",
       "required": "Owner review naming proposal version and SHA-256, with accepted/rejected field IDs; dated repository acceptance record through reviewed PR. Legal/tax unresolved treatments remain explicit unless separately resolved.",

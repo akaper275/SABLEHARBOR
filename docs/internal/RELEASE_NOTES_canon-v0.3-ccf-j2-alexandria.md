@@ -1,9 +1,9 @@
 # Release Notes — canon-v0.3-ccf-j2-alexandria
 
-**Prepared:** September 3, 2026  
-**Repository:** `akaper275/SABLEHARBOR`  
-**PR:** #16 — Establish Sable Harbor Common Controls Framework foundation v0.1  
-**Merge commit:** `9e11161cdaaeec5d5e834068a903c0cabff3377f`  
+**Prepared:** September 3, 2026
+**Repository:** `akaper275/SABLEHARBOR`
+**PR:** #16 — Establish Sable Harbor Common Controls Framework foundation v0.1
+**Merge commit:** `9e11161cdaaeec5d5e834068a903c0cabff3377f`
 **Suggested tag:** `canon-v0.3-ccf-j2-alexandria`
 
 ## Purpose
