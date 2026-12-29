@@ -205,6 +205,16 @@ def validate_temporal_tree(value: object, source: str, cutoff: str = CUTOFF) -> 
         validate_temporal_tree(child, source, cutoff)
 
 
+def _resolve_artifact_path(root: Path, source_name: str) -> Path:
+    candidate = root / source_name
+    prefix = "industrial/source/geography/"
+    if not candidate.is_file() and source_name.startswith(prefix):
+        fallback = root / "geospatial/reference" / source_name.removeprefix(prefix)
+        if fallback.is_file():
+            return fallback
+    return candidate
+
+
 def reviewed_entries(catalog: dict, root: Path = ROOT) -> list[dict]:
     if catalog.get("cutoff") != CUTOFF or catalog.get("version") != VERSION:
         raise ValueError("Unsupported case version/cutoff")
@@ -224,7 +234,7 @@ def reviewed_entries(catalog: dict, root: Path = ROOT) -> list[dict]:
         if source_name in paths:
             raise ValueError(f"Duplicate participant artifact: {source_name}")
         paths.add(source_name)
-        source = root / source_name
+        source = _resolve_artifact_path(root, source_name)
         if source.is_symlink() or not source.is_file():
             raise ValueError(f"Missing or linked participant artifact: {source_name}")
         if not source.resolve().is_relative_to(root.resolve()):
@@ -374,7 +384,7 @@ def build(*, allow_working_tree: bool = False, skip_builders: bool = False) -> d
         for entry in entries:
             target = stage / entry["path"]
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / entry["path"], target)
+            shutil.copyfile(_resolve_artifact_path(ROOT, entry["path"]), target)
             copied.append({**entry, "sha256": digest(target), "bytes": target.stat().st_size})
         database = tabular_database(stage, entries)
         participant_intro = stage / "README.md"

@@ -27,6 +27,15 @@ MOUNTAIN = ZoneInfo("America/Denver")
 UTC = UTC
 
 
+def _geo_file(source_dir: Path, path: str) -> Path:
+    candidate = source_dir / path
+    if not candidate.is_file() and path.startswith("geography/"):
+        fallback = GEO_REF / path.removeprefix("geography/")
+        if fallback.is_file():
+            return fallback
+    return candidate
+
+
 def load(source_dir: Path = SOURCE) -> dict:
     return json.loads((source_dir / "operations.json").read_text())
 
@@ -628,12 +637,13 @@ def validate(data: dict, source_dir: Path = SOURCE) -> dict:
     for name, digest in screen["input_sha256"].items():
         check(
             f"spatial screen input {name}",
-            hashlib.sha256((source_dir / "geography" / name).read_bytes()).hexdigest() == digest,
+            hashlib.sha256(_geo_file(source_dir, f"geography/{name}").read_bytes()).hexdigest()
+            == digest,
         )
     for path, digest in data["geography"]["source_file_sha256"].items():
         check(
             f"pinned geography {path}",
-            hashlib.sha256((source_dir / path).read_bytes()).hexdigest() == digest,
+            hashlib.sha256(_geo_file(source_dir, path).read_bytes()).hexdigest() == digest,
         )
     return {
         "passed": True,
