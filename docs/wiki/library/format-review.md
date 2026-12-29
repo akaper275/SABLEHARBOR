@@ -6,12 +6,12 @@ This list helps maintainers check which source documents have formatted companio
 
 | State | Records |
 |---|---:|
-| COUNTERPART_REVIEW_REQUIRED | 485 |
+| COUNTERPART_REVIEW_REQUIRED | 484 |
 | HISTORICAL_COUNTERPART_UNRESOLVED | 57 |
 | NAVIGATION_ALIAS_NO_PUBLICATION | 3 |
 | READER_MAINTENANCE_NO_LETTERHEAD | 76 |
 | READER_OR_MAINTENANCE_PAGE | 247 |
-| UNRESOLVED_DOCUMENT_COUNTERPART | 210 |
+| UNRESOLVED_DOCUMENT_COUNTERPART | 211 |
 | VERIFIED_ACCEPTED_EVIDENCE_PACKET | 1 |
 | VERIFIED_DOCUMENT_PAIR | 148 |
 | VERIFIED_IDENTICAL_SOURCE_PUBLICATION | 3 |
@@ -56,7 +56,6 @@ Finance records route to [SH-FIN-HUMAN-001](../../finance/evidence/SH-FIN-HUMAN-
 - [Klein shop and Fort occupancy continuity](../../canon/KLEIN_FORT_OCCUPANCY_2026-09-13.md) — Corporate document-format reconciliation
 - [SABLE HARBOR — Recovered office and estate work](../../facilities/history/office-estate-review-2026-09-11/original/START_HERE_Recovery_Status.md) — Corporate document-format reconciliation
 - [SABLE HARBOR — Offices, Facilities, and Locations Handover](../../facilities/history/office-estate-review-2026-09-11/original/context/SABLE_HARBOR_Offices_and_Locations_Handover_2026-09-11.md) — Corporate document-format reconciliation
-- [CODEX HANDOVER — CLOSE OUT SABLE HARBOR HEADCOUNT / CAMPUS / BUILDING / FLOOR-PLAN / ATLAS WORKFLOW](../../facilities/references/sacramento-hq/r01-approved/SABLE_HARBOR_Headcount_Campus_Building_Atlas_Closeout_HANDOVER_2026-09-11.md) — Corporate document-format reconciliation
 - [Overnight run state](../../finance/OVERNIGHT_RUN_STATE.md) — SH-FIN-HUMAN-001
 - [Enterprise platform v0.1 acceptance](../../finance/PLATFORM_ACCEPTANCE_v0.1.md) — SH-FIN-HUMAN-001
 - [Accounting, finance and audit practice](../../finance/READER_EXERCISES.md) — SH-FIN-HUMAN-001

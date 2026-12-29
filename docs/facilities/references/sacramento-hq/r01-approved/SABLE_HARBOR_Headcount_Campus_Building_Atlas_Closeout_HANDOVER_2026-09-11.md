@@ -4,7 +4,7 @@ You are taking ownership of an unfinished SABLE HARBOR repository workline. Your
 
 Do not stop after an inventory, another planning memo, a sample building, an atlas shell, or a status update. Do not tell me the conversation is too long. Use the repository and commits as durable state, commit in coherent increments, and continue until the definition of done below is actually satisfied or a specific external blocker makes completion impossible.
 
-Repository: `https://github.com/akaper275/SABLEHARBOR`
+Repository: `https://github.com/SquirmyWormy275/SABLEHARBOR`
 
 The repository is the canonical source of truth. This prompt carries forward explicit user decisions and execution requirements, but it does not authorize silently contradicting newer accepted canon. If a genuine conflict exists, document both sources and apply the repository's authority rules. Do not import STRATHEX, KYTHEREX, NAILEX, or unrelated-project assumptions.
 
