@@ -730,8 +730,8 @@ class EnterpriseToolEnv:
 
     def _raw_observation(self) -> dict[str, Any]:
         if self.domain == "company":
-            return self.world.observation(self.config.get("role", "controller"))
-        return self.world.observation()
+            return dict(self.world.observation(self.config.get("role", "controller")))
+        return dict(self.world.observation())
 
     def observation(self) -> dict[str, Any]:
         raw = self._raw_observation()
@@ -801,7 +801,7 @@ class EnterpriseToolEnv:
                 for em in [*self.world.evidence_stream, *self.world.operating.emitted_evidence]
             ]
         if self.domain == "sociotechnical":
-            return self.world.list_released_artifacts()
+            return [dict(item) for item in self.world.list_released_artifacts()]
         # company
         obs = self._raw_observation()
         return [
@@ -836,7 +836,7 @@ class EnterpriseToolEnv:
                     return {"ok": True, "artifact": copy.deepcopy(em)}
             return {"ok": False, "error": "artifact not released or unknown"}
         if self.domain == "sociotechnical":
-            return self.world.read_released_artifact(artifact_id)
+            return dict(self.world.read_released_artifact(artifact_id))
         obs = self._raw_observation()
         rec = obs.get("known_records", {}).get(artifact_id)
         if rec is None:
@@ -1192,10 +1192,10 @@ class EnterpriseToolEnv:
                 )
 
             # tpa_examination
-            action_id = self._resolve_tpa_action(name, args)
-            if action_id is None:
+            tpa_action_id = self._resolve_tpa_action(name, args)
+            if tpa_action_id is None:
                 raise ValueError(f"Invalid TPA tool arguments for {name}: {args}")
-            res = self.world.step(action_id)
+            res = self.world.step(tpa_action_id)
             self.step_count += 1
             return self._record_tool(
                 name,

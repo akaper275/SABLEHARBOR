@@ -88,6 +88,29 @@ python_version = "3.11"
 strict = true
 packages = ["sable_harbor"]
 
+[[tool.mypy.overrides]]
+module = ["sable_harbor_env", "sable_harbor_env.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+disallow_untyped_decorators = false
+disallow_subclassing_any = false
+disallow_any_generics = false
+implicit_reexport = true
+check_untyped_defs = true
+warn_return_any = true
+no_implicit_optional = true
+strict_equality = true
+
+# Retained InvoiceReview-v0 bytes; SHA-256 pinned in environments/enterprise/SOURCE_AUDIT.json.
+[[tool.mypy.overrides]]
+module = ["sable_harbor_env.engine"]
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = ["gymnasium", "gymnasium.*", "numpy", "numpy.*", "pettingzoo", "pettingzoo.*", "psycopg", "psycopg.*", "yaml", "yaml.*"]
+ignore_missing_imports = true
+
 # Retained audit histories admit these exact reviewed sources. CI verifies their
 # SHA-256 pins separately; do not rewrite them through automatic style cleanup.
 [tool.ruff.format]

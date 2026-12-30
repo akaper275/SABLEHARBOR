@@ -187,7 +187,7 @@
   "whole_repository_search": {
     "query": "floor.?plan|building|campus|facility|warehouse|working base|colocation|historical.*office",
     "glob": "*.md, *.json, *.csv, *.py; facility workline derivatives excluded",
-    "matched_file_count": 221,
+    "matched_file_count": 216,
     "paths": [
       "README.md",
       "assets/headquarters/CANONICAL_HEADQUARTERS_IMAGE_MANIFEST.md",
@@ -235,10 +235,6 @@
       "docs/finance/WILLOW_KLEIN_FINANCE_AND_CORPORATE_MODEL_2026-09-06.md",
       "docs/finance/WORKLOG.md",
       "docs/governance/ENTERPRISE_SUPPORT_SERVICES_AND_INDEPENDENCE.md",
-      "docs/handoffs/BLACKRIDGE_COMPLETE_ONE_FILE_CODEX_EXECUTION_PACKAGE_v1.1.0.md",
-      "docs/handoffs/industrial_r2/SABLE_HARBOR_ARU_RED_WASH_PALE_SUN_CODEX_HANDOFF_FULL_STATE.md",
-      "docs/handoffs/industrial_r2/source_reconciliation/ARU_BST_RECONCILIATION_REPORT_2026-09-05.md",
-      "docs/handoffs/industrial_r2/source_reconciliation/ARU_BST_RECONCILIATION_REPORT_v1.0.md",
       "docs/internal/COVERAGE_AUDIT_PHASE2.md",
       "docs/internal/chat_canon_ledger_j2_alexandria.json",
       "docs/internal/development/BUSINESS_FINANCE_DELIVERY_2026-09-09.md",
@@ -297,7 +293,6 @@
       "geospatial/BUILD_OUTPUT_EXPECTATIONS.json",
       "geospatial/docs/CARTOGRAPHIC_STANDARD.md",
       "geospatial/docs/DATA_MODEL.md",
-      "geospatial/docs/NEXT_CHAT_HANDOFF.md",
       "geospatial/docs/OPERATING_MODEL_RECONCILIATION_20260906.md",
       "geospatial/docs/PROGRAM_CLOSEOUT_MATRIX.md",
       "geospatial/docs/SITE_SELECTION_EVIDENCE.md",

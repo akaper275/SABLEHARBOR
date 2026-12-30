@@ -49,14 +49,6 @@ if geo_preservation.is_file():
         # Exact prior source bytes are evidence; links retain their dated source
         # context and are not current navigation. Current Geo documents are checked.
         editorial_sources.add(rel)
-ingestion = R / 'docs/handoffs/industrial_r2/repository_ingestion.json'
-if ingestion.is_file():
-    for artifact in json.loads(ingestion.read_text())['entries']:
-        path = R / artifact['repository_path']
-        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != artifact['sha256']:
-            fail(f'ingested handoff checksum drift: {artifact["repository_path"]}')
-        if artifact['classification'] == 'EDITORIAL_HANDOFF_PROVENANCE':
-            editorial_sources.add(artifact['repository_path'])
 # The September 9 organization proposal preserves wording later removed
 # from current company charts. Its exact originals remain dated drafts.
 org_draft_root = 'docs/organization/history/2026-09-09-draft'
@@ -150,7 +142,7 @@ legacy_name_allowed={
 }
 for rel in tracked:
     if not (R/rel).exists(): continue
-    if rel.startswith('docs/handoffs/') or rel in legacy_name_allowed or rel == 'scripts/validate_repository_hygiene.py':
+    if rel in legacy_name_allowed or rel == 'scripts/validate_repository_hygiene.py':
         continue
     if not rel.endswith(('.md','.json','.yml','.yaml','.py','.sql')):
         continue

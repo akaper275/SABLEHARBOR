@@ -8,7 +8,7 @@ The handover also carries the four separately [approved Sacramento R01 source im
 
 ## Exact historical sources
 
-The [historical release](https://github.com/SquirmyWormy275/SABLEHARBOR/releases/tag/facility-workline-staged-history-2026-09-11) holds both original ZIPs. The inner ZIP is also a byte-exact member of the outer ZIP; the separate asset makes direct retrieval easier. Neither ZIP is an ordinary Git object or a current build input.
+The [historical release](https://github.com/akaper275/SABLEHARBOR/releases/tag/facility-workline-staged-history-2026-09-11) holds both original ZIPs. The inner ZIP is also a byte-exact member of the outer ZIP; the separate asset makes direct retrieval easier. Neither ZIP is an ordinary Git object or a current build input.
 
 | Original asset | Bytes | SHA-256 | Contents and role |
 |---|---:|---|---|
@@ -25,4 +25,4 @@ python geospatial/facilities/history/staged-workline-2026-09-11/verify.py /path/
 
 The verifier requires the exact two ZIPs, streams every member, checks their CRC/SHA-256/Git ID, checks both internal manifests and proves that the nested ZIP matches the standalone asset. The archive's site and workforce assumptions remain historical planning context. Current [facility coverage](../../coverage/COVERAGE_MATRIX.md), [population bridge](../../population/BRIDGE.md) and [source program](../../PROGRAM.md) govern use of the corrected plans. Actual occupancy, title, provider contracts, installed capacity and audit performance require their own evidence.
 
-Other Seagate, Download and worktree sources are still being reconciled under [archive issue #202](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/202) and [local-source issue #203](https://github.com/SquirmyWormy275/SABLEHARBOR/issues/203). This historical delivery clears no local path for deletion.
+Other Seagate, Download and worktree sources are still being reconciled under [archive issue #202](https://github.com/akaper275/SABLEHARBOR/issues/202) and [local-source issue #203](https://github.com/akaper275/SABLEHARBOR/issues/203). This historical delivery clears no local path for deletion.

@@ -25,14 +25,6 @@
       "sha256": "2322c1b5bf3692d5593c0eb9d5bd2f302f0dd87ac191470d13498117d80ade87",
       "source_date": "14 September 2026 (declared in source)",
       "stage": "September 14 owner outcome handover; implementation pending in source."
-    },
-    {
-      "bytes": 57388,
-      "file": "codex_company_closeout_handover_2026-09-15.md",
-      "original_download": "SABLE_HARBOR_Codex_Company_Closeout_Handover_2026-09-15.md",
-      "sha256": "e36910cf5df8860365afa0de40ae070672baec5d3943929f5805042a7e76188a",
-      "source_date": "15 September 2026 (declared in source)",
-      "stage": "September 15 execution assignment incorporating owner outcomes."
     }
   ],
   "import_date": "2026-10-23",

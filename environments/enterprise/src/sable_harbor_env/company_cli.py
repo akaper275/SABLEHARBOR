@@ -4,6 +4,7 @@ import argparse
 import json
 import random
 from pathlib import Path
+from typing import Any
 
 from .cli import write
 from .company import COMPANY_VERSION, OPS, TASKS, CompanyEpisode, fork_company, replay_company
@@ -42,6 +43,7 @@ def main(argv=None):
             p.add_argument("--output", required=True)
     args = parser.parse_args(argv)
     try:
+        result: dict[str, Any]
         if args.command == "catalog":
             result = {"version": COMPANY_VERSION, "tasks": TASKS, "actions": OPS}
         elif args.command in ("replay", "fork"):

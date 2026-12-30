@@ -3,7 +3,7 @@
   "base_revision": "8898d2d0310a60bdf0e4753036790c6eda1388cd",
   "queue_path": "docs/wiki/library/format-review.md",
   "queue_sha256": "e766d1123e19d2e990b6eaa2ec66e3f8c7817a67f59098d0d0aeecd7859635b6",
-  "scope": "All 448 counterpart-review rows in the pinned queue; its 131 already verified and 99 existing maintenance records are not reclassified here.",
+  "scope": "All 441 remaining counterpart-review rows from the pinned 448-row queue (7 pruned unpinned handoffs excluded); its 131 already verified and 99 existing maintenance records are not reclassified here.",
   "search_scope": "Every tracked JSON manifest/register and docs/releases Markdown index at base; exact path search and explicit supported adapters. External release bytes were not downloaded by this audit. An unresolved result is not proof that no counterpart exists.",
   "search_inventory": [
     {
@@ -282,8 +282,8 @@
   "counts": {
     "HISTORICAL_COUNTERPART_UNRESOLVED": 57,
     "NAVIGATION_ALIAS_NO_PUBLICATION": 3,
-    "READER_MAINTENANCE_NO_LETTERHEAD": 115,
-    "UNRESOLVED_DOCUMENT_COUNTERPART": 229,
+    "READER_MAINTENANCE_NO_LETTERHEAD": 107,
+    "UNRESOLVED_DOCUMENT_COUNTERPART": 230,
     "VERIFIED_ACCEPTED_EVIDENCE_PACKET": 1,
     "VERIFIED_CHART_PUBLICATION": 40,
     "VERIFIED_IDENTICAL_SOURCE_PUBLICATION": 3
@@ -2215,19 +2215,6 @@
       "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
     },
     {
-      "id": "READ-FMT-3C2F854787DE",
-      "source": "docs/finance/HANDOFF.md",
-      "title": "Handoff",
-      "source_sha256": "3f6e7e485abbb5d4d289e70f69368c2924882e24d527f4fede4d0842ca572a1a",
-      "disposition": "READER_MAINTENANCE_NO_LETTERHEAD",
-      "rationale": "Repository procedure, build/review record or navigation surface; its Markdown is the intended reader/maintainer form under Sources and Formats. This disposition is not an exemption for any linked in-universe record.",
-      "next_action": "Retain Markdown and discovery entry; assess linked corporate records separately.",
-      "manifest_path_matches": [],
-      "direct_publication_links": [],
-      "verified_evidence": [],
-      "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
-    },
-    {
       "id": "READ-FMT-404DD4765F99",
       "source": "docs/finance/INDUSTRIAL_FINANCE_BRIDGE_v1.0.md",
       "title": "Industrial finance bridge",
@@ -2713,81 +2700,16 @@
       "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
     },
     {
-      "id": "READ-FMT-0DAD13B2107E",
-      "source": "docs/handoffs/BLACKRIDGE_COMPLETE_ONE_FILE_CODEX_EXECUTION_PACKAGE_v1.1.0.md",
-      "title": "BLACKRIDGE COMPLETE ONE-FILE CODEX EXECUTION PACKAGE",
-      "source_sha256": "67b7d3e2b643755b738055d652dd68115fb00c7dc5ef8b37a0705a5bf0bab98f",
-      "disposition": "READER_MAINTENANCE_NO_LETTERHEAD",
-      "rationale": "Repository procedure, build/review record or navigation surface; its Markdown is the intended reader/maintainer form under Sources and Formats. This disposition is not an exemption for any linked in-universe record.",
-      "next_action": "Retain Markdown and discovery entry; assess linked corporate records separately.",
-      "manifest_path_matches": [],
-      "direct_publication_links": [],
-      "verified_evidence": [],
-      "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
-    },
-    {
-      "id": "READ-FMT-7FDAA8FF0922",
-      "source": "docs/handoffs/FINANCE_HUMAN_EVIDENCE_COMPLETION.md",
-      "title": "Finance and accounting: human evidence completion handoff",
-      "source_sha256": "3dfdbcc277d69cca6a95011b53260d5475a88a01d1369f0873ab8d8b59536cb8",
-      "disposition": "READER_MAINTENANCE_NO_LETTERHEAD",
-      "rationale": "Repository procedure, build/review record or navigation surface; its Markdown is the intended reader/maintainer form under Sources and Formats. This disposition is not an exemption for any linked in-universe record.",
-      "next_action": "Retain Markdown and discovery entry; assess linked corporate records separately.",
-      "manifest_path_matches": [],
-      "direct_publication_links": [],
-      "verified_evidence": [],
-      "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
-    },
-    {
-      "id": "READ-FMT-394C2FA28EB8",
-      "source": "docs/handoffs/industrial_r2/EXECUTION_AUTHORITY_CORRECTION_R2.md",
-      "title": "R2 Execution-Authority Correction",
-      "source_sha256": "bc707b34463aaac26021c17dc2d6827606812c70d7ac2fdaa548858d8e71b428",
-      "disposition": "READER_MAINTENANCE_NO_LETTERHEAD",
-      "rationale": "Repository procedure, build/review record or navigation surface; its Markdown is the intended reader/maintainer form under Sources and Formats. This disposition is not an exemption for any linked in-universe record.",
-      "next_action": "Retain Markdown and discovery entry; assess linked corporate records separately.",
-      "manifest_path_matches": [],
-      "direct_publication_links": [],
-      "verified_evidence": [],
-      "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
-    },
-    {
-      "id": "READ-FMT-A6C23FD42692",
-      "source": "docs/handoffs/industrial_r2/SABLE_HARBOR_ARU_RED_WASH_PALE_SUN_CODEX_HANDOFF_FULL_STATE.md",
-      "title": "SABLE HARBOR \u2014 FULL-STATE CODEX IMPLEMENTATION HANDOFF",
-      "source_sha256": "6cc8b5093b2060f4a3d1cec44f295656681817c05035087b900979fdaf051751",
-      "disposition": "READER_MAINTENANCE_NO_LETTERHEAD",
-      "rationale": "Repository procedure, build/review record or navigation surface; its Markdown is the intended reader/maintainer form under Sources and Formats. This disposition is not an exemption for any linked in-universe record.",
-      "next_action": "Retain Markdown and discovery entry; assess linked corporate records separately.",
-      "manifest_path_matches": [],
-      "direct_publication_links": [],
-      "verified_evidence": [],
-      "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
-    },
-    {
       "id": "READ-FMT-328B752B33A8",
       "source": "docs/handoffs/industrial_r2/source_reconciliation/ARU_BST_RECONCILIATION_REPORT_2026-09-05.md",
       "title": "ARU / BS&T RECONCILIATION REPORT",
       "source_sha256": "ca4be35149e33ef5b1336ebde2ada7b98fb64ebaa2b434ae5d8a12c6d8d7d677",
-      "disposition": "READER_MAINTENANCE_NO_LETTERHEAD",
-      "rationale": "Repository procedure, build/review record or navigation surface; its Markdown is the intended reader/maintainer form under Sources and Formats. This disposition is not an exemption for any linked in-universe record.",
-      "next_action": "Retain Markdown and discovery entry; assess linked corporate records separately.",
+      "disposition": "UNRESOLVED_DOCUMENT_COUNTERPART",
+      "rationale": "No exact source-to-PDF/XLSX relation was established in the scanned manifests. Related releases and documents do not establish equivalence.",
+      "next_action": "Find an explicit publication source/member mapping or prepare a scoped derivative after its design review.",
       "manifest_path_matches": [
         "geospatial/facilities/population/REGISTER.json"
       ],
-      "direct_publication_links": [],
-      "verified_evidence": [],
-      "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
-    },
-    {
-      "id": "READ-FMT-589A8A683D25",
-      "source": "docs/handoffs/industrial_r2/source_reconciliation/ARU_BST_RECONCILIATION_REPORT_v1.0.md",
-      "title": "ARU / BS&T Reconciliation Report",
-      "source_sha256": "0cf06a619bbf6c6e7113c05d0472c70dd9026cb59344cb3058cef806ebfad89c",
-      "disposition": "READER_MAINTENANCE_NO_LETTERHEAD",
-      "rationale": "Repository procedure, build/review record or navigation surface; its Markdown is the intended reader/maintainer form under Sources and Formats. This disposition is not an exemption for any linked in-universe record.",
-      "next_action": "Retain Markdown and discovery entry; assess linked corporate records separately.",
-      "manifest_path_matches": [],
       "direct_publication_links": [],
       "verified_evidence": [],
       "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
@@ -6366,21 +6288,6 @@
       "source": "geospatial/docs/DEFINITION_OF_DONE.md",
       "title": "Definition of done \u2014 reconciled framework",
       "source_sha256": "f8f0cfa8e7753bfdf8d670c6b49f3bd2ac689329ef0aa561536344cf17612777",
-      "disposition": "READER_MAINTENANCE_NO_LETTERHEAD",
-      "rationale": "Repository procedure, build/review record or navigation surface; its Markdown is the intended reader/maintainer form under Sources and Formats. This disposition is not an exemption for any linked in-universe record.",
-      "next_action": "Retain Markdown and discovery entry; assess linked corporate records separately.",
-      "manifest_path_matches": [
-        "geospatial/history/PRESERVATION_MANIFEST.json"
-      ],
-      "direct_publication_links": [],
-      "verified_evidence": [],
-      "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
-    },
-    {
-      "id": "READ-FMT-22A2963DFCDF",
-      "source": "geospatial/docs/NEXT_CHAT_HANDOFF.md",
-      "title": "Geo continuation after canon reconciliation",
-      "source_sha256": "b0d21d88562ca5aeac4967513075f4e3853749bae9424a5487ce1b017e83537e",
       "disposition": "READER_MAINTENANCE_NO_LETTERHEAD",
       "rationale": "Repository procedure, build/review record or navigation surface; its Markdown is the intended reader/maintainer form under Sources and Formats. This disposition is not an exemption for any linked in-universe record.",
       "next_action": "Retain Markdown and discovery entry; assess linked corporate records separately.",

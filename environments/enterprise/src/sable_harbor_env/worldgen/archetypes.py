@@ -2644,7 +2644,7 @@ def sable_harbor_reference_worldpack() -> WorldPackSpec:
                 joined_year=p.joined_year,
                 tier=_infer_canon_tier(title_str, p.unit_id),
                 bargaining_unit=p.bargaining_unit,  # type: ignore[arg-type]
-                default_circle=p.default_circle.value,  # type: ignore[arg-type]
+                default_circle=p.default_circle.value,
                 supervisor_id=p.supervisor_id,
                 onboarding_cohort=f"canon_{p.joined_year}",
                 persona_tone=p.persona_tone,
@@ -2665,7 +2665,7 @@ def sable_harbor_reference_worldpack() -> WorldPackSpec:
                 WorldSocialEdgeSpec(
                     source_id=u,
                     target_id=v,
-                    layer=edge.layer.value,  # type: ignore[arg-type]
+                    layer=edge.layer.value,
                     weight=float(edge.weight),
                     note=edge.note,
                     scar_axis=edge.scar_axis.value if edge.scar_axis else None,

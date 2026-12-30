@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import copy
 import random
+from typing import Any
 
 from .engine import digest
 from .grading_contract import (
@@ -425,18 +426,22 @@ class WholeCompanyWorld:
         self.status = dict.fromkeys(LINES, OPEN)
         self.internal_due = 0
         self._latent = _facts(self.seed, self.split, self.month, self.edition)
-        self.spending = {"ceiling": 0, "incurred": 0, "remaining": 0}
+        self.spending: dict[str, Any] = {"ceiling": 0, "incurred": 0, "remaining": 0}
         self.workforce = []
         self.permissions = {}
-        self.research = {"attempt": 0, "qualified": False, "disposition": "OPEN"}
-        self.service = {
+        self.research: dict[str, Any] = {"attempt": 0, "qualified": False, "disposition": "OPEN"}
+        self.service: dict[str, Any] = {
             "capacity": 0,
             "used": 0,
             "remaining": 0,
             "backlog": self.incident_backlog,
             "breach": False,
         }
-        self.batch = {"accepted": False, "accept_at": 0, "disposition": "NOT_CAPTURED"}
+        self.batch: dict[str, Any] = {
+            "accepted": False,
+            "accept_at": 0,
+            "disposition": "NOT_CAPTURED",
+        }
         self.review = {}
         self.clearances = {}
 
@@ -611,6 +616,7 @@ class WholeCompanyWorld:
             self.requested = self.tick
             self.flags[op] = True
             return
+        assert self.record is not None
         f = self.record["payload"]
         if op == "budget":
             self.spending = {

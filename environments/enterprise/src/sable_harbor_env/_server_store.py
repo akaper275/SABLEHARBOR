@@ -13,7 +13,7 @@ import json
 import re
 import secrets
 from collections.abc import Callable, Mapping
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict
@@ -114,7 +114,10 @@ class SQLiteEpisodeBackend:
     def fetch_episode(
         self, db: Any, episodes_table: str, episode_id: str
     ) -> Mapping[str, Any] | None:
-        return db.execute(f"SELECT * FROM {episodes_table} WHERE id=?", (episode_id,)).fetchone()
+        return cast(
+            "Mapping[str, Any] | None",
+            db.execute(f"SELECT * FROM {episodes_table} WHERE id=?", (episode_id,)).fetchone(),
+        )
 
     def insert_episode(self, db: Any, episodes_table: str, values: tuple[Any, ...]) -> None:
         placeholders = ",".join("?" for _ in values)
@@ -131,10 +134,13 @@ class SQLiteEpisodeBackend:
     def fetch_request(
         self, db: Any, requests_table: str, episode_id: str, request_id: str
     ) -> Mapping[str, Any] | None:
-        return db.execute(
-            f"SELECT * FROM {requests_table} WHERE episode_id=? AND request_id=?",
-            (episode_id, request_id),
-        ).fetchone()
+        return cast(
+            "Mapping[str, Any] | None",
+            db.execute(
+                f"SELECT * FROM {requests_table} WHERE episode_id=? AND request_id=?",
+                (episode_id, request_id),
+            ).fetchone(),
+        )
 
     def insert_request(
         self,
@@ -169,8 +175,8 @@ class PostgresEpisodeBackend:
     def open_connection(self):
         """Open a psycopg connection (raises ImportError if psycopg is missing)."""
         try:
-            import psycopg  # type: ignore[import-not-found]
-            from psycopg.rows import dict_row  # type: ignore[import-not-found]
+            import psycopg
+            from psycopg.rows import dict_row
         except ImportError as exc:
             raise ImportError(
                 "PostgresEpisodeBackend requires 'psycopg[binary]' to be installed"
@@ -211,7 +217,10 @@ class PostgresEpisodeBackend:
     def fetch_episode(
         self, db: Any, episodes_table: str, episode_id: str
     ) -> Mapping[str, Any] | None:
-        return db.execute(f"SELECT * FROM {episodes_table} WHERE id=%s", (episode_id,)).fetchone()
+        return cast(
+            "Mapping[str, Any] | None",
+            db.execute(f"SELECT * FROM {episodes_table} WHERE id=%s", (episode_id,)).fetchone(),
+        )
 
     def insert_episode(self, db: Any, episodes_table: str, values: tuple[Any, ...]) -> None:
         placeholders = ",".join("%s" for _ in values)
@@ -228,10 +237,13 @@ class PostgresEpisodeBackend:
     def fetch_request(
         self, db: Any, requests_table: str, episode_id: str, request_id: str
     ) -> Mapping[str, Any] | None:
-        return db.execute(
-            f"SELECT * FROM {requests_table} WHERE episode_id=%s AND request_id=%s",
-            (episode_id, request_id),
-        ).fetchone()
+        return cast(
+            "Mapping[str, Any] | None",
+            db.execute(
+                f"SELECT * FROM {requests_table} WHERE episode_id=%s AND request_id=%s",
+                (episode_id, request_id),
+            ).fetchone(),
+        )
 
     def insert_request(
         self,
@@ -363,7 +375,7 @@ class EpisodeStore:
         if prior:
             if prior["body"] != encoded_body:
                 raise HTTPException(409, self.conflict_detail)
-            return json.loads(prior["response"])
+            return cast("dict[str, Any]", json.loads(prior["response"]))
         return None
 
     def commit_step(
@@ -383,7 +395,7 @@ class EpisodeStore:
             db, self.requests_table, episode_id, request_id, encoded_body, json.dumps(result)
         )
         self.put_cache(episode_id, self.head_of(episode, data), episode)
-        return data
+        return cast("dict[str, Any]", data)
 
 
 class RoleEpisodeStore(EpisodeStore):
@@ -473,7 +485,7 @@ class RoleEpisodeStore(EpisodeStore):
         if prior:
             if prior["body"] != encoded_body:
                 raise HTTPException(409, self.conflict_detail)
-            return json.loads(prior["response"])
+            return cast("dict[str, Any]", json.loads(prior["response"]))
         return None
 
     def commit_role_step(
@@ -496,7 +508,7 @@ class RoleEpisodeStore(EpisodeStore):
             (episode_id, role, request_id, encoded_body, json.dumps(result)),
         )
         self.put_cache(episode_id, self.head_of(episode, data), episode)
-        return data
+        return cast("dict[str, Any]", data)
 
     def delete(self, db, episode_id: str) -> None:
         for table in (self.requests_table, self.actors_table):

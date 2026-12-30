@@ -329,7 +329,7 @@ def generate_strategic_scenario(
     body["procedural_meta"]["scenario_sha256"] = digest(
         {"scenario": s, "forks": forks, "integration": body["integration"]}
     )
-    return body
+    return dict(body)
 
 
 # --- Strategic v3 Workforce, ESOP & Political Mosaic Procedural Generator ----
@@ -1463,7 +1463,7 @@ def _build_mosaic_foundation(
         }
     ]
     s["events"] = []
-    return body
+    return dict(body)
 
 
 def _populate_regime_events(

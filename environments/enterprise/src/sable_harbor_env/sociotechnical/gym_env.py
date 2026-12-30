@@ -55,7 +55,7 @@ GYM_ACTION_SPECS: tuple[tuple[str, dict[str, Any]], ...] = (
 class SocioTechnicalGymEnv(gym.Env):
     """Standard Gymnasium wrapper for ``SableHarbor/SocioTechnical-v1``."""
 
-    metadata = {"render_modes": []}
+    metadata: dict[str, Any] = {"render_modes": []}
 
     def __init__(
         self,

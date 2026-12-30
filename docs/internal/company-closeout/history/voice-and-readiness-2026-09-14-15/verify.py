@@ -10,7 +10,7 @@ from pathlib import Path
 def main() -> None:
     root = Path(__file__).resolve().parent
     manifest = json.loads((root / "SOURCE_MANIFEST.json").read_text())
-    assert len(manifest["files"]) == 4
+    assert len(manifest["files"]) == 3
     seen = set()
     for entry in manifest["files"]:
         name = entry["file"]
@@ -19,7 +19,7 @@ def main() -> None:
         data = (root / name).read_bytes()
         assert len(data) == entry["bytes"]
         assert hashlib.sha256(data).hexdigest() == entry["sha256"]
-    print("PASS: four September 14–15 original closeout/voice sources")
+    print("PASS: three September 14–15 original closeout/voice sources")
 
 
 if __name__ == "__main__":

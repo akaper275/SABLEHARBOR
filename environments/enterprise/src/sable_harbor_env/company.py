@@ -383,7 +383,12 @@ class CompanyEpisode:
             self.collection_due = self.tick + s["collection_delay"]
             f["billed"] = True
         elif op == "collect_cash":
-            if not f["billed"] or f["collected"] or self.tick < self.collection_due:
+            if (
+                not f["billed"]
+                or f["collected"]
+                or self.collection_due is None
+                or self.tick < self.collection_due
+            ):
                 raise ValueError("customer cash has not arrived")
             self._post("cash", "receivable", self.balances["receivable"], "customer_remittance")
             f["collected"] = True

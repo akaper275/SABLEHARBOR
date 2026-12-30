@@ -15,7 +15,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-WORLDPACK_SCHEMA_VERSION = "worldpack-mjcf-1"
+WORLDPACK_SCHEMA_VERSION: Literal["worldpack-mjcf-1"] = "worldpack-mjcf-1"
 
 ArchetypeId = Literal[
     "industrial_logistics",
@@ -483,7 +483,7 @@ def load_worldpack(source: str | Path | dict[str, Any]) -> WorldPackSpec:
     suffix = path.suffix.lower()
     if suffix in (".yaml", ".yml"):
         try:
-            import yaml  # type: ignore[import-untyped]
+            import yaml
         except ImportError as exc:
             raise WorldPackError(
                 "YAML WorldPack loading requires PyYAML (`pip install pyyaml`); use JSON instead."

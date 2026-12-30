@@ -72,7 +72,6 @@ Browse the documents below, grouped by folder. Earlier editions remain available
 - [Cradle geographic supersession — implemented September 7](../../../geospatial/docs/CRADLE_GEOGRAPHY_SUPERSESSION_2026-09-06.md) — MD
 - [Data model and authority](../../../geospatial/docs/DATA_MODEL.md) — MD
 - [Definition of done — reconciled framework](../../../geospatial/docs/DEFINITION_OF_DONE.md) — MD
-- [Geographic continuation boundary](../../../geospatial/docs/NEXT_CHAT_HANDOFF.md) — MD
 - [Operating-model reconciliation](../../../geospatial/docs/OPERATING_MODEL_RECONCILIATION_20260906.md) — MD
 - [Geographic program closeout matrix](../../../geospatial/docs/PROGRAM_CLOSEOUT_MATRIX.md) — MD
 - [Provenance and reproducibility](../../../geospatial/docs/PROVENANCE_AND_REPRODUCIBILITY.md) — MD

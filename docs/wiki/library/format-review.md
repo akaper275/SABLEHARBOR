@@ -6,11 +6,11 @@ This list helps maintainers check which source documents have formatted companio
 
 | State | Records |
 |---|---:|
-| COUNTERPART_REVIEW_REQUIRED | 484 |
+| COUNTERPART_REVIEW_REQUIRED | 480 |
 | HISTORICAL_COUNTERPART_UNRESOLVED | 57 |
 | NAVIGATION_ALIAS_NO_PUBLICATION | 3 |
-| READER_MAINTENANCE_NO_LETTERHEAD | 81 |
-| READER_OR_MAINTENANCE_PAGE | 255 |
+| READER_MAINTENANCE_NO_LETTERHEAD | 75 |
+| READER_OR_MAINTENANCE_PAGE | 253 |
 | UNRESOLVED_DOCUMENT_COUNTERPART | 213 |
 | VERIFIED_ACCEPTED_EVIDENCE_PACKET | 1 |
 | VERIFIED_DOCUMENT_PAIR | 148 |
@@ -81,9 +81,6 @@ Finance records route to [SH-FIN-HUMAN-001](../../finance/evidence/SH-FIN-HUMAN-
 - [Procurement, payables and Treasury](../../finance/evidence/treasury/draft/WORKING_PAPER.md) — SH-FIN-HUMAN-001
 - [Sable Harbor financial reconstruction — Phase 0/1](../../finance/history/corporate-reconstruction-remote-2026-09-03/originals/executable/docs/finance/SABLE_HARBOR_FINANCIAL_RECONSTRUCTION_PHASE_0_1.md) — SH-FIN-HUMAN-001
 - [Sable Harbor financial reconstruction — Phase 0/1](../../finance/history/corporate-reconstruction-remote-2026-09-03/originals/initial/docs/finance/SABLE_HARBOR_FINANCIAL_RECONSTRUCTION_PHASE_0_1.md) — SH-FIN-HUMAN-001
-- [Finance and accounting: human evidence completion handoff](../../handoffs/FINANCE_HUMAN_EVIDENCE_COMPLETION.md) — Corporate document-format reconciliation
-- [ARU / Red Wash / Pale Sun handoff R1 — historical predecessor](../../handoffs/industrial_r1/INDEX.md) — Corporate document-format reconciliation
-- [SABLE HARBOR — FULL-STATE CODEX IMPLEMENTATION HANDOFF](../../handoffs/industrial_r1/SABLE_HARBOR_ARU_RED_WASH_PALE_SUN_CODEX_HANDOFF_FULL_STATE.md) — Corporate document-format reconciliation
 - [Daedalus local-model boundary receipt — September 28, 2026](../../internal/DAEDALUS_MODEL_BOUNDARY_RECEIPT_2026-09-28.md) — Corporate document-format reconciliation
 - [Open Canon and Post-Merge Hygiene Issue Index](../../internal/OPEN_CANON_AND_HYGIENE_ISSUE_INDEX.md) — Corporate document-format reconciliation
 - [Post-Merge Hygiene Status v0.3.1](../../internal/POST_MERGE_HYGIENE_STATUS_v0.3.1.md) — Corporate document-format reconciliation
@@ -112,7 +109,6 @@ Finance records route to [SH-FIN-HUMAN-001](../../finance/evidence/SH-FIN-HUMAN-
 - [Selected payroll-release IAM-007 case view](../../internal/company-closeout/daedalus-rehearsal-2026-09-29/SELECTED_IAM_CASE.md) — Corporate document-format reconciliation
 - [Committed portal runtime review — 2026-09-22](../../internal/company-closeout/evidence/newruntime/5344bf76/REVIEW.md) — Corporate document-format reconciliation
 - [Rail source-consumer and geometry-only sensitivity receipt](../../internal/company-closeout/evidence/rail-source-consumer-2026-09-29/remote-branch-README.original.md) — Corporate document-format reconciliation
-- [SABLE HARBOR — Codex company closeout execution handover](../../internal/company-closeout/history/voice-and-readiness-2026-09-14-15/codex_company_closeout_handover_2026-09-15.md) — Corporate document-format reconciliation
 - [SABLE HARBOR — company readiness and closeout review](../../internal/company-closeout/history/voice-and-readiness-2026-09-14-15/company_readiness_closeout_2026-09-14.md) — Corporate document-format reconciliation
 - [SABLE HARBOR — three-decision voice-session handover](../../internal/company-closeout/history/voice-and-readiness-2026-09-14-15/three_decisions_voice_handover_2026-09-15.md) — Corporate document-format reconciliation
 - [SABLE HARBOR — Three Decisions: Voice Outcomes and Return Handover](../../internal/company-closeout/history/voice-and-readiness-2026-09-14-15/three_decisions_voice_outcomes_2026-09-14.md) — Corporate document-format reconciliation
@@ -471,9 +467,9 @@ Finance records route to [SH-FIN-HUMAN-001](../../finance/evidence/SH-FIN-HUMAN-
 - [PR119 implementation disposition](../../../enterprise/runtime/DISPOSITION.md) — Corporate document-format reconciliation
 - [Service operating-model comparison](../../../enterprise/services/history/operating-model-2026-09-10/original/REPORT.md) — Corporate document-format reconciliation
 - [Klein shop and Fort continuity — proposed decision](../../../geospatial/chronology/CONTINUITY_PROPOSAL.md) — Corporate document-format reconciliation
-- [Geographic continuation boundary](../../../geospatial/docs/NEXT_CHAT_HANDOFF.md) — Corporate document-format reconciliation
 - [Geographic program closeout matrix](../../../geospatial/docs/PROGRAM_CLOSEOUT_MATRIX.md) — Corporate document-format reconciliation
 - [Time, ownership and operating state](../../../geospatial/docs/TEMPORAL_MODEL.md) — Corporate document-format reconciliation
+- [Facility planning and atlas closeout — R02 / v0.2.0 / September 11, 2026](../../../geospatial/facilities/CLOSEOUT_2026-09-11.md) — Corporate document-format reconciliation
 - [Headcount, occupancy and space program](../../../geospatial/facilities/PROGRAM.md) — Corporate document-format reconciliation
 - [Facility coverage matrix](../../../geospatial/facilities/coverage/COVERAGE_MATRIX.md) — Corporate document-format reconciliation
 - [Headcount, occupancy and space bridge](../../../geospatial/facilities/population/BRIDGE.md) — Corporate document-format reconciliation

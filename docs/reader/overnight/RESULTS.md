@@ -1,6 +1,6 @@
 # Overnight accounting, legal and reader delivery
 
-Source implementation: [PR #142](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/142). Its merge record establishes accepted repository delivery. New designs remain on `review/overnight-human-evidence-2026-09-12` for exact-file review; source integration does not approve them. The owner started this run with “ok. let er rip”.
+Source implementation: [PR #142](https://github.com/akaper275/SABLEHARBOR/pull/142). Its merge record establishes accepted repository delivery. New designs remain on `review/overnight-human-evidence-2026-09-12` for exact-file review; source integration does not approve them. The owner started this run with “ok. let er rip”.
 
 ## Sources and scope
 

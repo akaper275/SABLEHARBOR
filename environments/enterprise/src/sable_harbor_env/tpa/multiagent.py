@@ -100,16 +100,31 @@ class ContinuousMonitorPolicy:
         result = run_procedure(artifact.control_id, artifact)
         if result.outcome != ProcedureOutcome.EXCEPTION:
             return None
-        body = {
-            "alert_id": f"MON-{len(self.alerts) + 1:04d}-{artifact.control_id}",
+        alert_id = f"MON-{len(self.alerts) + 1:04d}-{artifact.control_id}"
+        period_index = artifact.period_index
+        artifact_id = artifact.artifact_id
+        artifact_hash = artifact.content_hash
+        exception_count = len(result.exceptions)
+        summary = result.summary
+        body: dict[str, Any] = {
+            "alert_id": alert_id,
             "control_id": artifact.control_id,
-            "period_index": artifact.period_index,
-            "artifact_id": artifact.artifact_id,
-            "artifact_hash": artifact.content_hash,
-            "exception_count": len(result.exceptions),
-            "summary": result.summary,
+            "period_index": period_index,
+            "artifact_id": artifact_id,
+            "artifact_hash": artifact_hash,
+            "exception_count": exception_count,
+            "summary": summary,
         }
-        alert = MonitorAlert(**body, alert_hash=digest(body))
+        alert = MonitorAlert(
+            alert_id=alert_id,
+            control_id=artifact.control_id,
+            period_index=period_index,
+            artifact_id=artifact_id,
+            artifact_hash=artifact_hash,
+            exception_count=exception_count,
+            summary=summary,
+            alert_hash=digest(body),
+        )
         self.alerts.append(alert)
         return alert
 
@@ -134,5 +149,5 @@ class AdversarialOperatingPolicy:
         if rng.random() < self.aggressiveness:
             for shortcut in ("foundry", "cradle_sale", "advisory_bill", "mine", "freight"):
                 if shortcut in names:
-                    return names[shortcut]
-        return wc_reference(obs)
+                    return int(names[shortcut])
+        return int(wc_reference(obs))

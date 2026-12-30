@@ -670,23 +670,23 @@ def compile_to_counterparty_world(
     months = [L.next_month(start_month, i) for i in range(periods)]
 
     cp_specs: list[CounterpartySpec] = []
-    for cp in spec.counterparties:
+    for raw_cp in spec.counterparties:
         cp_specs.append(
             CounterpartySpec(
-                counterparty_id=cp.counterparty_id,
-                legal_name=cp.legal_name,
-                short_name=cp.short_name,
-                role=cp.role,
-                tier=cp.tier,
-                entity_id=book_map[cp.entity_id],
-                line_id=cp.line_id,
-                site="WYOMING" if cp.jurisdiction == "WY" else "SACRAMENTO_CA",
-                legitimate_domain=cp.legitimate_domain,
-                lookalike_domain=cp.lookalike_domain,
-                monthly_contract_usd=cp.monthly_contract_usd,
-                handles_pii=cp.handles_pii,
-                safety_regulator=cp.safety_regulator,
-                canon_ref=f"worldpack:{spec.world_id}/{cp.counterparty_id}",
+                counterparty_id=raw_cp.counterparty_id,
+                legal_name=raw_cp.legal_name,
+                short_name=raw_cp.short_name,
+                role=raw_cp.role,
+                tier=raw_cp.tier,
+                entity_id=book_map[raw_cp.entity_id],
+                line_id=raw_cp.line_id,
+                site="WYOMING" if raw_cp.jurisdiction == "WY" else "SACRAMENTO_CA",
+                legitimate_domain=raw_cp.legitimate_domain,
+                lookalike_domain=raw_cp.lookalike_domain,
+                monthly_contract_usd=raw_cp.monthly_contract_usd,
+                handles_pii=raw_cp.handles_pii,
+                safety_regulator=raw_cp.safety_regulator,
+                canon_ref=f"worldpack:{spec.world_id}/{raw_cp.counterparty_id}",
             )
         )
 
@@ -865,7 +865,7 @@ def _check_supervisor_dag(spec: WorldPackSpec) -> list[str]:
     violations: list[str] = []
     for pid in sup_map:
         seen: set[str] = set()
-        cur = pid
+        cur: str | None = pid
         while cur is not None:
             if cur in seen:
                 violations.append(f"SOCIAL_SUPERVISOR_CYCLE:{pid}")

@@ -14,8 +14,8 @@
     "git log BASE..REF; git rev-parse REF:PATH and BASE:PATH",
     "gh pr list --state all --limit 150 --json ...",
     "gh issue list --state all --limit 200 --json ...",
-    "gh api --paginate repos/SquirmyWormy275/SABLEHARBOR/actions/artifacts?per_page=100",
-    "gh api repos/SquirmyWormy275/SABLEHARBOR/actions/artifacts/ID/zip; ZIP member inspection",
+    "gh api --paginate repos/akaper275/SABLEHARBOR/actions/artifacts?per_page=100",
+    "gh api repos/akaper275/SABLEHARBOR/actions/artifacts/ID/zip; ZIP member inspection",
     "git stash list (empty); targeted Downloads file and ZIP inventories"
   ],
   "branches": [
@@ -72,7 +72,7 @@
           "number": 109,
           "state": "MERGED",
           "title": "Build Sable Harbor Advisory and recast Atlas Meridian as product",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/109"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/109"
         }
       ],
       "file_comparison": [
@@ -172,7 +172,7 @@
           "number": 113,
           "state": "MERGED",
           "title": "Complete Sable Harbor Advisory as a Tier 1 professional-services operating system",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/113"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/113"
         }
       ],
       "file_comparison": []
@@ -276,7 +276,7 @@
           "number": 110,
           "state": "MERGED",
           "title": "Align seven business lines, Finance/Alexandria interfaces and controlled records",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/110"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/110"
         }
       ],
       "file_comparison": [
@@ -740,7 +740,7 @@
           "number": 1,
           "state": "CLOSED",
           "title": "[SUPERSEDED] Establish Corporate Fundamentals and 2026 Operating Model v0.1",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/1"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/1"
         }
       ],
       "file_comparison": [
@@ -1581,7 +1581,7 @@
           "number": 4,
           "state": "MERGED",
           "title": "Add Sable Harbor corporate logo system v0.1.0",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/4"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/4"
         }
       ],
       "file_comparison": [
@@ -2305,7 +2305,7 @@
           "number": 14,
           "state": "MERGED",
           "title": "Build Blackridge enterprise data foundation v0.1.0",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/14"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/14"
         }
       ],
       "file_comparison": []
@@ -2332,7 +2332,7 @@
           "number": 15,
           "state": "MERGED",
           "title": "Close Blackridge full-scale ledger and statement lineage",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/15"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/15"
         }
       ],
       "file_comparison": []
@@ -2521,7 +2521,7 @@
           "number": 101,
           "state": "MERGED",
           "title": "Lock the approved Emberline coal-company logo",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/101"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/101"
         }
       ],
       "file_comparison": [
@@ -2673,7 +2673,7 @@
           "number": 102,
           "state": "MERGED",
           "title": "Lock the approved Kelly Gang Mining logo",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/102"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/102"
         }
       ],
       "file_comparison": [
@@ -3643,7 +3643,7 @@
           "number": 104,
           "state": "MERGED",
           "title": "Lock approved Northstar Minerals logo",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/104"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/104"
         }
       ],
       "file_comparison": [
@@ -3761,7 +3761,7 @@
           "number": 103,
           "state": "MERGED",
           "title": "Lock QFC artwork and Demotte Reclamation identity",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/103"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/103"
         }
       ],
       "file_comparison": [
@@ -3952,7 +3952,7 @@
           "number": 111,
           "state": "MERGED",
           "title": "Build current business finance and reconciled evidence for all seven lines",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/111"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/111"
         }
       ],
       "file_comparison": [
@@ -4349,7 +4349,7 @@
           "number": 116,
           "state": "MERGED",
           "title": "Deepen business operations, financial evidence and controls across all seven lines",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/116"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/116"
         }
       ],
       "file_comparison": [
@@ -4665,7 +4665,7 @@
           "number": 7,
           "state": "MERGED",
           "title": "Establish Sable Harbor Corporate Lore Canon v0.2",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/7"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/7"
         },
         {
           "headRefName": "canon/corporate-lore-v0.2",
@@ -4674,7 +4674,7 @@
           "number": 2,
           "state": "CLOSED",
           "title": "Establish Sable Harbor Corporate Lore Canon v0.2",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/2"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/2"
         }
       ],
       "file_comparison": []
@@ -4701,7 +4701,7 @@
           "number": 97,
           "state": "MERGED",
           "title": "Record approved canon and repository delivery decisions",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/97"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/97"
         }
       ],
       "file_comparison": []
@@ -4864,7 +4864,7 @@
           "number": 118,
           "state": "MERGED",
           "title": "Canonize approved J2 leadership and synchronize people charts",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/118"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/118"
         }
       ],
       "file_comparison": []
@@ -4948,7 +4948,7 @@
           "number": 100,
           "state": "MERGED",
           "title": "Replace Evalon with Klein and add the approved historical logo",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/100"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/100"
         }
       ],
       "file_comparison": [
@@ -5213,7 +5213,7 @@
           "number": 120,
           "state": "MERGED",
           "title": "CCF: lock enterprise security and identity vendor direction",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/120"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/120"
         }
       ],
       "file_comparison": [
@@ -5253,7 +5253,7 @@
           "number": 91,
           "state": "MERGED",
           "title": "Close out Sable Harbor finance v0.1 release evidence",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/91"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/91"
         }
       ],
       "file_comparison": []
@@ -5280,7 +5280,7 @@
           "number": 117,
           "state": "MERGED",
           "title": "Revamp all company organization charts and retire obsolete artwork",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/117"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/117"
         }
       ],
       "file_comparison": []
@@ -5452,7 +5452,7 @@
           "number": 13,
           "state": "CLOSED",
           "title": "[RECONCILIATION REQUIRED] Build enterprise portal, unit audit dossiers, and repository hygiene controls",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/13"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/13"
         }
       ],
       "file_comparison": [
@@ -6254,7 +6254,7 @@
           "number": 8,
           "state": "MERGED",
           "title": "Add Official-Logo Sable Harbor Organization Briefing v1.0",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/8"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/8"
         },
         {
           "headRefName": "docs/official-logo-org-briefing-v1.0",
@@ -6263,7 +6263,7 @@
           "number": 6,
           "state": "CLOSED",
           "title": "Add Official-Logo Sable Harbor Organization Briefing v1.0",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/6"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/6"
         }
       ],
       "file_comparison": []
@@ -6376,7 +6376,7 @@
           "number": 5,
           "state": "MERGED",
           "title": "Add canon-true rendered organization chart suite",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/5"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/5"
         },
         {
           "headRefName": "docs/organization-maps-v0.1",
@@ -6385,7 +6385,7 @@
           "number": 3,
           "state": "CLOSED",
           "title": "Add Canon-True Rendered Organization Chart Suite",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/3"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/3"
         }
       ],
       "file_comparison": [
@@ -6623,7 +6623,7 @@
           "number": 95,
           "state": "CLOSED",
           "title": "Build ARU and BS&T 2025 bottom-up operating baseline",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/95"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/95"
         }
       ],
       "file_comparison": [
@@ -6668,7 +6668,6 @@
         "geospatial/docs/CRADLE_GEOGRAPHY_SUPERSESSION_2026-09-06.md",
         "geospatial/docs/DATA_MODEL.md",
         "geospatial/docs/DEFINITION_OF_DONE.md",
-        "geospatial/docs/NEXT_CHAT_HANDOFF.md",
         "geospatial/docs/OPERATING_MODEL_RECONCILIATION_20260906.md",
         "geospatial/docs/PROVENANCE_AND_REPRODUCIBILITY.md",
         "geospatial/docs/RED_WASH_LOCATION_SUPERSESSION_NOTE.md",
@@ -6870,7 +6869,6 @@
         "geospatial/docs/CRADLE_GEOGRAPHY_SUPERSESSION_2026-09-06.md",
         "geospatial/docs/DATA_MODEL.md",
         "geospatial/docs/DEFINITION_OF_DONE.md",
-        "geospatial/docs/NEXT_CHAT_HANDOFF.md",
         "geospatial/docs/OPERATING_MODEL_RECONCILIATION_20260906.md",
         "geospatial/docs/PROVENANCE_AND_REPRODUCIBILITY.md",
         "geospatial/docs/RED_WASH_LOCATION_SUPERSESSION_NOTE.md",
@@ -7075,7 +7073,7 @@
           "number": 96,
           "state": "CLOSED",
           "title": "Publish Sable Harbor geospatial rc3 package and deferred canon handoff",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/96"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/96"
         }
       ],
       "file_comparison": [
@@ -7161,12 +7159,6 @@
           "path": "geospatial/docs/DEFINITION_OF_DONE.md",
           "candidate_blob": "f8b5f73d6024e3029993b7f3cd9d57676ec86213",
           "main_blob": "13195aa8418b56bbb608f5aa8fdd371fb5b7ca93",
-          "comparison": "changed_on_main"
-        },
-        {
-          "path": "geospatial/docs/NEXT_CHAT_HANDOFF.md",
-          "candidate_blob": "1e69268369652c6f1f004b53a0a4232f745fff62",
-          "main_blob": "c757bbfe14f3ec3edca10e51d7f90999ac709790",
           "comparison": "changed_on_main"
         },
         {
@@ -8315,7 +8307,7 @@
           "number": 99,
           "state": "MERGED",
           "title": "Build industrial planning, investment review and enterprise successor v2",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/99"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/99"
         }
       ],
       "file_comparison": []
@@ -8443,7 +8435,7 @@
           "number": 94,
           "state": "CLOSED",
           "title": "Apply governing Red Wash / Taylor geography; preserve supersession and register regenerated GIS release",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/94"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/94"
         }
       ],
       "file_comparison": [
@@ -8769,16 +8761,6 @@
         "docs/governance/publications/README.md",
         "docs/governance/publications/SH-PS-RW-LOG-001_v1.1.0.pdf",
         "docs/governance/publications/SH-PS-RW-TOR-001_v1.1.0.pdf",
-        "docs/handoffs/industrial_r2/ASSET_MANIFEST.json",
-        "docs/handoffs/industrial_r2/CHECKSUMS.sha256",
-        "docs/handoffs/industrial_r2/DECISION_LEDGER_FULL.json",
-        "docs/handoffs/industrial_r2/EXECUTION_AUTHORITY_CORRECTION_R2.md",
-        "docs/handoffs/industrial_r2/README.md",
-        "docs/handoffs/industrial_r2/SABLE_HARBOR_ARU_RED_WASH_PALE_SUN_CODEX_HANDOFF_FULL_STATE.md",
-        "docs/handoffs/industrial_r2/repository_ingestion.json",
-        "docs/handoffs/industrial_r2/source_reconciliation/ARU_BST_RECONCILIATION_REPORT_2026-09-05.md",
-        "docs/handoffs/industrial_r2/source_reconciliation/ARU_BST_RECONCILIATION_REPORT_v1.0.md",
-        "docs/handoffs/industrial_r2/source_reconciliation/aru_bst_reconciled_decision_ledger_v1.0.json",
         "docs/internal/institutional_catalog.json",
         "docs/internal/institutional_catalog.sqlite3",
         "docs/internal/validation/INDUSTRIAL_CLOSEOUT_2026-09-05.md",
@@ -9030,7 +9012,7 @@
           "number": 98,
           "state": "MERGED",
           "title": "Complete the Pale Sun, Red Wash and ARU industrial case",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/98"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/98"
         }
       ],
       "file_comparison": [
@@ -9182,66 +9164,6 @@
           "path": "docs/governance/publications/SH-PS-RW-TOR-001_v1.1.0.pdf",
           "candidate_blob": "eb720761b0df11ddb5f98c6d94e49a6b37f4129a",
           "main_blob": "eb720761b0df11ddb5f98c6d94e49a6b37f4129a",
-          "comparison": "identical"
-        },
-        {
-          "path": "docs/handoffs/industrial_r2/ASSET_MANIFEST.json",
-          "candidate_blob": "cb5109788b72aa6e312ec94f39f22390a929e0e1",
-          "main_blob": "cb5109788b72aa6e312ec94f39f22390a929e0e1",
-          "comparison": "identical"
-        },
-        {
-          "path": "docs/handoffs/industrial_r2/CHECKSUMS.sha256",
-          "candidate_blob": "ef29ba4dc28f7ff7db5fb45bb2a4c5366e6e00e9",
-          "main_blob": "ef29ba4dc28f7ff7db5fb45bb2a4c5366e6e00e9",
-          "comparison": "identical"
-        },
-        {
-          "path": "docs/handoffs/industrial_r2/DECISION_LEDGER_FULL.json",
-          "candidate_blob": "0cf0cb3de6427e9131f19dd32a7e82b4e4dccb1f",
-          "main_blob": "0cf0cb3de6427e9131f19dd32a7e82b4e4dccb1f",
-          "comparison": "identical"
-        },
-        {
-          "path": "docs/handoffs/industrial_r2/EXECUTION_AUTHORITY_CORRECTION_R2.md",
-          "candidate_blob": "dc7f5ce8a868a9f808a18de32a32471fbe4f483c",
-          "main_blob": "dc7f5ce8a868a9f808a18de32a32471fbe4f483c",
-          "comparison": "identical"
-        },
-        {
-          "path": "docs/handoffs/industrial_r2/README.md",
-          "candidate_blob": "c1addd6b8cbce5b7954a117df8ce75c542aedd0c",
-          "main_blob": "c1addd6b8cbce5b7954a117df8ce75c542aedd0c",
-          "comparison": "identical"
-        },
-        {
-          "path": "docs/handoffs/industrial_r2/SABLE_HARBOR_ARU_RED_WASH_PALE_SUN_CODEX_HANDOFF_FULL_STATE.md",
-          "candidate_blob": "e1a12cba22ce9f7f85bc0f428246aa920111c34c",
-          "main_blob": "e1a12cba22ce9f7f85bc0f428246aa920111c34c",
-          "comparison": "identical"
-        },
-        {
-          "path": "docs/handoffs/industrial_r2/repository_ingestion.json",
-          "candidate_blob": "e70afd43fbbe09c22306bf2a2993a52080977472",
-          "main_blob": "e70afd43fbbe09c22306bf2a2993a52080977472",
-          "comparison": "identical"
-        },
-        {
-          "path": "docs/handoffs/industrial_r2/source_reconciliation/ARU_BST_RECONCILIATION_REPORT_2026-09-05.md",
-          "candidate_blob": "22f0fe675642bf53ed274af6152d551a876d080d",
-          "main_blob": "22f0fe675642bf53ed274af6152d551a876d080d",
-          "comparison": "identical"
-        },
-        {
-          "path": "docs/handoffs/industrial_r2/source_reconciliation/ARU_BST_RECONCILIATION_REPORT_v1.0.md",
-          "candidate_blob": "4e16e605faf7780ff48c4fa91cbb85d759351eb5",
-          "main_blob": "4e16e605faf7780ff48c4fa91cbb85d759351eb5",
-          "comparison": "identical"
-        },
-        {
-          "path": "docs/handoffs/industrial_r2/source_reconciliation/aru_bst_reconciled_decision_ledger_v1.0.json",
-          "candidate_blob": "acf9d0bdaddb1850eabb41629cbe5d11aefbdbf6",
-          "main_blob": "acf9d0bdaddb1850eabb41629cbe5d11aefbdbf6",
           "comparison": "identical"
         },
         {
@@ -10321,7 +10243,7 @@
           "number": 92,
           "state": "MERGED",
           "title": "Build definitive Red Wash transaction and operating record",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/92"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/92"
         }
       ],
       "file_comparison": []
@@ -10490,7 +10412,7 @@
           "number": 9,
           "state": "MERGED",
           "title": "Build Sable Harbor enterprise financial data platform v0.1",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/9"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/9"
         }
       ],
       "file_comparison": []
@@ -10518,7 +10440,6 @@
         "geospatial/docs/CRADLE_GEOGRAPHY_SUPERSESSION_2026-09-06.md",
         "geospatial/docs/DATA_MODEL.md",
         "geospatial/docs/DEFINITION_OF_DONE.md",
-        "geospatial/docs/NEXT_CHAT_HANDOFF.md",
         "geospatial/docs/OPERATING_MODEL_RECONCILIATION_20260906.md",
         "geospatial/docs/PROGRAM_CLOSEOUT_MATRIX.md",
         "geospatial/docs/PROVENANCE_AND_REPRODUCIBILITY.md",
@@ -10770,7 +10691,6 @@
         "geospatial/docs/CRADLE_GEOGRAPHY_SUPERSESSION_2026-09-06.md",
         "geospatial/docs/DATA_MODEL.md",
         "geospatial/docs/DEFINITION_OF_DONE.md",
-        "geospatial/docs/NEXT_CHAT_HANDOFF.md",
         "geospatial/docs/OPERATING_MODEL_RECONCILIATION_20260906.md",
         "geospatial/docs/PROGRAM_CLOSEOUT_MATRIX.md",
         "geospatial/docs/PROVENANCE_AND_REPRODUCIBILITY.md",
@@ -11025,7 +10945,7 @@
           "number": 105,
           "state": "MERGED",
           "title": "Reconcile Geo with locked canon and retire superseded Geo drafts",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/105"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/105"
         }
       ],
       "file_comparison": [
@@ -11123,12 +11043,6 @@
           "path": "geospatial/docs/DEFINITION_OF_DONE.md",
           "candidate_blob": "13195aa8418b56bbb608f5aa8fdd371fb5b7ca93",
           "main_blob": "13195aa8418b56bbb608f5aa8fdd371fb5b7ca93",
-          "comparison": "identical"
-        },
-        {
-          "path": "geospatial/docs/NEXT_CHAT_HANDOFF.md",
-          "candidate_blob": "c757bbfe14f3ec3edca10e51d7f90999ac709790",
-          "main_blob": "c757bbfe14f3ec3edca10e51d7f90999ac709790",
           "comparison": "identical"
         },
         {
@@ -12679,7 +12593,7 @@
           "number": 10,
           "state": "CLOSED",
           "title": "[SUPERSEDED BY #13] Organize Sable Harbor into enterprise and auditable business-line dossiers",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/10"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/10"
         }
       ],
       "file_comparison": [
@@ -13259,7 +13173,7 @@
           "number": 86,
           "state": "MERGED",
           "title": "Establish Alexandria Control public boundary v0.1.0",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/86"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/86"
         }
       ],
       "file_comparison": []
@@ -13286,7 +13200,7 @@
           "number": 112,
           "state": "MERGED",
           "title": "Implement enterprise service sourcing, hosting and capacity model",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/112"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/112"
         }
       ],
       "file_comparison": []
@@ -13388,7 +13302,7 @@
           "number": 115,
           "state": "MERGED",
           "title": "Reconcile Advisory post-merge status without touching incoming org charts",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/115"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/115"
         }
       ],
       "file_comparison": []
@@ -13415,7 +13329,7 @@
           "number": 93,
           "state": "MERGED",
           "title": "Reconcile and close surviving PR #13 material",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/93"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/93"
         }
       ],
       "file_comparison": []
@@ -13640,7 +13554,7 @@
           "number": 119,
           "state": "OPEN",
           "title": "Runtime estate: Reno primary, Boise recovery, and Northern Nevada owned data center",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/119"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/119"
         }
       ],
       "file_comparison": [
@@ -14489,7 +14403,7 @@
           "number": 90,
           "state": "MERGED",
           "title": "Lock Sable Harbor Management System",
-          "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/90"
+          "url": "https://github.com/akaper275/SABLEHARBOR/pull/90"
         }
       ],
       "file_comparison": [
@@ -15328,7 +15242,7 @@
       "number": 120,
       "state": "MERGED",
       "title": "CCF: lock enterprise security and identity vendor direction",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/120"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/120"
     },
     {
       "headRefName": "runtime/reno-boise-colo-owned-dc-2026-09",
@@ -15337,7 +15251,7 @@
       "number": 119,
       "state": "OPEN",
       "title": "Runtime estate: Reno primary, Boise recovery, and Northern Nevada owned data center",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/119"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/119"
     },
     {
       "headRefName": "canon/j2-leadership-2026-09-10",
@@ -15348,7 +15262,7 @@
       "number": 118,
       "state": "MERGED",
       "title": "Canonize approved J2 leadership and synchronize people charts",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/118"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/118"
     },
     {
       "headRefName": "cleanup/company-org-charts-2026-09-09",
@@ -15359,7 +15273,7 @@
       "number": 117,
       "state": "MERGED",
       "title": "Revamp all company organization charts and retire obsolete artwork",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/117"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/117"
     },
     {
       "headRefName": "build/operating-depth-v2-2026-09-09",
@@ -15370,7 +15284,7 @@
       "number": 116,
       "state": "MERGED",
       "title": "Deepen business operations, financial evidence and controls across all seven lines",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/116"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/116"
     },
     {
       "headRefName": "reconcile/advisory-post-merge-2026-09-09",
@@ -15381,7 +15295,7 @@
       "number": 115,
       "state": "MERGED",
       "title": "Reconcile Advisory post-merge status without touching incoming org charts",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/115"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/115"
     },
     {
       "headRefName": "advisory-tier1-operating-system",
@@ -15392,7 +15306,7 @@
       "number": 113,
       "state": "MERGED",
       "title": "Complete Sable Harbor Advisory as a Tier 1 professional-services operating system",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/113"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/113"
     },
     {
       "headRefName": "planning/third-party-services-2026-09-09",
@@ -15403,7 +15317,7 @@
       "number": 112,
       "state": "MERGED",
       "title": "Implement enterprise service sourcing, hosting and capacity model",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/112"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/112"
     },
     {
       "headRefName": "build/business-finance-successor-2026-09-09",
@@ -15414,7 +15328,7 @@
       "number": 111,
       "state": "MERGED",
       "title": "Build current business finance and reconciled evidence for all seven lines",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/111"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/111"
     },
     {
       "headRefName": "align/business-lines-current-state-2026-09-09",
@@ -15425,7 +15339,7 @@
       "number": 110,
       "state": "MERGED",
       "title": "Align seven business lines, Finance/Alexandria interfaces and controlled records",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/110"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/110"
     },
     {
       "headRefName": "advisory-atlas-rebuild",
@@ -15436,7 +15350,7 @@
       "number": 109,
       "state": "MERGED",
       "title": "Build Sable Harbor Advisory and recast Atlas Meridian as product",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/109"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/109"
     },
     {
       "headRefName": "geo/canon-reconciliation-2026-09-07",
@@ -15447,7 +15361,7 @@
       "number": 105,
       "state": "MERGED",
       "title": "Reconcile Geo with locked canon and retire superseded Geo drafts",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/105"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/105"
     },
     {
       "headRefName": "brand/northstar-approved-2026-09-07",
@@ -15458,7 +15372,7 @@
       "number": 104,
       "state": "MERGED",
       "title": "Lock approved Northstar Minerals logo",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/104"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/104"
     },
     {
       "headRefName": "brand/qfc-and-demotte-2026-09-07",
@@ -15469,7 +15383,7 @@
       "number": 103,
       "state": "MERGED",
       "title": "Lock QFC artwork and Demotte Reclamation identity",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/103"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/103"
     },
     {
       "headRefName": "brand/kelly-gang-mining-approved-2026-09-07",
@@ -15480,7 +15394,7 @@
       "number": 102,
       "state": "MERGED",
       "title": "Lock the approved Kelly Gang Mining logo",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/102"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/102"
     },
     {
       "headRefName": "brand/emberline-approved-2026-09-07",
@@ -15491,7 +15405,7 @@
       "number": 101,
       "state": "MERGED",
       "title": "Lock the approved Emberline coal-company logo",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/101"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/101"
     },
     {
       "headRefName": "canon/klein-rename-2026-09-07",
@@ -15502,7 +15416,7 @@
       "number": 100,
       "state": "MERGED",
       "title": "Replace Evalon with Klein and add the approved historical logo",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/100"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/100"
     },
     {
       "headRefName": "feature/industrial-planning-and-enterprise-v2",
@@ -15513,7 +15427,7 @@
       "number": 99,
       "state": "MERGED",
       "title": "Build industrial planning, investment review and enterprise successor v2",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/99"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/99"
     },
     {
       "headRefName": "feature/pale-sun-aru-red-wash-closeout",
@@ -15524,7 +15438,7 @@
       "number": 98,
       "state": "MERGED",
       "title": "Complete the Pale Sun, Red Wash and ARU industrial case",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/98"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/98"
     },
     {
       "headRefName": "canon/decision-closeout-2026-09-06",
@@ -15535,7 +15449,7 @@
       "number": 97,
       "state": "MERGED",
       "title": "Record approved canon and repository delivery decisions",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/97"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/97"
     },
     {
       "headRefName": "feature/geospatial-execution-current",
@@ -15544,7 +15458,7 @@
       "number": 96,
       "state": "CLOSED",
       "title": "Publish Sable Harbor geospatial rc3 package and deferred canon handoff",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/96"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/96"
     },
     {
       "headRefName": "feature/aru-bst-2025-baseline",
@@ -15553,7 +15467,7 @@
       "number": 95,
       "state": "CLOSED",
       "title": "Build ARU and BS&T 2025 bottom-up operating baseline",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/95"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/95"
     },
     {
       "headRefName": "feature/master-geospatial-package",
@@ -15562,7 +15476,7 @@
       "number": 94,
       "state": "CLOSED",
       "title": "Apply governing Red Wash / Taylor geography; preserve supersession and register regenerated GIS release",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/94"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/94"
     },
     {
       "headRefName": "reconcile/pr13-closeout-2026-09-05",
@@ -15573,7 +15487,7 @@
       "number": 93,
       "state": "MERGED",
       "title": "Reconcile and close surviving PR #13 material",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/93"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/93"
     },
     {
       "headRefName": "feature/red-wash-transaction-operating-record-v2",
@@ -15584,7 +15498,7 @@
       "number": 92,
       "state": "MERGED",
       "title": "Build definitive Red Wash transaction and operating record",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/92"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/92"
     },
     {
       "headRefName": "chore/finance-v0.1-post-merge-closeout",
@@ -15595,7 +15509,7 @@
       "number": 91,
       "state": "MERGED",
       "title": "Close out Sable Harbor finance v0.1 release evidence",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/91"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/91"
     },
     {
       "headRefName": "shms/locked-principles",
@@ -15606,7 +15520,7 @@
       "number": 90,
       "state": "MERGED",
       "title": "Lock Sable Harbor Management System",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/90"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/90"
     },
     {
       "headRefName": "migration/alexandria-control-boundary-v0.1.0",
@@ -15617,7 +15531,7 @@
       "number": 86,
       "state": "MERGED",
       "title": "Establish Alexandria Control public boundary v0.1.0",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/86"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/86"
     },
     {
       "headRefName": "hygiene/repo-closeout-v0.3.2",
@@ -15628,7 +15542,7 @@
       "number": 84,
       "state": "MERGED",
       "title": "Post-merge repository closeout v0.3.2",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/84"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/84"
     },
     {
       "headRefName": "hygiene/post-merge-canon-v0.3.1",
@@ -15639,7 +15553,7 @@
       "number": 83,
       "state": "MERGED",
       "title": "Post-merge canon hygiene v0.3.1",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/83"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/83"
     },
     {
       "headRefName": "architecture/common-controls-framework-v0.1",
@@ -15650,7 +15564,7 @@
       "number": 16,
       "state": "MERGED",
       "title": "Establish Sable Harbor Common Controls Framework foundation v0.1",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/16"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/16"
     },
     {
       "headRefName": "blackridge/enterprise-data-foundation-v0.1.0-ledger-closeout",
@@ -15661,7 +15575,7 @@
       "number": 15,
       "state": "MERGED",
       "title": "Close Blackridge full-scale ledger and statement lineage",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/15"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/15"
     },
     {
       "headRefName": "blackridge/enterprise-data-foundation-v0.1.0",
@@ -15672,7 +15586,7 @@
       "number": 14,
       "state": "MERGED",
       "title": "Build Blackridge enterprise data foundation v0.1.0",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/14"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/14"
     },
     {
       "headRefName": "docs/enterprise-portal-and-repo-hygiene-v0.1",
@@ -15681,7 +15595,7 @@
       "number": 13,
       "state": "CLOSED",
       "title": "[RECONCILIATION REQUIRED] Build enterprise portal, unit audit dossiers, and repository hygiene controls",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/13"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/13"
     },
     {
       "headRefName": "integration/enterprise-audit-and-dossiers-v0.1",
@@ -15690,7 +15604,7 @@
       "number": 10,
       "state": "CLOSED",
       "title": "[SUPERSEDED BY #13] Organize Sable Harbor into enterprise and auditable business-line dossiers",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/10"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/10"
     },
     {
       "headRefName": "finance/enterprise-financial-platform-v0.1",
@@ -15701,7 +15615,7 @@
       "number": 9,
       "state": "MERGED",
       "title": "Build Sable Harbor enterprise financial data platform v0.1",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/9"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/9"
     },
     {
       "headRefName": "docs/official-logo-org-briefing-v1.0",
@@ -15712,7 +15626,7 @@
       "number": 8,
       "state": "MERGED",
       "title": "Add Official-Logo Sable Harbor Organization Briefing v1.0",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/8"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/8"
     },
     {
       "headRefName": "canon/corporate-lore-v0.2",
@@ -15723,7 +15637,7 @@
       "number": 7,
       "state": "MERGED",
       "title": "Establish Sable Harbor Corporate Lore Canon v0.2",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/7"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/7"
     },
     {
       "headRefName": "docs/official-logo-org-briefing-v1.0",
@@ -15732,7 +15646,7 @@
       "number": 6,
       "state": "CLOSED",
       "title": "Add Official-Logo Sable Harbor Organization Briefing v1.0",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/6"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/6"
     },
     {
       "headRefName": "docs/organization-maps-v0.1",
@@ -15743,7 +15657,7 @@
       "number": 5,
       "state": "MERGED",
       "title": "Add canon-true rendered organization chart suite",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/5"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/5"
     },
     {
       "headRefName": "assets/corporate-logo-system-v0.1",
@@ -15754,7 +15668,7 @@
       "number": 4,
       "state": "MERGED",
       "title": "Add Sable Harbor corporate logo system v0.1.0",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/4"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/4"
     },
     {
       "headRefName": "docs/organization-maps-v0.1",
@@ -15763,7 +15677,7 @@
       "number": 3,
       "state": "CLOSED",
       "title": "Add Canon-True Rendered Organization Chart Suite",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/3"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/3"
     },
     {
       "headRefName": "canon/corporate-lore-v0.2",
@@ -15772,7 +15686,7 @@
       "number": 2,
       "state": "CLOSED",
       "title": "Establish Sable Harbor Corporate Lore Canon v0.2",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/2"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/2"
     },
     {
       "headRefName": "architecture/corporate-operating-model-v0.1",
@@ -15781,44 +15695,44 @@
       "number": 1,
       "state": "CLOSED",
       "title": "[SUPERSEDED] Establish Corporate Fundamentals and 2026 Operating Model v0.1",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/1"
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/1"
     }
   ],
   "relevant_issues": [
     {
-      "body": "Follow-up to #105. [All original sections 0\u201349 and dispositions](https://github.com/SquirmyWormy275/SABLEHARBOR/blob/main/geospatial/docs/PROGRAM_CLOSEOUT_MATRIX.md).\n\nThe rc4 framework accounts for all 919 files at canon baseline d91a22c and 78,145 extracted geographic occurrences with zero extraction errors. This is a discovery inventory; full semantic adjudication is incomplete and OCR was not rerun.\n\nRemaining work:\n- Adjudicate the discovery long tail into sourced geographic claims, stable objects, explicit rejections/duplicates and unresolved items.\n- Review raster-only material where OCR/visual extraction adds evidence; record coverage and limitations.\n- Complete enterprise asset and occupancy histories, geographic event records and the remaining historical map series.\n- Define and deliver future interactive views when their scope is accepted.\n\nAcceptance: trace every baseline source and subsequent canon delta to a review disposition; preserve bitemporal/precision boundaries and archival evidence; update the section-by-section matrix. Close the whole geographic program only when its remaining criteria actually pass. This issue is separate from the accepted rc4 reconciliation and from unrelated enterprise issues.\n\nFramework reconciliation #105 is merged at `aa0cf80467c25616ad04f6c76168db1eecaecbaa`. This issue tracks remaining program work only.",
+      "body": "Follow-up to #105. [All original sections 0\u201349 and dispositions](https://github.com/akaper275/SABLEHARBOR/blob/main/geospatial/docs/PROGRAM_CLOSEOUT_MATRIX.md).\n\nThe rc4 framework accounts for all 919 files at canon baseline d91a22c and 78,145 extracted geographic occurrences with zero extraction errors. This is a discovery inventory; full semantic adjudication is incomplete and OCR was not rerun.\n\nRemaining work:\n- Adjudicate the discovery long tail into sourced geographic claims, stable objects, explicit rejections/duplicates and unresolved items.\n- Review raster-only material where OCR/visual extraction adds evidence; record coverage and limitations.\n- Complete enterprise asset and occupancy histories, geographic event records and the remaining historical map series.\n- Define and deliver future interactive views when their scope is accepted.\n\nAcceptance: trace every baseline source and subsequent canon delta to a review disposition; preserve bitemporal/precision boundaries and archival evidence; update the section-by-section matrix. Close the whole geographic program only when its remaining criteria actually pass. This issue is separate from the accepted rc4 reconciliation and from unrelated enterprise issues.\n\nFramework reconciliation #105 is merged at `aa0cf80467c25616ad04f6c76168db1eecaecbaa`. This issue tracks remaining program work only.",
       "number": 108,
       "state": "OPEN",
       "title": "Geo: complete semantic asset census and temporal geographic program",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/issues/108"
+      "url": "https://github.com/akaper275/SABLEHARBOR/issues/108"
     },
     {
-      "body": "Follow-up to #105. [Full program disposition](https://github.com/SquirmyWormy275/SABLEHARBOR/blob/main/geospatial/docs/PROGRAM_CLOSEOUT_MATRIX.md).\n\nThe accepted Taylor A synthetic estate is already reconciled: 40 unique route-miles, nine-mile truck-only road, 12 facilities, 31 track-register segments, 26 structures and ten history events. These facts are not pending decisions.\n\nRemaining work:\n- Establish the unlocated 1898 coal-era, 1954 surviving 14\u201316-mile and abandoned alignments with explicit evidence/derived-case classification.\n- Complete detailed transitions, vertical profiles, land/access records and site design beyond the accepted preliminary/synthetic case.\n- Resolve exact external client-site footprints where relevant to engineering.\n- Preserve no mine spur; uranium custody remains independently OPEN_GATED.\n\nAcceptance: historical geometry is not back-projected from the current route; survey/design claims match evidence and precision; connected topology, route-mile accounting, structure/track reconciliation and temporal maps pass validation. No fabrication of real property rights or survey authority.\n\nFramework reconciliation #105 is merged at `aa0cf80467c25616ad04f6c76168db1eecaecbaa`. This issue tracks remaining program work only.",
+      "body": "Follow-up to #105. [Full program disposition](https://github.com/akaper275/SABLEHARBOR/blob/main/geospatial/docs/PROGRAM_CLOSEOUT_MATRIX.md).\n\nThe accepted Taylor A synthetic estate is already reconciled: 40 unique route-miles, nine-mile truck-only road, 12 facilities, 31 track-register segments, 26 structures and ten history events. These facts are not pending decisions.\n\nRemaining work:\n- Establish the unlocated 1898 coal-era, 1954 surviving 14\u201316-mile and abandoned alignments with explicit evidence/derived-case classification.\n- Complete detailed transitions, vertical profiles, land/access records and site design beyond the accepted preliminary/synthetic case.\n- Resolve exact external client-site footprints where relevant to engineering.\n- Preserve no mine spur; uranium custody remains independently OPEN_GATED.\n\nAcceptance: historical geometry is not back-projected from the current route; survey/design claims match evidence and precision; connected topology, route-mile accounting, structure/track reconciliation and temporal maps pass validation. No fabrication of real property rights or survey authority.\n\nFramework reconciliation #105 is merged at `aa0cf80467c25616ad04f6c76168db1eecaecbaa`. This issue tracks remaining program work only.",
       "number": 107,
       "state": "OPEN",
       "title": "Geo: complete early railway geometry and remaining detailed engineering",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/issues/107"
+      "url": "https://github.com/akaper275/SABLEHARBOR/issues/107"
     },
     {
-      "body": "Follow-up to #105, which supersedes #94 and #96. [Full program disposition](https://github.com/SquirmyWormy275/SABLEHARBOR/blob/main/geospatial/docs/PROGRAM_CLOSEOUT_MATRIX.md).\n\nThe locked business/site concepts are implemented. Remaining precision must be completed without reopening Cradle business canon, Fort functions, current names or ownership.\n\n- HQ, Fort, Bedford, Demotte and Kelly Gang Mining: document exact parcel/footprint and access only when supported; distinguish owned site from external host.\n- Resolve the specific Klein shop / Fort-Hazelwood historical occupancy linkage without inventing an in-world rename or occupancy dates from institutional founding.\n- Complete J2 residential campus, Blackridge location, Wallaby/Glasshouse, provisional/former offices, hosting and conversion-destination geography.\n- Preserve search envelopes or unlocated records where evidence remains insufficient.\n\nAcceptance: each remaining object has a source-backed geometry or explicit unresolved disposition, temporal occupancy evidence, precision/fictionality classification and stable ID; regenerate and validate affected registers, GIS layers and maps. Existing accepted constraints and historical claims remain traceable.\n\nFramework reconciliation #105 is merged at `aa0cf80467c25616ad04f6c76168db1eecaecbaa`. This issue tracks remaining program work only.",
+      "body": "Follow-up to #105, which supersedes #94 and #96. [Full program disposition](https://github.com/akaper275/SABLEHARBOR/blob/main/geospatial/docs/PROGRAM_CLOSEOUT_MATRIX.md).\n\nThe locked business/site concepts are implemented. Remaining precision must be completed without reopening Cradle business canon, Fort functions, current names or ownership.\n\n- HQ, Fort, Bedford, Demotte and Kelly Gang Mining: document exact parcel/footprint and access only when supported; distinguish owned site from external host.\n- Resolve the specific Klein shop / Fort-Hazelwood historical occupancy linkage without inventing an in-world rename or occupancy dates from institutional founding.\n- Complete J2 residential campus, Blackridge location, Wallaby/Glasshouse, provisional/former offices, hosting and conversion-destination geography.\n- Preserve search envelopes or unlocated records where evidence remains insufficient.\n\nAcceptance: each remaining object has a source-backed geometry or explicit unresolved disposition, temporal occupancy evidence, precision/fictionality classification and stable ID; regenerate and validate affected registers, GIS layers and maps. Existing accepted constraints and historical claims remain traceable.\n\nFramework reconciliation #105 is merged at `aa0cf80467c25616ad04f6c76168db1eecaecbaa`. This issue tracks remaining program work only.",
       "number": 106,
       "state": "OPEN",
       "title": "Geo: complete precise site geometry and historical occupancy records",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/issues/106"
+      "url": "https://github.com/akaper275/SABLEHARBOR/issues/106"
     },
     {
-      "body": "## PARTIALLY RESOLVED \u2014 September 10, 2026\n\n### Established staffing \u2014 unchanged\n\nThe J2 establishment and HQ billet model remain locked in `docs/j2/J2_ESTABLISHMENT.md` and the September 3 doctrine: **237 billets** comprising Contact 78, Judgment 42, Orientation 24, JAG 30, Education 35 and Headquarters 28. HQ/admin support and the deputy/functional structure are already settled. Do not reopen the staffing design because some occupants remain unnamed.\n\n### Six owner-approved occupants\n\nThe owner approved these names, existing offices and company joining years in the September 10 leadership session. Implementation is tracked in **PR #118** and `docs/canon/J2_LEADERSHIP_APPOINTMENTS_2026-09-10.md`.\n\n| Person | Existing office | Joined Sable Harbor |\n|---|---|---:|\n| Jonathan Goldstryker | Head of J2 | 2020 |\n| Amanda Chenahot | Deputy Head of J2 | 2021 |\n| Mara Hammer | Head of Contact | 2021 |\n| Anika Trish | Head of Judgment | 2021 |\n| Grant Kohrs | Head of Orientation | 2020 |\n| Brett Calder | Head of Education | 2021 |\n\n**Delivery state \u2014 September 11, 2026:** implementation and final clean-source verification are complete for PR #118 head `0dd3515aadd1836a438d1f6e1e6ee9c5ec57c08e` against main `57cfa1b1c483ccf1f8b15d82c4cbdadbeef8063e`. All eight PR workflows completed successfully, including 21 focused chart tests and clean regeneration checks. PR #118 was merged into main on September 11, 2026 at 15:47:21 UTC as [`2b52933132e028bf5d9c9a8c151bb45cb0f19597`](https://github.com/SquirmyWormy275/SABLEHARBOR/commit/2b52933132e028bf5d9c9a8c151bb45cb0f19597). Main-branch acceptance of this implementation is complete. This issue remains open for the residual scope below; the approved six are not reopened.\n\n### Still OPEN\n\n- Chief of Staff \u2014 ROLE-39.\n- Deputy Head of Contact \u2014 ROLE-41.\n- Deputy Head of Judgment \u2014 ROLE-50.\n- Deputy Head of Orientation \u2014 ROLE-55.\n- Other unnamed professional/admin billets where a named occupant is needed.\n- Exact appointment/commission histories and personal biographies not separately approved.\n\nCompany joining years are **not** dates of appointment to the current office, and do not establish J2's founding year. No additional billets, compensation, reporting powers or operating authority are authorized by these names.\n\nAmanda replaces the discarded Joe Manyfingers proposal; no proposed background transfers to her. Grant's controlled spelling is **Kohrs**, and his corrected joining year is **2020**. Brett Calder is a distinct person from Thomas Calder; no relationship is established.\n\nKeep this issue open for the residual scope; do not recreate the approved six as unresolved choices.",
+      "body": "## PARTIALLY RESOLVED \u2014 September 10, 2026\n\n### Established staffing \u2014 unchanged\n\nThe J2 establishment and HQ billet model remain locked in `docs/j2/J2_ESTABLISHMENT.md` and the September 3 doctrine: **237 billets** comprising Contact 78, Judgment 42, Orientation 24, JAG 30, Education 35 and Headquarters 28. HQ/admin support and the deputy/functional structure are already settled. Do not reopen the staffing design because some occupants remain unnamed.\n\n### Six owner-approved occupants\n\nThe owner approved these names, existing offices and company joining years in the September 10 leadership session. Implementation is tracked in **PR #118** and `docs/canon/J2_LEADERSHIP_APPOINTMENTS_2026-09-10.md`.\n\n| Person | Existing office | Joined Sable Harbor |\n|---|---|---:|\n| Jonathan Goldstryker | Head of J2 | 2020 |\n| Amanda Chenahot | Deputy Head of J2 | 2021 |\n| Mara Hammer | Head of Contact | 2021 |\n| Anika Trish | Head of Judgment | 2021 |\n| Grant Kohrs | Head of Orientation | 2020 |\n| Brett Calder | Head of Education | 2021 |\n\n**Delivery state \u2014 September 11, 2026:** implementation and final clean-source verification are complete for PR #118 head `0dd3515aadd1836a438d1f6e1e6ee9c5ec57c08e` against main `57cfa1b1c483ccf1f8b15d82c4cbdadbeef8063e`. All eight PR workflows completed successfully, including 21 focused chart tests and clean regeneration checks. PR #118 was merged into main on September 11, 2026 at 15:47:21 UTC as [`2b52933132e028bf5d9c9a8c151bb45cb0f19597`](https://github.com/akaper275/SABLEHARBOR/commit/2b52933132e028bf5d9c9a8c151bb45cb0f19597). Main-branch acceptance of this implementation is complete. This issue remains open for the residual scope below; the approved six are not reopened.\n\n### Still OPEN\n\n- Chief of Staff \u2014 ROLE-39.\n- Deputy Head of Contact \u2014 ROLE-41.\n- Deputy Head of Judgment \u2014 ROLE-50.\n- Deputy Head of Orientation \u2014 ROLE-55.\n- Other unnamed professional/admin billets where a named occupant is needed.\n- Exact appointment/commission histories and personal biographies not separately approved.\n\nCompany joining years are **not** dates of appointment to the current office, and do not establish J2's founding year. No additional billets, compensation, reporting powers or operating authority are authorized by these names.\n\nAmanda replaces the discarded Joe Manyfingers proposal; no proposed background transfers to her. Grant's controlled spelling is **Kohrs**, and his corrected joining year is **2020**. Brett Calder is a distinct person from Thomas Calder; no relationship is established.\n\nKeep this issue open for the residual scope; do not recreate the approved six as unresolved choices.",
       "number": 19,
       "state": "OPEN",
       "title": "OPEN CANON: remaining J2 leaders and appointment histories (six approved; staffing resolved)",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/issues/19"
+      "url": "https://github.com/akaper275/SABLEHARBOR/issues/19"
     },
     {
-      "body": "## Completed in merged PR #110\n\nThe September 3 headquarters, ESS, People & Culture, IT, authority/capital, SHMS and J2-establishment sources now have controlled PDFs and validated publication/catalog entries. Source, PDF and structured representations reconcile. Acceptance: [PR #110](https://github.com/SquirmyWormy275/SABLEHARBOR/pull/110), main commit aa6ce865ab08194a17db7fad59e8fce9eadd8b0c.\n\n## Remaining exact source asset\n\nRecover the approved September 3 Sacramento headquarters exterior render with SHA-256:\n\n`2bf5a1209b9c3ece435271f2fbf5a3c827bbbccf242ea4ee60535749ccee9d92`\n\nThe architecture/material/landscape direction remains accepted. A visually similar regenerated image cannot be labeled as this exact approved binary. Do not substitute the earlier collage or erroneous San Jose/Capitol renders.\n\n## Acceptance\n\nThe exact source image is present, hashed, indexed and connected to the headquarters record. Regenerate affected catalogs/publications and verify source pairing. This residual asset requirement is the only reason this publication closeout remains open.",
+      "body": "## Completed in merged PR #110\n\nThe September 3 headquarters, ESS, People & Culture, IT, authority/capital, SHMS and J2-establishment sources now have controlled PDFs and validated publication/catalog entries. Source, PDF and structured representations reconcile. Acceptance: [PR #110](https://github.com/akaper275/SABLEHARBOR/pull/110), main commit aa6ce865ab08194a17db7fad59e8fce9eadd8b0c.\n\n## Remaining exact source asset\n\nRecover the approved September 3 Sacramento headquarters exterior render with SHA-256:\n\n`2bf5a1209b9c3ece435271f2fbf5a3c827bbbccf242ea4ee60535749ccee9d92`\n\nThe architecture/material/landscape direction remains accepted. A visually similar regenerated image cannot be labeled as this exact approved binary. Do not substitute the earlier collage or erroneous San Jose/Capitol renders.\n\n## Acceptance\n\nThe exact source image is present, hashed, indexed and connected to the headquarters record. Regenerate affected catalogs/publications and verify source pairing. This residual asset requirement is the only reason this publication closeout remains open.",
       "number": 88,
       "state": "OPEN",
       "title": "CLOSEOUT: recover the exact approved Sacramento HQ image",
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/issues/88"
+      "url": "https://github.com/akaper275/SABLEHARBOR/issues/88"
     }
   ],
   "existing_geo_source_inventory": {
@@ -15832,7 +15746,7 @@
       "authoritative_main_sha": "b83e4be2182a5e4143808a3dab5f8d929a133caf",
       "local_integration_commit": "5d7e5a0",
       "pull_request": 119,
-      "url": "https://github.com/SquirmyWormy275/SABLEHARBOR/pull/119",
+      "url": "https://github.com/akaper275/SABLEHARBOR/pull/119",
       "state": "MERGED",
       "merged_at": "2026-09-11T21:13:54Z",
       "head_sha": "45e145614407c933739ff7143275268b55f11b4c",

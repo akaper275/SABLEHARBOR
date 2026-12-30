@@ -1347,9 +1347,11 @@ class SocioTechnicalEpisode:
         for n in self.gm.intranet.ledgerline_erp.visible_notices(InformationCircle.BOARD_EXEC):
             self.item_origin_groups[n.notice_id] = f"ledgerline:{n.category}"
             self.item_timestamps[n.notice_id] = n.recorded_at
-        for n in self.gm.intranet.keystave_iam.visible_notices(InformationCircle.BOARD_EXEC):
-            self.item_origin_groups[n.event_id] = f"keystave:{n.category}"
-            self.item_timestamps[n.event_id] = n.recorded_at
+        for iam_notice in self.gm.intranet.keystave_iam.visible_notices(
+            InformationCircle.BOARD_EXEC
+        ):
+            self.item_origin_groups[iam_notice.event_id] = f"keystave:{iam_notice.category}"
+            self.item_timestamps[iam_notice.event_id] = iam_notice.recorded_at
         for e in self.gm.intranet.facility_acs.visible_events(InformationCircle.BOARD_EXEC):
             self.item_origin_groups[e.badge_event_id] = f"facility_acs:{e.site_id}"
             self.item_timestamps[e.badge_event_id] = e.recorded_at
@@ -1644,23 +1646,23 @@ class SocioTechnicalEpisode:
                 ],
             }
         if view == "iam_notices":
-            notices = self.gm.intranet.keystave_iam.visible_notices(obs.circle)
-            for n in notices:
+            iam_notices = self.gm.intranet.keystave_iam.visible_notices(obs.circle)
+            for iam_n in iam_notices:
                 self._record_custody(
-                    [n.event_id], origin=f"keystave:{n.category}", ts=n.recorded_at
+                    [iam_n.event_id], origin=f"keystave:{iam_n.category}", ts=iam_n.recorded_at
                 )
             return {
                 "ok": True,
                 "view": view,
                 "iam_notices": [
                     {
-                        "event_id": n.event_id,
-                        "category": n.category,
-                        "target_ref": n.target_ref,
-                        "summary": n.summary,
-                        "recorded_at": n.recorded_at,
+                        "event_id": iam_n.event_id,
+                        "category": iam_n.category,
+                        "target_ref": iam_n.target_ref,
+                        "summary": iam_n.summary,
+                        "recorded_at": iam_n.recorded_at,
                     }
-                    for n in notices
+                    for iam_n in iam_notices
                 ],
             }
         if view == "facility_acs":
@@ -2276,7 +2278,9 @@ class SocioTechnicalEpisode:
             cached = payload
 
         self._record_custody(
-            [cached["capture_id"]], origin=f"multimodal_png:{platform}", ts="2027-03-22T12:00:00Z"
+            [str(cached["capture_id"])],
+            origin=f"multimodal_png:{platform}",
+            ts="2027-03-22T12:00:00Z",
         )
         self.custody_trace.append(
             {

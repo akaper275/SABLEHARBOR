@@ -17,6 +17,7 @@ from collections import OrderedDict
 from datetime import date
 from pathlib import Path
 from statistics import mean
+from typing import Any
 
 from . import engine as E
 from . import ledger as L
@@ -24,7 +25,7 @@ from .schema import Event, Scenario, ScenarioError, check_payload_namespaces
 
 VERSION = "company-paths-rl-1"
 FORMAT = "sable-strategic-q-1"
-REWARD = {
+REWARD: dict[str, Any] = {
     "objective": "Preserve liquidity and satisfy existing covenants over the authored horizon",
     "monthly_cash_change": "change / max(abs(opening consolidated cash), 1 USD)",
     "new_failed_covenant": -0.25,
@@ -43,7 +44,7 @@ def plain(value):
 def validate_input(body):
     scenario = Scenario.model_validate(body["scenario"])
     baseline_ids = {e.event_id for e in [*scenario.canon_events, *scenario.events]}
-    candidates = {}
+    candidates: dict[str, Event] = {}
     for rows in body.get("forks", {}).values():
         for raw in rows:
             event = Event.model_validate(raw)
@@ -203,7 +204,7 @@ class Episode:
             "terminated": self.terminated,
         }
 
-    def metrics(self):
+    def metrics(self) -> dict[str, float]:
         covenants = self.st.covenant_tests
         return {
             "cash": float(E.consolidated_cash(self.st)),
@@ -381,7 +382,7 @@ def train(state, seed=17, episodes=10, periods=3, checkpoint=None, scenario_key=
         start, q = checkpoint["training_episodes"], copy.deepcopy(checkpoint["q"])
     if start + episodes > 20000:
         raise ScenarioError("Strategic training lifetime limit exceeded")
-    cache = OrderedDict()
+    cache: OrderedDict[Any, Any] = OrderedDict()
     for number in range(start, start + episodes):
         world = Episode(state, scenario_key, periods, seed, cache)
         rng = random.Random(f"{VERSION}:{seed}:{number}")
@@ -442,7 +443,8 @@ def evaluate(
         checkpoint = validate_checkpoint(checkpoint, state)
     if policy == "qlearning" and checkpoint is None:
         raise ScenarioError("A learned strategic policy requires a checkpoint")
-    rows, cache = [], OrderedDict()
+    rows: list[dict[str, Any]] = []
+    cache: OrderedDict[Any, Any] = OrderedDict()
     for number in range(episodes):
         world = Episode(state, scenario_key, periods, start_seed + number, cache)
         if checkpoint is not None and checkpoint["binding"] != world.binding:
