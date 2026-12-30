@@ -84,6 +84,10 @@ Browse the documents below, grouped by folder. Earlier editions remain available
 - [Release process](../../commercialization/RELEASE_PROCESS.md) — MD
 - [Sable Harbor synthetic enterprise data product](../../commercialization/SABLE_HARBOR_DATA_PRODUCT.md) — MD
 
+## `docs/handoffs/industrial_r2/source_reconciliation`
+
+- [ARU / BS&T RECONCILIATION REPORT](../../handoffs/industrial_r2/source_reconciliation/ARU_BST_RECONCILIATION_REPORT_2026-09-05.md) — MD
+
 ## `docs/internal`
 
 - [Alexandria Control public/private scenario boundary](../../internal/ALEXANDRIA_CONTROL_BOUNDARY.md) — MD

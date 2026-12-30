@@ -66,6 +66,9 @@ def main(check=False):
         "docs/finance/HANDOFF.md",
         "geospatial/docs/NEXT_CHAT_HANDOFF.md",
     }
+    pinned_reconciliation = {
+        "docs/handoffs/industrial_r2/source_reconciliation/ARU_BST_RECONCILIATION_REPORT_2026-09-05.md",
+    }
     maintenance_names = {
         "CONTRIBUTING.md",
         "LICENSE.md",
@@ -104,7 +107,9 @@ def main(check=False):
     }
     for title, target in re.findall(r"^- \[([^]]+)\]\(([^)]+)\) — ", queue.decode(), re.M):
         path = os.path.normpath(str(Path(QUEUE).parent / target))
-        if path.startswith("docs/handoffs/") or path in pruned_handoffs:
+        if (
+            path.startswith("docs/handoffs/") and path not in pinned_reconciliation
+        ) or path in pruned_handoffs:
             continue
         source = blob(path)
         text = source.decode()
@@ -237,7 +242,7 @@ def main(check=False):
                 ),
             }
         )
-    assert len(rows) == 440 and len({r["source"] for r in rows}) == 440
+    assert len(rows) == 441 and len({r["source"] for r in rows}) == 441
     counts = dict(sorted(Counter(r["disposition"] for r in rows).items()))
     data = {
         "record_id": "SH-READER-FORMAT-RECONCILIATION-001",
@@ -245,8 +250,8 @@ def main(check=False):
         "queue_path": QUEUE,
         "queue_sha256": sha(queue),
         "scope": (
-            "All 440 remaining counterpart-review rows from the pinned 448-row queue "
-            "(8 pruned unpinned handoffs excluded); its 131 already verified and 99 "
+            "All 441 remaining counterpart-review rows from the pinned 448-row queue "
+            "(7 pruned unpinned handoffs excluded); its 131 already verified and 99 "
             "existing maintenance records are not reclassified here."
         ),
         "search_scope": (
@@ -264,8 +269,8 @@ def main(check=False):
         "",
         f"**Record:** SH-READER-FORMAT-RECONCILIATION-001 · **Source revision:** `{revision}`.",
         "",
-        "All **440** remaining rows from the pinned [format-review "
-        "queue](../../wiki/library/format-review.md) (after pruning 8 unpinned handoffs) "
+        "All **441** remaining rows from the pinned [format-review "
+        "queue](../../wiki/library/format-review.md) (after pruning 7 unpinned handoffs) "
         "have a stable disposition in [records.json](records.json). This is a completed "
         "reconciliation of that population, not a claim that all missing documents were "
         "produced. It does not rewrite the live generated queue.",

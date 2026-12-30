@@ -3,7 +3,7 @@
   "base_revision": "8898d2d0310a60bdf0e4753036790c6eda1388cd",
   "queue_path": "docs/wiki/library/format-review.md",
   "queue_sha256": "e766d1123e19d2e990b6eaa2ec66e3f8c7817a67f59098d0d0aeecd7859635b6",
-  "scope": "All 440 remaining counterpart-review rows from the pinned 448-row queue (8 pruned unpinned handoffs excluded); its 131 already verified and 99 existing maintenance records are not reclassified here.",
+  "scope": "All 441 remaining counterpart-review rows from the pinned 448-row queue (7 pruned unpinned handoffs excluded); its 131 already verified and 99 existing maintenance records are not reclassified here.",
   "search_scope": "Every tracked JSON manifest/register and docs/releases Markdown index at base; exact path search and explicit supported adapters. External release bytes were not downloaded by this audit. An unresolved result is not proof that no counterpart exists.",
   "search_inventory": [
     {
@@ -283,7 +283,7 @@
     "HISTORICAL_COUNTERPART_UNRESOLVED": 57,
     "NAVIGATION_ALIAS_NO_PUBLICATION": 3,
     "READER_MAINTENANCE_NO_LETTERHEAD": 107,
-    "UNRESOLVED_DOCUMENT_COUNTERPART": 229,
+    "UNRESOLVED_DOCUMENT_COUNTERPART": 230,
     "VERIFIED_ACCEPTED_EVIDENCE_PACKET": 1,
     "VERIFIED_CHART_PUBLICATION": 40,
     "VERIFIED_IDENTICAL_SOURCE_PUBLICATION": 3
@@ -2695,6 +2695,21 @@
       "rationale": "No exact source-to-PDF/XLSX relation was established in the scanned manifests. Related releases and documents do not establish equivalence.",
       "next_action": "Find an explicit publication source/member mapping or prepare a scoped derivative after its design review.",
       "manifest_path_matches": [],
+      "direct_publication_links": [],
+      "verified_evidence": [],
+      "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
+    },
+    {
+      "id": "READ-FMT-328B752B33A8",
+      "source": "docs/handoffs/industrial_r2/source_reconciliation/ARU_BST_RECONCILIATION_REPORT_2026-09-05.md",
+      "title": "ARU / BS&T RECONCILIATION REPORT",
+      "source_sha256": "ca4be35149e33ef5b1336ebde2ada7b98fb64ebaa2b434ae5d8a12c6d8d7d677",
+      "disposition": "UNRESOLVED_DOCUMENT_COUNTERPART",
+      "rationale": "No exact source-to-PDF/XLSX relation was established in the scanned manifests. Related releases and documents do not establish equivalence.",
+      "next_action": "Find an explicit publication source/member mapping or prepare a scoped derivative after its design review.",
+      "manifest_path_matches": [
+        "geospatial/facilities/population/REGISTER.json"
+      ],
       "direct_publication_links": [],
       "verified_evidence": [],
       "database_scope": "Reader discovery metadata only; native financial linkage is asserted only where explicitly listed in evidence."
