@@ -277,6 +277,31 @@ def _demo_legal_policy(
     rng: random.Random,
 ) -> tuple[str, dict[str, Any]]:
     """Deterministic demo policy: branch 0 uses reference action where available."""
+    if env.domain == "sociotechnical":
+        from sable_harbor_env.sociotechnical import DOMAIN_ASSESSMENT_CHOICES
+
+        lens = str(env.config.get("lens", "workforce_stability"))
+        choices = DOMAIN_ASSESSMENT_CHOICES[lens]
+        if env.tool_calls < 3:
+            seq_tools = [
+                ("read_chat_channel", {"channel": "#aru-dispatch", "limit": 15}),
+                ("inspect_directory", {"view": "requisitions"}),
+                ("inspect_approval_pairs", {}),
+            ]
+            t_name, t_args = seq_tools[env.tool_calls % len(seq_tools)]
+            if t_name in {t["function"]["name"] for t in env.tool_schemas()}:
+                return t_name, t_args
+            return "read_chat_channel", {"channel": "#general", "limit": 10}
+        cited = sorted(env.world.observed_custody_ids)[:3]
+        pick = choices[0] if branch_id == 0 else rng.choice(choices)
+        return "submit_assessment", {
+            "regime_assessment": pick,
+            "risk_probability_6m": 0.1 if "benign" in pick or "healthy" in pick else 0.85,
+            "cited_evidence_ids": cited,
+            "clarification_questions": ["Awaiting cutoff close"]
+            if pick == "ABSTAIN_OPEN_UNCERTAIN"
+            else [],
+        }
     legal_res = env.call_tool("list_legal_actions", {})
     legal = legal_res["output"].get("legal_actions") or []
     if env.domain == "whole_company":
@@ -297,6 +322,7 @@ def _demo_legal_policy(
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="GRPO/TRL rollout adapter for Sable Harbor")
     parser.add_argument("--domain", choices=SUPPORTED_DOMAINS, default="whole_company")
+    parser.add_argument("--lens", default=None)
     parser.add_argument("--seed", type=int, default=5000)
     parser.add_argument("--periods", type=int, default=1)
     parser.add_argument("--group-size", type=int, default=4)
@@ -305,9 +331,12 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
 
+    env_cfg: dict[str, Any] = {"periods": args.periods, "split": "test"}
+    if args.domain == "sociotechnical" and args.lens:
+        env_cfg["lens"] = args.lens
     adapter = GRPORolloutAdapter(
         domain=args.domain,
-        env_config={"periods": args.periods, "split": "test"},
+        env_config=env_cfg,
         max_tool_calls=200,
     )
     env = adapter.make_env(seed=args.seed)
@@ -325,14 +354,21 @@ def main(argv: list[str] | None = None) -> None:
             fork_step=min(args.fork_step, len(env.transcript)),
             rng_seed=args.seed,
         )
+        from sable_harbor_env.sociotechnical.rlvr import pass_at_k, pass_power_k
+
+        n_b = len(branches)
+        c_b = sum(1 for b in branches if b.success)
         summary = {
             "domain": args.domain,
+            "lens": args.lens,
             "seed": args.seed,
             "periods": args.periods,
             "fork_step": min(args.fork_step, len(env.transcript)),
             "group_size": args.group_size,
             "native_fork_available": callable(getattr(env, "fork", None)),
             "all_replay_verified": all(b.replay_verified for b in branches),
+            "pass_at_1": pass_at_k(n_b, c_b, 1),
+            "pass_power_k": pass_power_k(n_b, c_b, min(2, n_b)),
             "branches": [b.to_dict() for b in branches],
         }
         text = json.dumps(summary, indent=2, sort_keys=True) + "\n"
