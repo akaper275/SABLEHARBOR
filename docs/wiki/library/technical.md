@@ -474,7 +474,7 @@ Browse the documents below, grouped by folder. Earlier editions remain available
 - [Whole-company environment delivery](../../../environments/enterprise/DELIVERY.md) — MD
 - [Evaluation and release evidence](../../../environments/enterprise/EVALUATION.md) — MD
 - [InvoiceReview-v0 contract](../../../environments/enterprise/INVOICE_CONTRACT.md) — MD
-- [`sable-harbor-env` (v0.6.0)](../../../environments/enterprise/README.md) — MD
+- [`sable-harbor-env` (v1.0.0)](../../../environments/enterprise/README.md) — MD
 - [CompanyWorkflow-v1 task cards](../../../environments/enterprise/TASKS.md) — MD
 - [Operating and strategic decisions in one episode](../../../environments/enterprise/UNIFIED_COMPANY.md) — MD
 - [Operate the seven-business company world](../../../environments/enterprise/WHOLE_COMPANY.md) — MD

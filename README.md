@@ -65,7 +65,7 @@ See [environments/enterprise/README.md](environments/enterprise/README.md) for f
 
 ---
 
-## Environments (`sable-harbor-env` v0.6.0)
+## Environments (`sable-harbor-env` v1.0.0)
 
 | Environment | What the agent does | Key mechanics | CLI |
 |---|---|---|---|

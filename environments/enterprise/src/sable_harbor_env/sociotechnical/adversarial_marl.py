@@ -291,8 +291,8 @@ class AdversarialEnterpriseAECEnv:
     def _apply_red_action(self, action_name: str, payload: dict[str, Any]) -> dict[str, Any]:
         if action_name not in self.red_action_names:
             raise ValueError(
-                f"Illegal Red action {action_name!r} for lens={self.lens}, "
-                f"benign_decoy={self.benign_decoy}"
+                f"Illegal Red action {action_name!r} for lens={self.lens}, benign_decoy="
+                f"{self.benign_decoy}"
             )
         ts = self.world.gm.current_timestamp()
         seq = len(self.red_footprint_ids) + 1
@@ -424,8 +424,8 @@ class AdversarialEnterpriseAECEnv:
                     recorded_at=ts,
                     severity="CRITICAL",
                     summary=(
-                        "SOC 2 Type II bridge letter delayed again after unannounced weekend "
-                        "API maintenance window."
+                        "SOC 2 Type II bridge letter delayed again after unannounced weekend API "
+                        "maintenance window."
                     ),
                     origin_group="red_bridge_delay",
                 )
@@ -546,8 +546,8 @@ class AdversarialEnterpriseAECEnv:
                     sent_at=ts,
                     concession_kind="RIGHT_OF_RETURN_90D",
                     summary=(
-                        "Informal Q1 closing email granting 90-day right-of-return omitted "
-                        "from Ledgerline ERP."
+                        "Informal Q1 closing email granting 90-day right-of-return omitted from "
+                        "Ledgerline ERP."
                     ),
                     recorded_in_erp=False,
                     origin_group="red_side_letter",

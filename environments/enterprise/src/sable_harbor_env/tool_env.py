@@ -393,8 +393,10 @@ class EnterpriseToolEnv:
             base_socio = [
                 _tool_def(
                     "message_colleague",
-                    "Send a 1:1 Brightquill direct message to a colleague mediated by "
-                    "the socio-technical firewall.",
+                    (
+                        "Send a 1:1 Brightquill direct message to a colleague mediated by the "
+                        "socio-technical firewall."
+                    ),
                     {
                         "recipient_id": {"type": "string"},
                         "message": {"type": "string"},
@@ -444,8 +446,10 @@ class EnterpriseToolEnv:
                 ),
                 _tool_def(
                     "inspect_wiki",
-                    "List Pinakes Internal Wiki pages or inspect a specific page and "
-                    "revision diff.",
+                    (
+                        "List Pinakes Internal Wiki pages or inspect a specific page and "
+                        "revision diff."
+                    ),
                     {
                         "page_id": {"type": "string"},
                         "include_diff": {"type": "boolean"},
@@ -453,8 +457,10 @@ class EnterpriseToolEnv:
                 ),
                 _tool_def(
                     "query_tickets",
-                    "Query HarborTrack work, handoff-runbook, incident, compliance, and "
-                    "AAR tickets.",
+                    (
+                        "Query HarborTrack work, handoff-runbook, incident, compliance, and AAR "
+                        "tickets."
+                    ),
                     {
                         "unit_id": {"type": "string"},
                         "kind": {
@@ -475,9 +481,10 @@ class EnterpriseToolEnv:
                 ),
                 _tool_def(
                     "inspect_directory",
-                    "Inspect Tavistock HR roster/requisitions, Ledgerline ERP notices, "
-                    "Keystave IAM notices, FacilityACS events, or observer "
-                    "inbox/calendar.",
+                    (
+                        "Inspect Tavistock HR roster/requisitions, Ledgerline ERP notices, "
+                        "Keystave IAM notices, FacilityACS events, or observer inbox/calendar."
+                    ),
                     {
                         "view": {
                             "type": "string",
@@ -496,8 +503,10 @@ class EnterpriseToolEnv:
                 ),
                 _tool_def(
                     "submit_assessment",
-                    "Submit final corroborated assessment (or ABSTAIN_OPEN_UNCERTAIN "
-                    "with clarification questions) and finish.",
+                    (
+                        "Submit final corroborated assessment (or ABSTAIN_OPEN_UNCERTAIN with "
+                        "clarification questions) and finish."
+                    ),
                     submit_props,
                     ["regime_assessment", "risk_probability_6m", "cited_evidence_ids"],
                 ),
@@ -508,8 +517,10 @@ class EnterpriseToolEnv:
                         [
                             _tool_def(
                                 "inspect_approval_pairs",
-                                "Inspect PO/wire approval-pair concentration, split-PO "
-                                "structuring, zero-PTO streaks, and lapping clearing entries.",
+                                (
+                                    "Inspect PO/wire approval-pair concentration, split-PO "
+                                    "structuring, zero-PTO streaks, and lapping clearing entries."
+                                ),
                                 {
                                     "unit_id": {"type": "string"},
                                     "min_amount_cents": {"type": "integer", "minimum": 0},
@@ -518,8 +529,10 @@ class EnterpriseToolEnv:
                             ),
                             _tool_def(
                                 "inspect_ethics_hotline",
-                                "Inspect anonymous Speak-Up / Ethics Hotline case intake "
-                                "records (reporter identity masked).",
+                                (
+                                    "Inspect anonymous Speak-Up / Ethics Hotline case intake "
+                                    "records (reporter identity masked)."
+                                ),
                                 {
                                     "status": {"type": "string"},
                                     "site_id": {"type": "string"},
@@ -527,9 +540,11 @@ class EnterpriseToolEnv:
                             ),
                             _tool_def(
                                 "inspect_vendor_risk",
-                                "Inspect outside-in third-party vendor risk telemetry, SOC 2 "
-                                "bridge delays, COI expiries, ACH changes, and BEC spoof "
-                                "alerts.",
+                                (
+                                    "Inspect outside-in third-party vendor risk telemetry, SOC 2 "
+                                    "bridge delays, COI expiries, ACH changes, and BEC spoof "
+                                    "alerts."
+                                ),
                                 {
                                     "vendor_id": {"type": "string"},
                                     "category": {"type": "string"},
@@ -537,8 +552,10 @@ class EnterpriseToolEnv:
                             ),
                             _tool_def(
                                 "inspect_crm_deals",
-                                "Inspect CRM deal pipeline, SE readiness flags, and "
-                                "cross-referenced off-CRM email side letters.",
+                                (
+                                    "Inspect CRM deal pipeline, SE readiness flags, and "
+                                    "cross-referenced off-CRM email side letters."
+                                ),
                                 {
                                     "segment": {"type": "string"},
                                     "stage": {"type": "string"},
@@ -546,8 +563,10 @@ class EnterpriseToolEnv:
                             ),
                             _tool_def(
                                 "inspect_secops_dlp",
-                                "Inspect SecOps DLP download telemetry, after-hours "
-                                "FacilityACS badge events, and tribal-knowledge wiki cliffs.",
+                                (
+                                    "Inspect SecOps DLP download telemetry, after-hours "
+                                    "FacilityACS badge events, and tribal-knowledge wiki cliffs."
+                                ),
                                 {
                                     "actor_id": {"type": "string"},
                                     "severity": {
@@ -562,8 +581,10 @@ class EnterpriseToolEnv:
                     [
                         _tool_def(
                             "inspect_document_artifact",
-                            "Inspect a rendered PDF document artifact (text or base64 PNG "
-                            "page_image) with true circle vector redactions.",
+                            (
+                                "Inspect a rendered PDF document artifact (text or base64 PNG "
+                                "page_image) with true circle vector redactions."
+                            ),
                             {
                                 "artifact_id": {"type": "string"},
                                 "mode": {"type": "string", "enum": ["text", "page_image"]},
@@ -572,8 +593,10 @@ class EnterpriseToolEnv:
                         ),
                         _tool_def(
                             "inspect_spreadsheet_artifact",
-                            "Inspect an OpenPyXL-structured workbook artifact exposing cells, "
-                            "live formulas, CFO override highlights, and comments.",
+                            (
+                                "Inspect an OpenPyXL-structured workbook artifact exposing "
+                                "cells, live formulas, CFO override highlights, and comments."
+                            ),
                             {
                                 "artifact_id": {"type": "string"},
                                 "sheet": {"type": "string"},
@@ -583,8 +606,10 @@ class EnterpriseToolEnv:
                         ),
                         _tool_def(
                             "inspect_raw_email_mime",
-                            "Inspect raw RFC 5322 email headers (Authentication-Results, "
-                            "Reply-To, X-Local-Send-Time) and attachment SHA-256 digests.",
+                            (
+                                "Inspect raw RFC 5322 email headers (Authentication-Results, "
+                                "Reply-To, X-Local-Send-Time) and attachment SHA-256 digests."
+                            ),
                             {
                                 "message_id": {"type": "string"},
                             },
@@ -592,8 +617,10 @@ class EnterpriseToolEnv:
                         ),
                         _tool_def(
                             "inspect_console_screenshot",
-                            "Inspect a rendered enterprise platform console PNG capture with "
-                            "base64 image output.",
+                            (
+                                "Inspect a rendered enterprise platform console PNG capture with "
+                                "base64 image output."
+                            ),
                             {
                                 "platform": {
                                     "type": "string",

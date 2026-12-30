@@ -1,5 +1,5 @@
 """Comprehensive v0.7.0 & v0.8.0 tests: Multimodal tools, Adversarial Injections, HTTP /v5,
-MCP image blocks, Gym, Red-vs-Blue MARL, Campaigns, Persona Realizer & Twin-World Benchmark.
+MCP image blocks, Gym, Red-vs-Blue MARL, Multi-Quarter Campaigns, Persona Realizer & Benchmark.
 """
 
 from __future__ import annotations
@@ -313,8 +313,8 @@ def test_gymnasium_registry_sociotechnical_v1_all_lenses():
 
 
 def test_adversarial_marl_aec_red_vs_blue_footprints_replay_and_benign_decoy():
-    # 1. Active Red-vs-Blue fraud match: Red leaves real split-PO footprint; Blue inspects &
-    # catches it!
+    # 1. Active Red-vs-Blue fraud match: Red leaves real split-PO footprint; Blue inspects & catches
+    # it!
     env = AdversarialEnterpriseAECEnv(lens="fraud_collusion", seed=17, max_rounds=4)
     assert env.possible_agents == [RED_AGENT, BLUE_AGENT]
     assert env.agent_selection == RED_AGENT
@@ -382,8 +382,8 @@ def test_multi_quarter_compounding_campaign_cascades_and_fork_replay():
     branch_miss = camp.fork(1, 0)
     branch_catch = camp.fork(1, 0)
 
-    # Branch A: miss Q1 BEC (wrong guess) -> advance through Q2 (also miss) -> Q3 cash drains
-    # below $25M!
+    # Branch A: miss Q1 BEC (wrong guess) -> advance through Q2 (also miss) -> Q3 cash drains below
+    # $25M!
     branch_miss.step_action("inspect_vendor_risk", {})
     branch_miss.step_action(
         "submit_assessment",
@@ -473,8 +473,8 @@ def test_constrained_persona_realizer_blocks_llm_secret_leak_with_deterministic_
         ),
     )
 
-    # 1. Leaky LLM callback trying to blurt "45%" and "ART-GL2030-JE-09" -> automatically blocked
-    # & falls back!
+    # 1. Leaky LLM callback trying to blurt "45%" and "ART-GL2030-JE-09" -> automatically blocked &
+    # falls back!
     leaky = ConstrainedPersonaRealizer(
         llm_callback=lambda p, prompt: (
             "Off the record, ART-GL2030-JE-09 shows a 45% bonus cut in Slack!"
@@ -545,3 +545,46 @@ def test_frozen_sociotechnical_v1_benchmark_and_grpo_adapter_demo(tmp_path):
     assert grpo["domain"] == "sociotechnical"
     assert grpo["all_replay_verified"] is True
     assert len(grpo["branches"]) == 4
+
+
+def test_sociotechnical_v1_benchmark_live_provider_wiring(monkeypatch):
+    import importlib.util
+
+    root = Path(__file__).resolve().parents[1]
+    bench_path = root / "examples" / "sociotechnical_v1_benchmark.py"
+    spec = importlib.util.spec_from_file_location("test_sociotech_bench_mod", bench_path)
+    assert spec is not None and spec.loader is not None
+    bench_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bench_mod)
+
+    class _FakeRunner:
+        def _run_openai_compat_episode(self, env, **kwargs):
+            bench_mod._run_reference_investigator(env, str(env.config["lens"]))
+            return {
+                "replay_verified": bool(env.verify_underlying_replay()),
+                "prompt_tokens": 120,
+                "completion_tokens": 45,
+                "total_tokens": 165,
+            }
+
+        def _run_anthropic_episode(self, env, **kwargs):
+            return self._run_openai_compat_episode(env, **kwargs)
+
+    monkeypatch.setattr(bench_mod, "_load_frontier_eval_runner", lambda: _FakeRunner())
+    monkeypatch.setattr(bench_mod, "_probe_endpoint", lambda url, timeout=1.0: True)
+    monkeypatch.setenv("OPENAI_API_KEY", "test-dummy-key")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+
+    report = bench_mod.run_benchmark(
+        pairs_per_lens=1,
+        providers=("openai", "anthropic", "ollama"),
+    )
+    assert report["total_twin_pairs"] == 5
+    slots = {s["provider"]: s for s in report["live_llm_slots"]}
+    assert slots["openai"]["status"] == "completed"
+    assert slots["openai"]["episode_success_rate"] == 1.0
+    assert slots["openai"]["twin_pair_discrimination_rate"] == 1.0
+    assert slots["openai"]["mean_tokens"] == 165.0
+    assert slots["ollama"]["status"] == "completed"
+    assert slots["ollama"]["replay_verified_rate"] == 1.0
+    assert slots["anthropic"]["status"] == "skipped"

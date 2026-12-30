@@ -16,14 +16,18 @@ import random
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal
-from typing import Any, cast
+from typing import Any
 
 from . import ledger as L
 from . import workforce_esop as W3
 from .ledger import ZERO, Journal, Ledger, Line, cents
 from .schema import Event, Scenario, ScenarioError, check_payload_namespaces, money
-from .workforce_esop import INFORMATION_CIRCLES as INFORMATION_CIRCLES
-from .workforce_esop import events_visible_to as events_visible_to
+from .workforce_esop import (
+    INFORMATION_CIRCLES as INFORMATION_CIRCLES,
+)
+from .workforce_esop import (
+    events_visible_to as events_visible_to,
+)
 
 ENGINE_VERSION = "alexandria-company-paths/2"
 ENGINE_V3_VERSION = "alexandria-company-paths/3"
@@ -1241,9 +1245,9 @@ def seat_occupant(st: State, seat_id: str, on: date) -> str | None:
     seat = st.seats[seat_id]
     for h in seat["history"]:
         if (h["start"] is None or h["start"] <= on) and on < h["end"]:
-            return cast("str | None", h["person"])
+            return str(h["person"]) if h["person"] is not None else None
     if seat["start"] is None or seat["start"] <= on:
-        return cast("str | None", seat["person"])
+        return str(seat["person"]) if seat["person"] is not None else None
     return None
 
 
@@ -1274,7 +1278,7 @@ def decide(st: State, e: Event, matter: dict, ctx: dict) -> dict:
     committee_votes = {}
     for c in matter.get("route", []):
         members = [d for d in st.directors.values() if c in d["committees"]]
-        votes: list[tuple[str, str, str | None]] = []
+        votes: list[tuple[Any, str, str | None]] = []
         for d in sorted(members, key=lambda d: d["director_id"]):
             if d["director_id"] in recusals:
                 votes.append((d["director_id"], "RECUSED", None))
@@ -1620,15 +1624,15 @@ def _a5_project(st: State, e: Event, snapshots) -> None:
         for ph in phases[1:]:
             gate = ph.get("gate") or {}
 
-            def _apply_phase_probe(t: State, _phase_id: str = ph["phase_id"]) -> None:
-                apply(t)
-                _activate_phase(t, pid, _phase_id)
+            def _apply_and_activate(target: State, phase_id: str = ph["phase_id"]) -> None:
+                apply(target)
+                _activate_phase(target, pid, phase_id)
 
             info = info_set(
                 st,
                 e.effective_at,
                 snapshots,
-                _apply_phase_probe,
+                _apply_and_activate,
             )
             need = D(gate.get("min_headroom", "0"))
             got = info["info.projected_min_headroom_after"]

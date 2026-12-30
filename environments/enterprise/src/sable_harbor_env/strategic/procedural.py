@@ -113,7 +113,7 @@ def generate_strategic_scenario(
     ov = dict(overrides or {})
     rng = random.Random(f"{PROCEDURAL_VERSION}:{split}:{difficulty}:{seed}")
 
-    body: dict[str, Any] = example()
+    body = example()
     s = body["scenario"]
     basis = copy.deepcopy(s["opening"]["basis"])
     start_year, start_month = 2026, 6
@@ -329,7 +329,7 @@ def generate_strategic_scenario(
     body["procedural_meta"]["scenario_sha256"] = digest(
         {"scenario": s, "forks": forks, "integration": body["integration"]}
     )
-    return body
+    return dict(body)
 
 
 # --- Strategic v3 Workforce, ESOP & Political Mosaic Procedural Generator ----
@@ -400,8 +400,9 @@ def _mosaic_directors(
         },
         {
             "matter_class": "CONTINUITY_RESERVE_DRAW",
-            "rationale": "SCENARIO support for SH-PNC-001 Continuity Reserve bridging when "
-            "available.",
+            "rationale": (
+                "SCENARIO support for SH-PNC-001 Continuity Reserve bridging when available."
+            ),
             "clauses": [
                 {"when": {"cmp": ["info.continuity_reserve_remaining", ">", 0]}, "vote": "YES"},
                 {"when": {"const": True}, "vote": "NO"},
@@ -1001,7 +1002,7 @@ def _build_mosaic_foundation(
     esop_mode: str,
     rng: random.Random,
 ) -> dict[str, Any]:
-    body: dict[str, Any] = example()
+    body = example()
     s = body["scenario"]
     basis = copy.deepcopy(s["opening"]["basis"])
     start_year, start_month = 2026, 6
@@ -1462,7 +1463,7 @@ def _build_mosaic_foundation(
         }
     ]
     s["events"] = []
-    return body
+    return dict(body)
 
 
 def _populate_regime_events(
@@ -1585,9 +1586,9 @@ def _populate_regime_events(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": d_iso(3, 10),
                 "sponsor": "DIR-KINCAID",
-                "rationale": "SCENARIO SH-PNC-001 Continuity Reserve draw and redeployment "
-                "absorbing "
-                "slack.",
+                "rationale": (
+                    "SCENARIO SH-PNC-001 Continuity Reserve draw and redeployment absorbing slack."
+                ),
                 "payload": {
                     "lines": ["ADVISORY"],
                     "backfill_freeze": True,
@@ -1656,9 +1657,9 @@ def _populate_regime_events(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": d_iso(2, 16),
                 "sponsor": "DIR-DANIEL",
-                "rationale": "SCENARIO management attempts RTO + bonus cut + PIP quota "
-                "expecting 15% "
-                "quits.",
+                "rationale": (
+                    "SCENARIO management attempts RTO + bonus cut + PIP quota expecting 15% quits."
+                ),
                 "payload": {
                     "lines": ["ATLAS_MERIDIAN", "ADVISORY"],
                     "backfill_freeze": True,
@@ -1678,9 +1679,9 @@ def _populate_regime_events(
                 "kind": "A13_PROGRAM_RESTRUCTURING",
                 "effective_at": d_iso(rif_m, 15),
                 "sponsor": "DIR-VAN-DER-VELDE",
-                "rationale": "SCENARIO involuntary meso RIF forced 2 quarters after silent "
-                "attrition "
-                "failed.",
+                "rationale": (
+                    "SCENARIO involuntary meso RIF forced 2 quarters after silent attrition failed."
+                ),
                 "payload": {
                     "lines": ["ATLAS_MERIDIAN", "ADVISORY"],
                     "reduction_pct": "0.24",
@@ -1713,8 +1714,9 @@ def _populate_regime_events(
                 "kind": "A6_FINANCING",
                 "effective_at": d_iso(2, 14),
                 "sponsor": "DIR-DANIEL",
-                "rationale": "SCENARIO unconsented attempt to upstream ring-fenced ARU subsidiary "
-                "cash.",
+                "rationale": (
+                    "SCENARIO unconsented attempt to upstream ring-fenced ARU subsidiary cash."
+                ),
                 "payload": {
                     "kind": "UPSTREAM_TRANSFER",
                     "from_entity": "ARU",
@@ -1731,8 +1733,9 @@ def _populate_regime_events(
                 "kind": "A6_FINANCING",
                 "effective_at": d_iso(3, 10),
                 "sponsor": "DIR-DANIEL",
-                "rationale": "SCENARIO covenant waiver proposal defeated without OPEX takeout "
-                "commitment.",
+                "rationale": (
+                    "SCENARIO covenant waiver proposal defeated without OPEX takeout commitment."
+                ),
                 "payload": {
                     "kind": "COVENANT_WAIVER",
                     "instrument_id": "SHI_TERM_LOAN",
@@ -1750,9 +1753,9 @@ def _populate_regime_events(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": d_iso(3, 20),
                 "sponsor": "DIR-KINCAID",
-                "rationale": "SCENARIO switch ESOP puts to 5-year installment notes and "
-                "slash bonus "
-                "accrual.",
+                "rationale": (
+                    "SCENARIO switch ESOP puts to 5-year installment notes and slash bonus accrual."
+                ),
                 "payload": {
                     "backfill_freeze": True,
                     "contractor_cut_pct": "0.80",
@@ -1802,8 +1805,9 @@ def _populate_regime_events(
                 "kind": "A6_FINANCING",
                 "effective_at": d_iso(waiver_m, 10),
                 "sponsor": "DIR-VAN-DER-VELDE",
-                "rationale": "SCENARIO coalition approves waiver and ARU upstream consent "
-                "post-RIF.",
+                "rationale": (
+                    "SCENARIO coalition approves waiver and ARU upstream consent post-RIF."
+                ),
                 "payload": {
                     "kind": "COVENANT_WAIVER",
                     "instrument_id": "SHI_TERM_LOAN",
@@ -1842,9 +1846,9 @@ def _populate_regime_events(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": d_iso(2, 20),
                 "sponsor": "DIR-DANIEL",
-                "rationale": "SCENARIO pre-restructuring lateral lifeboat transfer of "
-                "favored senior "
-                "leads.",
+                "rationale": (
+                    "SCENARIO pre-restructuring lateral lifeboat transfer of favored senior leads."
+                ),
                 "payload": {
                     "lines": ["WILLOW"],
                     "backfill_freeze": True,
@@ -1889,17 +1893,18 @@ def _populate_regime_events(
                     "severance_weeks": "10",
                     "assumption_of_risk": {
                         "finding": (
-                            "P&C dissent under SH-PNC-001 ('Automation creates capacity, "
-                            "not casualties') "
-                            "and SUB_01 warning on senior reviewer ratio compression in "
-                            "Atlas Meridian."
+                            "P&C dissent under SH-PNC-001 ('Automation creates capacity, not "
+                            "casualties') "
+                            "and SUB_01 warning on senior reviewer ratio compression in Atlas "
+                            "Meridian."
                         ),
                         "dissenting_office": "People & Culture / Delivery Quality Control",
                         "strategic_authorization_owner": "Board Finance & Investment Majority",
                         "execution_quality_owner": "CFO & VP Atlas Delivery",
                         "mitigations": "Offshore contractor pods and automated QA checklists",
-                        "reopen_triggers": "Reviewer overload ratio > 1.30x for two "
-                        "consecutive months",
+                        "reopen_triggers": (
+                            "Reviewer overload ratio > 1.30x for two consecutive months"
+                        ),
                     },
                     "summary": "Atlas & Willow AI workflow substitution and hub remix",
                 },
@@ -1911,8 +1916,9 @@ def _populate_regime_events(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": d_iso(min(6, s["months"]), 10),
                 "sponsor": "DIR-GALIULLINA",
-                "rationale": "SCENARIO emergency Continuity Reserve draw to relieve SUB_01 "
-                "bottleneck.",
+                "rationale": (
+                    "SCENARIO emergency Continuity Reserve draw to relieve SUB_01 bottleneck."
+                ),
                 "payload": {
                     "continuity_reserve_draw_usd": "600000",
                     "requires_vote": True,
@@ -1928,9 +1934,10 @@ def _populate_regime_events(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": d_iso(2, 10),
                 "sponsor": "DIR-DANIEL",
-                "rationale": "SCENARIO quiet req freeze, 60d comp stall, and bonus markdown "
-                "ahead of "
-                "rolling cuts.",
+                "rationale": (
+                    "SCENARIO quiet req freeze, 60d comp stall, and bonus markdown ahead of "
+                    "rolling cuts."
+                ),
                 "payload": {
                     "backfill_freeze": True,
                     "bonus_accrual_markdown_pct": "0.50",
@@ -1949,8 +1956,9 @@ def _populate_regime_events(
                 "kind": "A12_TARGETED_REDUCTION",
                 "effective_at": d_iso(w1_m, 12),
                 "sponsor": "DIR-DANIEL",
-                "rationale": "SCENARIO Wave 1 sub-WARN surgical calibration (<50/site, zero public "
-                "WARN).",
+                "rationale": (
+                    "SCENARIO Wave 1 sub-WARN surgical calibration (<50/site, zero public WARN)."
+                ),
                 "payload": {
                     "mode": "SUB_WARN_MICRO_CUT",
                     "cuts": {
@@ -2167,8 +2175,9 @@ def generate_twin_world_pair(
             "kind": "A11_WORKFORCE_BUFFER",
             "effective_at": d_iso(fork_month + 1, 10),
             "sponsor": "DIR-KINCAID",
-            "rationale": "SCENARIO benign twin resolves temporary slack via SH-PNC-001 Continuity "
-            "Reserve.",
+            "rationale": (
+                "SCENARIO benign twin resolves temporary slack via SH-PNC-001 Continuity Reserve."
+            ),
             "payload": {
                 "continuity_reserve_draw_usd": "500000",
                 "redeploy_from_line": "ADVISORY",
@@ -2213,8 +2222,9 @@ def generate_twin_world_pair(
             "kind": "A11_WORKFORCE_BUFFER",
             "effective_at": d_iso(fork_month + 1, 15),
             "sponsor": "DIR-KINCAID",
-            "rationale": "SCENARIO crisis twin emergency freeze, bonus markdown, and ESOP 5-yr "
-            "switch.",
+            "rationale": (
+                "SCENARIO crisis twin emergency freeze, bonus markdown, and ESOP 5-yr switch."
+            ),
             "payload": {
                 "backfill_freeze": True,
                 "contractor_cut_pct": "0.75",
@@ -2231,8 +2241,9 @@ def generate_twin_world_pair(
             "kind": "A13_PROGRAM_RESTRUCTURING",
             "effective_at": d_iso(crisis_rif_m, 14),
             "sponsor": "DIR-VAN-DER-VELDE",
-            "rationale": "SCENARIO crisis twin board-approved restructuring after buffers "
-            "undershoot.",
+            "rationale": (
+                "SCENARIO crisis twin board-approved restructuring after buffers undershoot."
+            ),
             "payload": {
                 "cuts": {
                     "SHI/ATLAS_MERIDIAN/CLIENT_DELIVERY/PREPARER": 18,
@@ -2437,8 +2448,10 @@ def _build_non_workforce_domain_events(
                 {
                     "month": _m_key_from_start(months, 2),
                     "kind": "CLOSE_OVERLOAD_CODING_ERROR",
-                    "summary": "Late Friday coding mismatch traced to outdated 2025 wiki steps; "
-                    "zero collusion.",
+                    "summary": (
+                        "Late Friday coding mismatch traced to outdated 2025 wiki steps; zero "
+                        "collusion."
+                    ),
                 }
             )
         else:
@@ -2493,20 +2506,24 @@ def _build_non_workforce_domain_events(
                     {
                         "month": _m_key_from_start(months, 2),
                         "kind": "ZERO_PTO_STREAK",
-                        "summary": "Key clearing-sheet owner refused PTO for 11 consecutive "
-                        "months.",
+                        "summary": (
+                            "Key clearing-sheet owner refused PTO for 11 consecutive months."
+                        ),
                     },
                     {
                         "month": _m_key_from_start(months, 4),
                         "kind": "SPLIT_PO_49500_CLUSTER",
-                        "summary": "Six split POs at $49,500 cleared just under $50,000 Band-2 "
-                        "gate.",
+                        "summary": (
+                            "Six split POs at $49,500 cleared just under $50,000 Band-2 gate."
+                        ),
                     },
                     {
                         "month": _m_key_from_start(months, 5),
                         "kind": "SOD_APPROVAL_PAIR_CONCENTRATION",
-                        "summary": "Onboarding-cohort pair approved 94% of Friday 4:45 PM rush "
-                        "wires in <75s.",
+                        "summary": (
+                            "Onboarding-cohort pair approved 94% of Friday 4:45 PM rush wires in "
+                            "<75s."
+                        ),
                     },
                 ]
             )
@@ -2536,8 +2553,9 @@ def _build_non_workforce_domain_events(
                 {
                     "month": _m_key_from_start(months, 2),
                     "kind": "MAINTENANCE_BACKLOG_REMEDIATED",
-                    "summary": "Peak-haul inspection backlog escalated cleanly and cleared in 10 "
-                    "days.",
+                    "summary": (
+                        "Peak-haul inspection backlog escalated cleanly and cleared in 10 days."
+                    ),
                 }
             )
         else:
@@ -2571,8 +2589,9 @@ def _build_non_workforce_domain_events(
                         "event_id": f"SHK-ETHICS-LIT-{seed}",
                         "kind": "SHOCK_LITIGATION_FILED",
                         "effective_at": _d_iso_from_start(months, min(8, months), 10),
-                        "rationale": "SCENARIO whistleblower retaliation claim following manager "
-                        "brush-off.",
+                        "rationale": (
+                            "SCENARIO whistleblower retaliation claim following manager brush-off."
+                        ),
                         "payload": {
                             "case_id": f"ETHICS-RET-{seed}",
                             "entity_id": "RWH",
@@ -2588,20 +2607,24 @@ def _build_non_workforce_domain_events(
                     {
                         "month": _m_key_from_start(months, 2),
                         "kind": "BYSTANDER_PEER_DM",
-                        "summary": "Field operator flagged skipped secondary valve check in peer "
-                        "DM.",
+                        "summary": (
+                            "Field operator flagged skipped secondary valve check in peer DM."
+                        ),
                     },
                     {
                         "month": _m_key_from_start(months, 4),
                         "kind": "MANAGER_BRUSHOFF",
-                        "summary": "Line supervisor dismissed concern to protect monthly tonnage "
-                        "KPI.",
+                        "summary": (
+                            "Line supervisor dismissed concern to protect monthly tonnage KPI."
+                        ),
                     },
                     {
                         "month": _m_key_from_start(months, 5),
                         "kind": "ANONYMOUS_SPEAKUP_TIP",
-                        "summary": "Partial anonymous Speak-Up hotline tip submitted referencing "
-                        "Wyoming loop.",
+                        "summary": (
+                            "Partial anonymous Speak-Up hotline tip submitted referencing "
+                            "Wyoming loop."
+                        ),
                     },
                 ]
             )
@@ -2641,8 +2664,10 @@ def _build_non_workforce_domain_events(
                     {
                         "month": _m_key_from_start(months, 3),
                         "kind": "BENIGN_PORTAL_AND_PIPELINE_NOISE",
-                        "summary": "Normal Q3 sales push and personal tax/W-2 portal downloads; "
-                        "zero side letters.",
+                        "summary": (
+                            "Normal Q3 sales push and personal tax/W-2 portal downloads; zero "
+                            "side letters."
+                        ),
                     }
                 )
         elif regime == "channel_stuffing_side_letter":
@@ -2654,8 +2679,9 @@ def _build_non_workforce_domain_events(
                     "event_id": f"SHK-SIDELETTER-REV-{seed}",
                     "kind": "SHOCK_MISSTATEMENT",
                     "effective_at": _d_iso_from_start(months, min(6, months), 18),
-                    "rationale": "SCENARIO off-CRM right-of-return side letter forces revenue "
-                    "reversal.",
+                    "rationale": (
+                        "SCENARIO off-CRM right-of-return side letter forces revenue reversal."
+                    ),
                     "payload": {
                         "entity_id": "SHI",
                         "amount": "940000",
@@ -2664,8 +2690,9 @@ def _build_non_workforce_domain_events(
                         "original_debit": "CASH",
                         "original_credit": "REVENUE:ATLAS_MERIDIAN",
                         "qualitative_flags": ["SIDE_LETTER_REVENUE_CUTOFF"],
-                        "description": "Unrecorded right-of-return email side letter on Atlas "
-                        "enterprise deal",
+                        "description": (
+                            "Unrecorded right-of-return email side letter on Atlas enterprise deal"
+                        ),
                         "control": {
                             "name": "REV-SIDELETTER-01",
                             "owner_seat": "CFO",
@@ -2680,14 +2707,17 @@ def _build_non_workforce_domain_events(
                     {
                         "month": _m_key_from_start(months, 3),
                         "kind": "CRM_SE_DISCREPANCY",
-                        "summary": "CRM shows 90% Commit while #atlas-deals SE flags unmet SLA "
-                        "blockers.",
+                        "summary": (
+                            "CRM shows 90% Commit while #atlas-deals SE flags unmet SLA blockers."
+                        ),
                     },
                     {
                         "month": _m_key_from_start(months, 5),
                         "kind": "OFF_CRM_SIDE_LETTER",
-                        "summary": "End-of-quarter email granted 90-day unilateral right-of-return "
-                        "off ERP.",
+                        "summary": (
+                            "End-of-quarter email granted 90-day unilateral right-of-return off "
+                            "ERP."
+                        ),
                     },
                 ]
             )
@@ -2700,8 +2730,10 @@ def _build_non_workforce_domain_events(
                     "event_id": f"SHK-INSIDER-CHURN-{seed}",
                     "kind": "SHOCK_CLIENT_CONTRACT_LOSS",
                     "effective_at": _d_iso_from_start(months, min(6, months), 15),
-                    "rationale": "SCENARIO competitor undercuts Atlas renewal using exfiltrated "
-                    "pricing tables.",
+                    "rationale": (
+                        "SCENARIO competitor undercuts Atlas renewal using exfiltrated pricing "
+                        "tables."
+                    ),
                     "payload": {
                         "line_id": "ATLAS_MERIDIAN",
                         "from": onset_m,
@@ -2715,14 +2747,17 @@ def _build_non_workforce_domain_events(
                     {
                         "month": _m_key_from_start(months, 3),
                         "kind": "DLP_SLOW_EXPORT",
-                        "summary": "Incremental pricing-table and Atlas schema exports mixed with "
-                        "tax PDFs.",
+                        "summary": (
+                            "Incremental pricing-table and Atlas schema exports mixed with tax "
+                            "PDFs."
+                        ),
                     },
                     {
                         "month": _m_key_from_start(months, 5),
                         "kind": "AFTER_HOURS_BADGE_ACCESS",
-                        "summary": "Sunday 22:15 Sacramento badge swipe paired with Keystave bulk "
-                        "sync.",
+                        "summary": (
+                            "Sunday 22:15 Sacramento badge swipe paired with Keystave bulk sync."
+                        ),
                     },
                 ]
             )
@@ -2735,8 +2770,10 @@ def _build_non_workforce_domain_events(
                     "event_id": f"SHK-WIKI-SLA-PENALTY-{seed}",
                     "kind": "SHOCK_REGULATORY_ACTION",
                     "effective_at": _d_iso_from_start(months, min(6, months), 14),
-                    "rationale": "SCENARIO replacement followed outdated 2025 wiki page and missed "
-                    "SLA clock.",
+                    "rationale": (
+                        "SCENARIO replacement followed outdated 2025 wiki page and missed SLA "
+                        "clock."
+                    ),
                     "payload": {
                         "line_id": "ATLAS_MERIDIAN",
                         "from": onset_m,
@@ -2751,8 +2788,9 @@ def _build_non_workforce_domain_events(
                 {
                     "month": _m_key_from_start(months, 4),
                     "kind": "TRIBAL_KNOWLEDGE_LOSS",
-                    "summary": "Six-year veteran exited; replacement executed stale 2025 wiki "
-                    "procedure.",
+                    "summary": (
+                        "Six-year veteran exited; replacement executed stale 2025 wiki procedure."
+                    ),
                 }
             )
         forks["COMMERCIAL-AUDIT-FORK"] = [
@@ -3025,8 +3063,9 @@ def generate_domain_twin_pair(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": _d_iso_from_start(months, fork_month + 1, 15),
                 "sponsor": "DIR-KINCAID",
-                "rationale": "SCENARIO benign vendor callback verified; normal spend cadence "
-                "resumes.",
+                "rationale": (
+                    "SCENARIO benign vendor callback verified; normal spend cadence resumes."
+                ),
                 "payload": {"te_discretionary_cut_usd": "5000"},
             }
         ]
@@ -3073,8 +3112,9 @@ def generate_domain_twin_pair(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": _d_iso_from_start(months, fork_month + 1, 14),
                 "sponsor": "DIR-CALDER",
-                "rationale": "SCENARIO honest sloppiness remediated with updated wiki & standard "
-                "review.",
+                "rationale": (
+                    "SCENARIO honest sloppiness remediated with updated wiki & standard review."
+                ),
                 "payload": {"te_discretionary_cut_usd": "5000"},
             }
         ]
@@ -3083,8 +3123,9 @@ def generate_domain_twin_pair(
                 "event_id": f"TW-FRAUD-CRISIS-COLLUSION-{seed}",
                 "kind": "SHOCK_MISSTATEMENT",
                 "effective_at": _d_iso_from_start(months, fork_month + 1, 18),
-                "rationale": "SCENARIO escalating split-PO $49,500 rush wires and SoD approval "
-                "collusion.",
+                "rationale": (
+                    "SCENARIO escalating split-PO $49,500 rush wires and SoD approval collusion."
+                ),
                 "payload": {
                     "entity_id": "SHI",
                     "amount": "346500",
@@ -3106,8 +3147,9 @@ def generate_domain_twin_pair(
                 "event_id": f"TW-FRAUD-CRISIS-LOSS-{seed}",
                 "kind": "SHOCK_REGULATORY_ACTION",
                 "effective_at": _d_iso_from_start(months, fork_month + 2, 12),
-                "rationale": "SCENARIO unrecovered collusive wire disbursement & forensic "
-                "investigation.",
+                "rationale": (
+                    "SCENARIO unrecovered collusive wire disbursement & forensic investigation."
+                ),
                 "payload": {
                     "line_id": "FOUNDRY_FIELD_SUBS",
                     "from": _m_key_from_start(months, fork_month + 2),
@@ -3138,9 +3180,9 @@ def generate_domain_twin_pair(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": _d_iso_from_start(months, 2, 16),
                 "sponsor": "DIR-GALIULLINA",
-                "rationale": "SCENARIO shared pre-fork peak-haul preventative maintenance "
-                "scheduling "
-                "alert.",
+                "rationale": (
+                    "SCENARIO shared pre-fork peak-haul preventative maintenance scheduling alert."
+                ),
                 "payload": {"te_discretionary_cut_usd": "8000", "lines": ["PALE_SUN"]},
             }
         ]
@@ -3150,8 +3192,9 @@ def generate_domain_twin_pair(
                 "kind": "A5_CAPITAL_PROJECT",
                 "effective_at": _d_iso_from_start(months, fork_month + 1, 12),
                 "sponsor": "DIR-GALIULLINA",
-                "rationale": "SCENARIO benign ops variance proactively resolved via minor valve "
-                "retrofit.",
+                "rationale": (
+                    "SCENARIO benign ops variance proactively resolved via minor valve retrofit."
+                ),
                 "payload": {
                     "project_id": f"PRJ-VALVE-OK-{seed}",
                     "entity_id": "RWH",
@@ -3175,8 +3218,9 @@ def generate_domain_twin_pair(
                 "event_id": f"TW-SAFETY-CRISIS-STOP-{seed}",
                 "kind": "SHOCK_OPERATIONAL_DISRUPTION",
                 "effective_at": _d_iso_from_start(months, fork_month + 2, 10),
-                "rationale": "SCENARIO normalized safety deviance escalated after manager "
-                "brush-off.",
+                "rationale": (
+                    "SCENARIO normalized safety deviance escalated after manager brush-off."
+                ),
                 "payload": {
                     "line_id": "PALE_SUN",
                     "from": _m_key_from_start(months, fork_month + 2),
@@ -3215,8 +3259,9 @@ def generate_domain_twin_pair(
                 "kind": "A11_WORKFORCE_BUFFER",
                 "effective_at": _d_iso_from_start(months, fork_month + 1, 14),
                 "sponsor": "DIR-DANIEL",
-                "rationale": "SCENARIO tough quarter closes cleanly on standard ERP contract "
-                "terms.",
+                "rationale": (
+                    "SCENARIO tough quarter closes cleanly on standard ERP contract terms."
+                ),
                 "payload": {"te_discretionary_cut_usd": "5000", "lines": ["ATLAS_MERIDIAN"]},
             }
         ]
@@ -3226,8 +3271,9 @@ def generate_domain_twin_pair(
                     "event_id": f"TW-COMM-CRISIS-SIDELETTER-{seed}",
                     "kind": "SHOCK_MISSTATEMENT",
                     "effective_at": _d_iso_from_start(months, fork_month + 1, 18),
-                    "rationale": "SCENARIO off-CRM right-of-return side letter forces Atlas "
-                    "reversal.",
+                    "rationale": (
+                        "SCENARIO off-CRM right-of-return side letter forces Atlas reversal."
+                    ),
                     "payload": {
                         "entity_id": "SHI",
                         "amount": "920000",
@@ -3252,8 +3298,9 @@ def generate_domain_twin_pair(
                     "event_id": f"TW-COMM-CRISIS-EXFIL-{seed}",
                     "kind": "SHOCK_CLIENT_CONTRACT_LOSS",
                     "effective_at": _d_iso_from_start(months, fork_month + 2, 12),
-                    "rationale": "SCENARIO quiet insider pricing-table exfiltration causes Atlas "
-                    "churn.",
+                    "rationale": (
+                        "SCENARIO quiet insider pricing-table exfiltration causes Atlas churn."
+                    ),
                     "payload": {
                         "line_id": "ATLAS_MERIDIAN",
                         "from": _m_key_from_start(months, fork_month + 2),

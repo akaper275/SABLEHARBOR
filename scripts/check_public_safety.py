@@ -22,7 +22,7 @@ ALLOWED_LARGE_PUBLIC_ARTIFACTS = {
     # Exact-byte pin refreshed with catalog rebuilds; full history lives in git log.
     Path("docs/internal/institutional_catalog.sqlite3"): (
         16166912,
-        "8513c067866c8fe9fbb366056d4384b41aa432129deb8808123da4dfc05678d8",
+        "bf03c1304f471f176f078d75b6187423476fb5e6f8db7a8b011695b9274322ad",
     ),
     # November 6 company-record edition: the delivery manifest grows past 10 MiB
     # with declared authored extensions (16,689 versions across 1,800 source systems).

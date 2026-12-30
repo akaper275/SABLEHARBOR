@@ -174,8 +174,8 @@ class MultiQuarterCampaignEnv:
         key = (q, s)
         if key not in self._checkpoints:
             raise ValueError(
-                f"No campaign checkpoint at (quarter={q}, step={s}); "
-                f"available={sorted(self._checkpoints)}"
+                f"No campaign checkpoint at (quarter={q}, step={s}); available="
+                f"{sorted(self._checkpoints)}"
             )
         snap = self._checkpoints[key]
         child = MultiQuarterCampaignEnv.__new__(MultiQuarterCampaignEnv)

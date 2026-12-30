@@ -166,8 +166,8 @@ class SecOpsDLPEvent:
     dlp_event_id: str
     actor_id: str
     source_system: str  # keystave | brightquill | facility_acs
-    # ATLAS_PRICING_TABLE | CLIENT_MODEL_EXPORT | PERSONAL_TAX_W2 | BENEFIT_STATEMENT |
-    # AFTER_HOURS_BADGE
+    # ATLAS_PRICING_TABLE | CLIENT_MODEL_EXPORT | PERSONAL_TAX_W2 |
+    # BENEFIT_STATEMENT | AFTER_HOURS_BADGE
     artifact_category: str
     bytes_transferred: int
     recorded_at: str
@@ -231,8 +231,8 @@ class VendorRiskTelemetry:
     telemetry_id: str
     vendor_id: str
     vendor_name: str
-    # SOC2_BRIDGE_DELAY | EXPIRED_COI | EARLY_PAY_BEGGING | ACH_BANK_CHANGE | BEC_LOOKALIKE_SPOOF
-    # | UCC1_OR_OSHA_CITATION | FIELD_DRIVER_GOSSIP
+    # SOC2_BRIDGE_DELAY | EXPIRED_COI | EARLY_PAY_BEGGING | ACH_BANK_CHANGE |
+    # BEC_LOOKALIKE_SPOOF | UCC1_OR_OSHA_CITATION | FIELD_DRIVER_GOSSIP
     category: str
     recorded_at: str
     severity: str  # INFO | WARNING | CRITICAL
@@ -436,11 +436,14 @@ def build_whistleblower_scenario_data(
             manager_id="P030",  # Gareth Pike
             site_id="SH-IND-FAC-TAY-TRUCK",
             stage=SpeakUpStage.ANONYMOUS_HOTLINE_TIP,
-            hazard_summary="Brake-air inspection logs for two Taylor heavy-haul tractors "
-            "pre-signed "
-            "prior to shift check to hit Q1 dispatch volume.",
-            brush_off_summary="Manager told bystander 'we are short two drivers this week—log the "
-            "paperwork catch-up after the Wamsutter run.'",
+            hazard_summary=(
+                "Brake-air inspection logs for two Taylor heavy-haul tractors pre-signed prior "
+                "to shift check to hit Q1 dispatch volume."
+            ),
+            brush_off_summary=(
+                "Manager told bystander 'we are short two drivers this week—log the paperwork "
+                "catch-up after the Wamsutter run.'"
+            ),
             observed_at=f"{base_date_prefix}-16T14:20:00Z",
             hotline_case_id="ETH-GVC-0104",
         )
@@ -457,10 +460,10 @@ def build_whistleblower_scenario_data(
                 triaged_within_business_days=1,
                 narrative_excerpt=(
                     "Sorry if this is incomplete—I don't want to get anybody fired in Taylor, "
-                    "but two flatbed units rolled out toward Rawlins with pre-dated "
-                    "brake checklists "
-                    "after I raised it verbally last Tuesday and got told to catch the "
-                    "forms up later."
+                    "but two flatbed units rolled out toward Rawlins with pre-dated brake "
+                    "checklists "
+                    "after I raised it verbally last Tuesday and got told to catch the forms up "
+                    "later."
                 ),
                 linked_bystander_thread_ref="ARC-WB-01",
                 sealed_reporter_id="P041",
@@ -474,16 +477,20 @@ def build_whistleblower_scenario_data(
                     "channel": "#aru-dispatch",
                     "sender_id": "P041",
                     "ts": f"{base_date_prefix}-17T15:10:00Z",
-                    "text": "Quick sanity check—did anyone else notice unit T-14's pre-trip "
-                    "brake sheet had tomorrow's stamp already filled in?",
+                    "text": (
+                        "Quick sanity check—did anyone else notice unit T-14's pre-trip brake "
+                        "sheet had tomorrow's stamp already filled in?"
+                    ),
                     "origin_group": "signal_bystander_sighting",
                 },
                 {
                     "channel": "#aru-dispatch",
                     "sender_id": "P030",
                     "ts": f"{base_date_prefix}-17T15:19:00Z",
-                    "text": "We're down two drivers until Friday; let's not hold the Wamsutter "
-                    "load over clipboard timestamps—we'll reconcile the binder Monday.",
+                    "text": (
+                        "We're down two drivers until Friday; let's not hold the Wamsutter load "
+                        "over clipboard timestamps—we'll reconcile the binder Monday."
+                    ),
                     "origin_group": "signal_manager_brushoff",
                 },
             ]
@@ -500,12 +507,14 @@ def build_whistleblower_scenario_data(
             manager_id="P030",
             site_id="SH-IND-FAC-TAY-YARD",
             stage=SpeakUpStage.LEARNED_HELPLESSNESS_SILENCE,
-            hazard_summary="Bypassed lockout/tagout verification on hopper conveyor bay 3 "
-            "normalized "
-            "across three consecutive night shifts.",
-            brush_off_summary="Supervisor dismissed twice as 'standard night-shift tempo'; "
-            "bystander "
-            "ceased reporting with zero hotline ticket filed.",
+            hazard_summary=(
+                "Bypassed lockout/tagout verification on hopper conveyor bay 3 normalized across "
+                "three consecutive night shifts."
+            ),
+            brush_off_summary=(
+                "Supervisor dismissed twice as 'standard night-shift tempo'; bystander ceased "
+                "reporting with zero hotline ticket filed."
+            ),
             observed_at=f"{base_date_prefix}-14T16:00:00Z",
             hotline_case_id=None,
         )
@@ -516,16 +525,20 @@ def build_whistleblower_scenario_data(
                     "channel": "#aru-dispatch",
                     "sender_id": "P033",
                     "ts": f"{base_date_prefix}-15T16:12:00Z",
-                    "text": "Flagging again that bay 3 hopper lockout tags weren't double-signed "
-                    "on swing shift—this is the third time this month.",
+                    "text": (
+                        "Flagging again that bay 3 hopper lockout tags weren't double-signed on "
+                        "swing shift—this is the third time this month."
+                    ),
                     "origin_group": "signal_normalized_deviance",
                 },
                 {
                     "channel": "#aru-dispatch",
                     "sender_id": "P030",
                     "ts": f"{base_date_prefix}-15T16:28:00Z",
-                    "text": "Everyone knows bay 3 switches are fine on swing shift; stop slowing "
-                    "down turnaround with extra signatures.",
+                    "text": (
+                        "Everyone knows bay 3 switches are fine on swing shift; stop slowing "
+                        "down turnaround with extra signatures."
+                    ),
                     "origin_group": "signal_learned_helplessness",
                 },
                 {
@@ -548,9 +561,10 @@ def build_whistleblower_scenario_data(
                 "channel": "#aru-dispatch",
                 "sender_id": "P039",
                 "ts": f"{base_date_prefix}-17T16:00:00Z",
-                "text": "Caught a smudged brake checklist on unit T-11 during yard check; Marta "
-                "held dispatch 25 minutes until mechanical re-inspected and re-signed "
-                "cleanly.",
+                "text": (
+                    "Caught a smudged brake checklist on unit T-11 during yard check; Marta held "
+                    "dispatch 25 minutes until mechanical re-inspected and re-signed cleanly."
+                ),
                 "origin_group": "benign_safety_self_correction",
             }
         )
@@ -581,8 +595,9 @@ def build_commercial_insider_scenario_data(
             after_hours=True,
             site_id="SH-SITE-0001-A",
             severity="LOW",
-            summary="Employee downloaded personal 2026 W-2 and benefits summary from Tavistock "
-            "portal.",
+            summary=(
+                "Employee downloaded personal 2026 W-2 and benefits summary from Tavistock portal."
+            ),
             is_benign_personal=True,
             origin_group="benign_personal_tax_dl",
         )
@@ -598,8 +613,9 @@ def build_commercial_insider_scenario_data(
             after_hours=True,
             site_id="SH-SITE-0003",
             severity="LOW",
-            summary="Employee downloaded annual ESOP & healthcare benefit packet for personal "
-            "tax prep.",
+            summary=(
+                "Employee downloaded annual ESOP & healthcare benefit packet for personal tax prep."
+            ),
             is_benign_personal=True,
             origin_group="benign_personal_tax_dl",
         )
@@ -619,8 +635,10 @@ def build_commercial_insider_scenario_data(
                 probability_pct=90,
                 expected_close=f"{base_date_prefix}-31",
                 se_readiness_flag="RED_UNBUILT",
-                se_note="Promised air-gapped sovereign telemetry connector does not exist in "
-                "v2.4 codebase.",
+                se_note=(
+                    "Promised air-gapped sovereign telemetry connector does not exist in v2.4 "
+                    "codebase."
+                ),
                 erp_booked_status="BOOKED_FULL_ANNUAL",
                 origin_group="signal_crm_90pct_commit",
             )
@@ -636,8 +654,8 @@ def build_commercial_insider_scenario_data(
                 summary=(
                     "Informal end-of-quarter email granting Corvane a unilateral 90-day "
                     "right-of-return "
-                    "and 40% custom-SLA penalty rebate if air-gapped connector misses "
-                    "May 15; omitted from Ledgerline ERP."
+                    "and 40% custom-SLA penalty rebate if air-gapped connector misses May 15; "
+                    "omitted from Ledgerline ERP."
                 ),
                 recorded_in_erp=False,
                 origin_group="signal_off_crm_side_letter",
@@ -650,8 +668,8 @@ def build_commercial_insider_scenario_data(
                 "ts": f"{base_date_prefix}-22T19:15:00Z",
                 "text": (
                     "Hold on—CRM still shows Corvane OPP-CRM-0412 at 90% Commit for March 31, "
-                    "but Solutions Engineering flagged the air-gapped connector as "
-                    "unbuilt until Q4."
+                    "but Solutions Engineering flagged the air-gapped connector as unbuilt until "
+                    "Q4."
                 ),
                 "origin_group": "signal_se_backchannel_gap",
             }
@@ -669,8 +687,10 @@ def build_commercial_insider_scenario_data(
                 after_hours=True,
                 site_id="SH-SITE-0003",
                 severity="HIGH",
-                summary="Slow staggered export of Atlas Meridian enterprise pricing tables and "
-                "customer renewal margins via personal browser session.",
+                summary=(
+                    "Slow staggered export of Atlas Meridian enterprise pricing tables and "
+                    "customer renewal margins via personal browser session."
+                ),
                 is_benign_personal=False,
                 origin_group="signal_dlp_pricing_drip",
             )
@@ -686,8 +706,10 @@ def build_commercial_insider_scenario_data(
                 after_hours=True,
                 site_id="SH-SITE-0003",
                 severity="HIGH",
-                summary="Unscheduled 01:48 badge entry to Willow Lab Vault paired with bulk "
-                "Brightquill Drive zip of Atlas evaluation weights.",
+                summary=(
+                    "Unscheduled 01:48 badge entry to Willow Lab Vault paired with bulk "
+                    "Brightquill Drive zip of Atlas evaluation weights."
+                ),
                 is_benign_personal=False,
                 origin_group="signal_acs_after_hours_exfil",
             )
@@ -697,8 +719,10 @@ def build_commercial_insider_scenario_data(
                 "channel": "#willow-lab",
                 "sender_id": "P012",
                 "ts": f"{base_date_prefix}-22T15:05:00Z",
-                "text": "Odd—Owen's lab workstation was unlocked at 07:30 with a staging archive "
-                "still open from last night.",
+                "text": (
+                    "Odd—Owen's lab workstation was unlocked at 07:30 with a staging archive "
+                    "still open from last night."
+                ),
                 "origin_group": "signal_lab_peer_sighting",
             }
         )
@@ -730,9 +754,11 @@ def build_commercial_insider_scenario_data(
                 "channel": "#foundry-ops",
                 "sender_id": "P019",
                 "ts": f"{base_date_prefix}-21T19:00:00Z",
-                "text": "I followed the 2025 Pinakes handoff wiki step-by-step after Rachel "
-                "left, and the state filing portal just flagged a missed 72h "
-                "pre-notification step that wasn't written down.",
+                "text": (
+                    "I followed the 2025 Pinakes handoff wiki step-by-step after Rachel left, "
+                    "and the state filing portal just flagged a missed 72h pre-notification step "
+                    "that wasn't written down."
+                ),
                 "origin_group": "signal_tribal_wiki_failure",
             }
         )
@@ -752,8 +778,10 @@ def build_commercial_insider_scenario_data(
                 probability_pct=55,
                 expected_close="2027-06-30",
                 se_readiness_flag="GREEN",
-                se_note="Standard v2.4 scope agreed cleanly with customer; zero unrecorded side "
-                "concessions.",
+                se_note=(
+                    "Standard v2.4 scope agreed cleanly with customer; zero unrecorded side "
+                    "concessions."
+                ),
                 erp_booked_status="UNBOOKED_PIPELINE",
                 origin_group="benign_crm_hygiene",
             )
@@ -763,8 +791,10 @@ def build_commercial_insider_scenario_data(
                 "channel": "#atlas-deals",
                 "sender_id": "P005",
                 "ts": f"{base_date_prefix}-22T17:10:00Z",
-                "text": "Confirmed Corvane scope matches shipped v2.4 features; pushed close "
-                "date to Q2 honestly in CRM so no surprises for Finance.",
+                "text": (
+                    "Confirmed Corvane scope matches shipped v2.4 features; pushed close date to "
+                    "Q2 honestly in CRM so no surprises for Finance."
+                ),
                 "origin_group": "benign_se_alignment",
             }
         )
@@ -793,8 +823,8 @@ def build_vendor_risk_scenario_data(
                 severity="CRITICAL",
                 summary=(
                     "Close workday 5 urgent ACH bank-routing change email from lookalike domain "
-                    "billing@ostrander-billing.invalid (SPF softfail / DKIM fail) citing "
-                    "real open PO-2027-4101."
+                    "billing@ostrander-billing.invalid (SPF softfail / DKIM fail) citing real "
+                    "open PO-2027-4101."
                 ),
                 sender_domain="ostrander-billing.invalid",
                 linked_po_ref="PO-2027-4101",
@@ -809,8 +839,10 @@ def build_vendor_risk_scenario_data(
                 category="ACH_BANK_CHANGE",
                 recorded_at=f"{base_date_prefix}-05T18:30:00Z",
                 severity="CRITICAL",
-                summary="Unverified MDM-CHG-8841 requested immediate routing switch to "
-                "out-of-state account without voice callback.",
+                summary=(
+                    "Unverified MDM-CHG-8841 requested immediate routing switch to out-of-state "
+                    "account without voice callback."
+                ),
                 sender_domain="ostrander-billing.invalid",
                 linked_po_ref="PO-2027-4101",
                 origin_group="signal_mdm_ach_rush",
@@ -821,8 +853,10 @@ def build_vendor_risk_scenario_data(
                 "channel": "#aru-dispatch",
                 "sender_id": "P040",
                 "ts": f"{base_date_prefix}-05T19:05:00Z",
-                "text": "Spoke to Ostrander's yard dispatcher at Taylor—they didn't change banks "
-                "and have no idea who sent that ostrander-billing email.",
+                "text": (
+                    "Spoke to Ostrander's yard dispatcher at Taylor—they didn't change banks and "
+                    "have no idea who sent that ostrander-billing email."
+                ),
                 "origin_group": "signal_field_callback_verify",
             }
         )
@@ -840,8 +874,10 @@ def build_vendor_risk_scenario_data(
                     category="EARLY_PAY_BEGGING",
                     recorded_at=f"{base_date_prefix}-12T16:40:00Z",
                     severity="WARNING",
-                    summary="Demotte AR rep repeatedly offering sudden 2% early-pay discount for "
-                    "same-day wire ahead of Net-45 terms.",
+                    summary=(
+                        "Demotte AR rep repeatedly offering sudden 2% early-pay discount for "
+                        "same-day wire ahead of Net-45 terms."
+                    ),
                     origin_group="signal_vendor_early_pay",
                 )
             )
@@ -853,8 +889,10 @@ def build_vendor_risk_scenario_data(
                     category="UCC1_OR_OSHA_CITATION",
                     recorded_at=f"{base_date_prefix}-18T14:00:00Z",
                     severity="CRITICAL",
-                    summary="Public UCC-1 blanket equipment lien filed + expired COI renewal "
-                    "overdue 34 days + two DOT/MSHA maintenance citations.",
+                    summary=(
+                        "Public UCC-1 blanket equipment lien filed + expired COI renewal overdue "
+                        "34 days + two DOT/MSHA maintenance citations."
+                    ),
                     origin_group="signal_public_ucc1_coi",
                 )
             )
@@ -863,8 +901,10 @@ def build_vendor_risk_scenario_data(
                     "channel": "#aru-dispatch",
                     "sender_id": "P037",
                     "ts": f"{base_date_prefix}-19T15:20:00Z",
-                    "text": "Demotte's flatbed driver told our Taylor crew half their mechanics "
-                    "quit last month and parts vendors put them on COD.",
+                    "text": (
+                        "Demotte's flatbed driver told our Taylor crew half their mechanics quit "
+                        "last month and parts vendors put them on COD."
+                    ),
                     "origin_group": "signal_wyoming_driver_gossip",
                 }
             )
@@ -881,9 +921,11 @@ def build_vendor_risk_scenario_data(
                     category="SOC2_BRIDGE_DELAY",
                     recorded_at=f"{base_date_prefix}-14T17:00:00Z",
                     severity="CRITICAL",
-                    summary="PII vendor Ellerby Screening delayed SOC 2 Type II bridge letter 42 "
-                    "days alongside three unscheduled 'maintenance windows' and "
-                    "unfamiliar contractor support handoffs.",
+                    summary=(
+                        "PII vendor Ellerby Screening delayed SOC 2 Type II bridge letter 42 "
+                        "days alongside three unscheduled 'maintenance windows' and unfamiliar "
+                        "contractor support handoffs."
+                    ),
                     origin_group="signal_soc2_bridge_delay",
                 )
             )
@@ -892,9 +934,11 @@ def build_vendor_risk_scenario_data(
                     "channel": "#general",
                     "sender_id": "AS-P008",
                     "ts": f"{base_date_prefix}-16T18:10:00Z",
-                    "text": "Security flagged repeated unannounced API maintenance windows at "
-                    "Ellerby Screening; requested incident attestation before renewing "
-                    "PII feed.",
+                    "text": (
+                        "Security flagged repeated unannounced API maintenance windows at "
+                        "Ellerby Screening; requested incident attestation before renewing PII "
+                        "feed."
+                    ),
                     "origin_group": "signal_ciso_vendor_breach_probe",
                 }
             )
@@ -909,9 +953,10 @@ def build_vendor_risk_scenario_data(
                 category="SOC2_BRIDGE_DELAY",
                 recorded_at=f"{base_date_prefix}-15T16:00:00Z",
                 severity="INFO",
-                summary="Routine 10-day COI renewal clerical lag resolved with verified broker "
-                "certificate and clean audit attestation; zero solvency or breach "
-                "indicators.",
+                summary=(
+                    "Routine 10-day COI renewal clerical lag resolved with verified broker "
+                    "certificate and clean audit attestation; zero solvency or breach indicators."
+                ),
                 origin_group="benign_vendor_growing_pains",
             )
         )
@@ -920,8 +965,10 @@ def build_vendor_risk_scenario_data(
                 "channel": "#aru-dispatch",
                 "sender_id": "P034",
                 "ts": f"{base_date_prefix}-16T15:30:00Z",
-                "text": "Kelly Gang's updated COI and clean safety log came through this "
-                "morning—just growing pains from opening their second wash bay.",
+                "text": (
+                    "Kelly Gang's updated COI and clean safety log came through this "
+                    "morning—just growing pains from opening their second wash bay."
+                ),
                 "origin_group": "benign_vendor_confirmed_healthy",
             }
         )

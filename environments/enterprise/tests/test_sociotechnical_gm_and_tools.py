@@ -1,6 +1,4 @@
-"""Comprehensive tests for the Socio-Technical Human Layer, GM Firewall, CoW Intranet, and
-ToolEnv.
-"""
+"""Tests for the Socio-Technical Human Layer, GM Firewall, CoW Intranet, and ToolEnv."""
 
 from __future__ import annotations
 

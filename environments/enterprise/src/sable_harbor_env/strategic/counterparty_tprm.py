@@ -586,8 +586,8 @@ def _emit_trajectory_telemetry(
                 severity="HIGH",
                 summary=(
                     f"{cp.short_name} controller unexpectedly offered a 2% early-pay discount "
-                    f"for immediate wire on {open_po} (${open_po_amt:,.2f}) "
-                    "citing quarter-end cleanup."
+                    f"for immediate wire on {open_po} (${open_po_amt:,.2f}) citing quarter-end "
+                    "cleanup."
                 ),
                 metrics={
                     "discount_pct": "0.02",
@@ -624,8 +624,8 @@ def _emit_trajectory_telemetry(
                 line_mgmt=p1b,
             )
         )
-        # 2. Repeated ACH bank-routing changes (factoring/asset-based lender sweep) + Wyoming
-        # field gossip
+        # 2. Repeated ACH bank-routing changes (factoring/asset-based lender sweep) + Wyoming field
+        # gossip
         p2 = _month_date(post_m2, 7)
         sigs.append(
             _make_signal(
@@ -674,8 +674,9 @@ def _emit_trajectory_telemetry(
                     "channel_name": "#aru-dispatch",
                     "speaker_label": "Derek Fenwick",
                     "corridor": "Rawlins-Wamsutter",
-                    "observation_excerpt": "fuel cards bounced twice at Wamsutter yard; two "
-                    "lead mechanics left",
+                    "observation_excerpt": (
+                        "fuel cards bounced twice at Wamsutter yard; two lead mechanics left"
+                    ),
                 },
                 line_mgmt=p2g,
                 all_staff=p2g,
@@ -697,8 +698,8 @@ def _emit_trajectory_telemetry(
                 severity="CRITICAL",
                 summary=(
                     f"Public Wyoming SOS UCC-1 blanket lien filed against {cp.legal_name} "
-                    "by emergency merchant-cash-advance lender covering all receivables "
-                    "and rolling stock."
+                    "by emergency merchant-cash-advance lender covering all receivables and "
+                    "rolling stock."
                 ),
                 metrics={
                     "filing_state": "WY" if cp.site == "WYOMING" else "CA",
@@ -932,9 +933,9 @@ def _emit_trajectory_telemetry(
                     "channel_name": "#aru-dispatch",
                     "speaker_label": "Calvin Mott",
                     "corridor": "Red Desert / Cradle Host Site",
-                    "observation_excerpt": "bypassed interlock twice on night shift; safety "
-                    "lead quit last "
-                    "Friday",
+                    "observation_excerpt": (
+                        "bypassed interlock twice on night shift; safety lead quit last Friday"
+                    ),
                 },
                 line_mgmt=p2,
                 all_staff=p2,
@@ -1366,9 +1367,7 @@ def counterparty_risk_snapshot(
     as_of: date | str,
     circle: str = "LINE_MGMT",
 ) -> dict[str, Any]:
-    """Return an observer-safe TPRM dashboard snapshot at ``as_of`` (zero hidden trajectory
-    labels).
-    """
+    """Return an observer-safe TPRM dashboard snapshot at ``as_of`` (no hidden labels)."""
     cutoff = (
         as_of.isoformat() if isinstance(as_of, date) else date.fromisoformat(str(as_of)).isoformat()
     )

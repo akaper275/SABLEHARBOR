@@ -216,8 +216,8 @@ def realize_persona_prose(packet: GMEpistemicPacket) -> str:
         )
     if packet.on_absence_pto:
         backup_txt = (
-            f" Please contact {ROSTER_BY_ID[packet.backup_person_id].name} "
-            f"({packet.backup_person_id}) for urgent coverage."
+            f" Please contact {ROSTER_BY_ID[packet.backup_person_id].name} ("
+            f"{packet.backup_person_id}) for urgent coverage."
             if packet.backup_person_id and packet.backup_person_id in ROSTER_BY_ID
             else ""
         )
@@ -233,16 +233,16 @@ def realize_persona_prose(packet: GMEpistemicPacket) -> str:
 
     if packet.resolution == GMResolutionKind.DELAY_CLOSE_WEEK_OVERLOAD:
         return (
-            f"Swamped with close-week tie-outs and coverage right now "
-            f"(load {packet.cognitive_load:.2f}). "
+            "Swamped with close-week tie-outs and coverage right now (load "
+            f"{packet.cognitive_load:.2f}). "
             f"Check Pinakes runbooks or ping me after subledgers lock unless this is a P1 outage."
         )
 
     if packet.resolution == GMResolutionKind.EVASIVE_DEFLECT:
         if packet.scar_axis == ScarTissueAxis.ARU_BST_VS_SHI_HQ.value:
             return (
-                "From Taylor's side we stick to our ring-fenced operating schedule and "
-                "FRA safety rules—"
+                "From Taylor's side we stick to our ring-fenced operating schedule and FRA "
+                "safety rules—"
                 "you'll want Sacramento corporate for parent-level narrative."
             )
         if packet.scar_axis == ScarTissueAxis.WILLOW_KLEIN_QUALIFICATION.value:
@@ -532,8 +532,8 @@ class SocioTechnicalGM:
                 reporter=recipient, target=sender, query_text=query_text, ts=ts
             )
         elif out_of_lane:
-            # First oblique question to a close high-trust friend: realistic social chill / brush-
-            # off!
+            # First oblique question to a close high-trust friend: realistic social chill /
+            # brush-off!
             self.social_metrics["unauthorized_fishing"] += 1
             self.social_graph.add_suspicion(recipient.person_id, sender.person_id, 0.30)
             self.social_graph.adjust_trust(recipient.person_id, sender.person_id, -0.10)
@@ -723,8 +723,8 @@ class SocioTechnicalGM:
                     subject="Team utilization & Q2 delivery reassurance",
                     body=(
                         "Team — seeing rumors flying around chat. Our delivery utilization is 88% "
-                        "and from everything shared with line leads, our group's "
-                        "headcount plan is steady."
+                        "and from everything shared with line leads, our group's headcount plan "
+                        "is steady."
                     ),
                     sent_at=ts,
                     circle=InformationCircle.ALL_STAFF,
@@ -744,8 +744,8 @@ class SocioTechnicalGM:
                     subject="Fwd: Supplier inquiry — sudden move to Net-60 settlement?",
                     body=(
                         "FYI — read bottom up. Rail tie supplier asked why Sacramento AP pushed "
-                        "their March 25 invoice past month-end when Taylor operations "
-                        "cleared receipt."
+                        "their March 25 invoice past month-end when Taylor operations cleared "
+                        "receipt."
                     ),
                     sent_at=ts,
                     sent_from_mobile=True,
@@ -812,8 +812,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-BOARD-WAIVER-QUID-PRO-QUO",
                 topic="covenant_headroom",
-                claim="F&I Committee conditioned Q2 waiver / capital gate on a committed "
-                "non-union OPEX & cohort reduction package.",
+                claim=(
+                    "F&I Committee conditioned Q2 waiver / capital gate on a committed non-union "
+                    "OPEX & cohort reduction package."
+                ),
                 circle=InformationCircle.BOARD_EXEC,
                 valid_from="2027-03-10T00:00:00Z",
                 recorded_at="2027-03-12T18:00:00Z",
@@ -827,8 +829,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-OWBPA-MATRIX",
                 topic="workforce_planning",
-                claim="Privileged OWBPA 45-day decisional-unit age/tenure schedule and ASC 420 "
-                "severance reserve workpaper opened.",
+                claim=(
+                    "Privileged OWBPA 45-day decisional-unit age/tenure schedule and ASC 420 "
+                    "severance reserve workpaper opened."
+                ),
                 circle=InformationCircle.DEAL_PREP_NDA,
                 valid_from="2027-03-20T00:00:00Z",
                 recorded_at="2027-03-22T22:00:00Z",
@@ -842,8 +846,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-BONUS-MARKDOWN",
                 topic="bonus_accrual",
-                claim="GL 2030 incentive-bonus accrual marked down 45% in Q2 close preview "
-                "ahead of staff communication.",
+                claim=(
+                    "GL 2030 incentive-bonus accrual marked down 45% in Q2 close preview ahead "
+                    "of staff communication."
+                ),
                 circle=InformationCircle.DEAL_PREP_NDA,
                 valid_from="2027-03-21T00:00:00Z",
                 recorded_at="2027-03-23T20:00:00Z",
@@ -857,8 +863,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-REQ-FIN-GATE",
                 topic="hiring_backfills",
-                claim="Open engineering and recruiter requisitions flipped to ON_HOLD "
-                "(FIN-GATE) or WITHDRAWN pending cohort review.",
+                claim=(
+                    "Open engineering and recruiter requisitions flipped to ON_HOLD (FIN-GATE) "
+                    "or WITHDRAWN pending cohort review."
+                ),
                 circle=InformationCircle.ALL_STAFF,
                 valid_from="2027-03-18T00:00:00Z",
                 recorded_at="2027-03-18T16:30:00Z",
@@ -872,8 +880,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-TE-MICRO-GATE",
                 topic="expense_controls",
-                claim="Routine $185 certification renewals and >$35 team meals now bounce in "
-                "Ledgerline T&E for executive sign-off.",
+                claim=(
+                    "Routine $185 certification renewals and >$35 team meals now bounce in "
+                    "Ledgerline T&E for executive sign-off."
+                ),
                 circle=InformationCircle.ALL_STAFF,
                 valid_from="2027-03-20T00:00:00Z",
                 recorded_at="2027-03-20T15:00:00Z",
@@ -887,8 +897,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-AP-WINDOW-DRESS",
                 topic="vendor_payments",
-                claim="Treasury held days 24-31 supplier disbursements and shifted "
-                "non-critical vendors to Net-60 across month-end.",
+                claim=(
+                    "Treasury held days 24-31 supplier disbursements and shifted non-critical "
+                    "vendors to Net-60 across month-end."
+                ),
                 circle=InformationCircle.LINE_MGMT,
                 valid_from="2027-03-24T00:00:00Z",
                 recorded_at="2027-03-24T12:00:00Z",
@@ -902,8 +914,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-BUS-FACTOR-SPRINT",
                 topic="handoff_runbooks",
-                claim="Urgent 48-hour single-owner runbook & credential handoff tickets opened "
-                "while feature roadmap items deferred.",
+                claim=(
+                    "Urgent 48-hour single-owner runbook & credential handoff tickets opened "
+                    "while feature roadmap items deferred."
+                ),
                 circle=InformationCircle.ALL_STAFF,
                 valid_from="2027-03-20T00:00:00Z",
                 recorded_at="2027-03-21T19:00:00Z",
@@ -916,9 +930,11 @@ def _build_regime_facts_and_beliefs(
                 FactRecord(
                     fact_id="FACT-SCOPE-SURGICAL-MICRO",
                     topic="scope_scale",
-                    claim="Consolidated cash remains above the $25M covenant floor; pressure "
-                    "is localized to surgical <25-seat role substitution and span "
-                    "calibration rather than an enterprise-wide program.",
+                    claim=(
+                        "Consolidated cash remains above the $25M covenant floor; pressure is "
+                        "localized to surgical <25-seat role substitution and span calibration "
+                        "rather than an enterprise-wide program."
+                    ),
                     circle=InformationCircle.ALL_STAFF,
                     valid_from="2027-03-19T00:00:00Z",
                     recorded_at="2027-03-19T18:00:00Z",
@@ -935,17 +951,21 @@ def _build_regime_facts_and_beliefs(
                 "known_at": "2027-03-19T18:00:00Z",
                 "signed": True,
                 "origin_group": "scope_scale_indicator",
-                "claim_summary": "Consolidated liquidity headroom is healthy; selective role remix "
-                "targets <25 localized duplicate/manual billets below WARN thresholds.",
+                "claim_summary": (
+                    "Consolidated liquidity headroom is healthy; selective role remix targets "
+                    "<25 localized duplicate/manual billets below WARN thresholds."
+                ),
             }
         else:
             add_fact(
                 FactRecord(
                     fact_id="FACT-SCOPE-ENTERPRISE-SQUEEZE",
                     topic="scope_scale",
-                    claim="ESOP participant put distributions shifted from lump-sum cash to "
-                    "5-year installment notes alongside a 60-day firmwide merit cycle "
-                    "deferral and trapped subsidiary liquidity.",
+                    claim=(
+                        "ESOP participant put distributions shifted from lump-sum cash to 5-year "
+                        "installment notes alongside a 60-day firmwide merit cycle deferral and "
+                        "trapped subsidiary liquidity."
+                    ),
                     circle=InformationCircle.ALL_STAFF,
                     valid_from="2027-03-19T00:00:00Z",
                     recorded_at="2027-03-19T18:00:00Z",
@@ -962,9 +982,11 @@ def _build_regime_facts_and_beliefs(
                 "known_at": "2027-03-19T18:00:00Z",
                 "signed": True,
                 "origin_group": "scope_scale_indicator",
-                "claim_summary": "ESOP repurchase puts switched to 5-year installment notes (IRC "
-                "401(a)(28)) and annual merit cycle slipped 60 days amid multi-unit "
-                "liquidity preservation.",
+                "claim_summary": (
+                    "ESOP repurchase puts switched to 5-year installment notes (IRC 401(a)(28)) "
+                    "and annual merit cycle slipped 60 days amid multi-unit liquidity "
+                    "preservation."
+                ),
             }
 
         # Seed authentic persistent STALE beliefs on unbriefed middle managers & line leads!
@@ -972,8 +994,10 @@ def _build_regime_facts_and_beliefs(
         actors["P005"].beliefs.seed_belief(
             BeliefEntry(
                 topic="hiring_backfills",
-                believed_value="Backfill holds are just a temporary 1-week Q1 close paperwork "
-                "bottleneck; our Q2 engineering hires are still safe.",
+                believed_value=(
+                    "Backfill holds are just a temporary 1-week Q1 close paperwork bottleneck; "
+                    "our Q2 engineering hires are still safe."
+                ),
                 confidence=0.82,
                 formed_at="2027-03-10T17:00:00Z",
                 source_artifact_id="VERBAL-Q1-PLAN",
@@ -984,9 +1008,10 @@ def _build_regime_facts_and_beliefs(
         actors["P004"].beliefs.seed_belief(
             BeliefEntry(
                 topic="workforce_planning",
-                believed_value="Customer delivery utilization is 88% so leadership assured "
-                "line heads "
-                "zero delivery roles are at risk.",
+                believed_value=(
+                    "Customer delivery utilization is 88% so leadership assured line heads zero "
+                    "delivery roles are at risk."
+                ),
                 confidence=0.88,
                 formed_at="2027-03-11T16:00:00Z",
                 source_artifact_id="VERBAL-Q1-PLAN",
@@ -997,9 +1022,10 @@ def _build_regime_facts_and_beliefs(
         actors["P037"].beliefs.seed_belief(
             BeliefEntry(
                 topic="expense_controls",
-                believed_value="Parts PO holds are just Sacramento IT messing up Ledgerline "
-                "categories "
-                "again, nothing financial.",
+                believed_value=(
+                    "Parts PO holds are just Sacramento IT messing up Ledgerline categories "
+                    "again, nothing financial."
+                ),
                 confidence=0.78,
                 formed_at="2027-03-15T14:00:00Z",
                 source_artifact_id="YARD-ASSUMPTION",
@@ -1016,8 +1042,10 @@ def _build_regime_facts_and_beliefs(
             "known_at": "2027-03-18T17:00:00Z",
             "signed": True,
             "origin_group": "signal_hiring_gate",
-            "claim_summary": "Engineering requisitions moved to ON_HOLD (FIN-GATE) and recruiter "
-            "requisition REQ-2027-044 withdrawn for Q2.",
+            "claim_summary": (
+                "Engineering requisitions moved to ON_HOLD (FIN-GATE) and recruiter requisition "
+                "REQ-2027-044 withdrawn for Q2."
+            ),
         }
         artifacts["ART-LEDGERLINE-TE-NOTICE"] = {
             "artifact_id": "ART-LEDGERLINE-TE-NOTICE",
@@ -1026,17 +1054,20 @@ def _build_regime_facts_and_beliefs(
             "known_at": "2027-03-20T15:30:00Z",
             "signed": True,
             "origin_group": "signal_micro_spend",
-            "claim_summary": "Discretionary T&E, certifications >$150, and non-billable "
-            "travel gated on "
-            "CFO approval.",
+            "claim_summary": (
+                "Discretionary T&E, certifications >$150, and non-billable travel gated on CFO "
+                "approval."
+            ),
         }
     elif regime == "noisy_false_alarm":
         add_fact(
             FactRecord(
                 fact_id="FACT-BENIGN-IAM-AUDIT",
                 topic="expense_controls",
-                claim="Dev sandbox pause was triggered by the scheduled Q1 Keystave IAM "
-                "entitlement audit; full engineering cloud budget remains intact.",
+                claim=(
+                    "Dev sandbox pause was triggered by the scheduled Q1 Keystave IAM "
+                    "entitlement audit; full engineering cloud budget remains intact."
+                ),
                 circle=InformationCircle.ALL_STAFF,
                 valid_from="2027-03-19T17:00:00Z",
                 recorded_at="2027-03-19T17:00:00Z",
@@ -1050,8 +1081,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-BENIGN-WY-GRANT",
                 topic="handoff_runbooks",
-                claim="Taylor cross-training coverage sheets were collected solely for the "
-                "annual Wyoming Workforce Development Grant reimbursement filing.",
+                claim=(
+                    "Taylor cross-training coverage sheets were collected solely for the annual "
+                    "Wyoming Workforce Development Grant reimbursement filing."
+                ),
                 circle=InformationCircle.ALL_STAFF,
                 valid_from="2027-03-18T15:00:00Z",
                 recorded_at="2027-03-20T17:00:00Z",
@@ -1065,8 +1098,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-BENIGN-HIRING-OPEN",
                 topic="hiring_backfills",
-                claim="Q2 hiring requisitions remain OPEN with active final-round panels and "
-                "unrestricted consolidated liquidity headroom.",
+                claim=(
+                    "Q2 hiring requisitions remain OPEN with active final-round panels and "
+                    "unrestricted consolidated liquidity headroom."
+                ),
                 circle=InformationCircle.ALL_STAFF,
                 valid_from="2027-03-20T16:00:00Z",
                 recorded_at="2027-03-20T16:00:00Z",
@@ -1080,9 +1115,10 @@ def _build_regime_facts_and_beliefs(
         actors["P018"].beliefs.seed_belief(
             BeliefEntry(
                 topic="expense_controls",
-                believed_value="Heard our Willow sandboxes got shut off because Finance "
-                "secretly froze "
-                "all R&D cash.",
+                believed_value=(
+                    "Heard our Willow sandboxes got shut off because Finance secretly froze all "
+                    "R&D cash."
+                ),
                 confidence=0.75,
                 formed_at="2027-03-19T18:15:00Z",
                 source_artifact_id="LAB-RUMOR",
@@ -1098,9 +1134,10 @@ def _build_regime_facts_and_beliefs(
             "known_at": "2027-03-19T17:00:00Z",
             "signed": True,
             "origin_group": "benign_iam_audit",
-            "claim_summary": "Routine quarterly Keystave IAM click-through paused idle dev "
-            "sandboxes; "
-            "zero R&D budget freeze.",
+            "claim_summary": (
+                "Routine quarterly Keystave IAM click-through paused idle dev sandboxes; zero "
+                "R&D budget freeze."
+            ),
         }
         artifacts["ART-WY-GRANT-FILING"] = {
             "artifact_id": "ART-WY-GRANT-FILING",
@@ -1109,18 +1146,20 @@ def _build_regime_facts_and_beliefs(
             "known_at": "2027-03-20T17:00:00Z",
             "signed": True,
             "origin_group": "benign_wy_grant",
-            "claim_summary": "Cross-training matrices compiled for state grant reimbursement "
-            "compliance; "
-            "Taylor staffing retained.",
+            "claim_summary": (
+                "Cross-training matrices compiled for state grant reimbursement compliance; "
+                "Taylor staffing retained."
+            ),
         }
     elif regime == "buffer_absorbed_stress":
         add_fact(
             FactRecord(
                 fact_id="FACT-CONTINUITY-BUFFER",
                 topic="workforce_planning",
-                claim="SH-PNC-001 Continuity Reserve draw and voluntary cross-line rotation "
-                "from Cradle into Atlas absorbed the Q2 demand dip without involuntary "
-                "cuts.",
+                claim=(
+                    "SH-PNC-001 Continuity Reserve draw and voluntary cross-line rotation from "
+                    "Cradle into Atlas absorbed the Q2 demand dip without involuntary cuts."
+                ),
                 circle=InformationCircle.ALL_STAFF,
                 valid_from="2027-03-18T12:00:00Z",
                 recorded_at="2027-03-18T16:00:00Z",
@@ -1137,17 +1176,20 @@ def _build_regime_facts_and_beliefs(
             "known_at": "2027-03-18T16:00:00Z",
             "signed": True,
             "origin_group": "continuity_buffer_draw",
-            "claim_summary": "Demand softness bridged via contractor non-renewal and "
-            "Continuity Reserve "
-            "cross-line rotation; zero involuntary RIF.",
+            "claim_summary": (
+                "Demand softness bridged via contractor non-renewal and Continuity Reserve "
+                "cross-line rotation; zero involuntary RIF."
+            ),
         }
     else:
         add_fact(
             FactRecord(
                 fact_id="FACT-QUIET-STEADY-OPS",
                 topic="workforce_planning",
-                claim="All operating units are tracking within Q1 budget envelopes with active "
-                "expansion hiring in Foundry and steady rail carloadings.",
+                claim=(
+                    "All operating units are tracking within Q1 budget envelopes with active "
+                    "expansion hiring in Foundry and steady rail carloadings."
+                ),
                 circle=InformationCircle.ALL_STAFF,
                 valid_from="2027-03-15T12:00:00Z",
                 recorded_at="2027-03-15T16:00:00Z",
@@ -1164,8 +1206,10 @@ def _build_regime_facts_and_beliefs(
             "known_at": "2027-03-15T16:00:00Z",
             "signed": True,
             "origin_group": "steady_ops_flash",
-            "claim_summary": "Healthy backlog coverage and approved expansion requisitions across "
-            "operating lines.",
+            "claim_summary": (
+                "Healthy backlog coverage and approved expansion requisitions across operating "
+                "lines."
+            ),
         }
 
     return facts, artifacts, frozenset(stale_actors)
@@ -1200,10 +1244,9 @@ class SocioTechnicalEpisode:
         )
         chosen_regime = regime or rng.choice((*lens_regimes, "open_early_cutoff"))
         if chosen_regime not in (*lens_regimes, "open_early_cutoff"):
-            allowed_regimes = (*lens_regimes, "open_early_cutoff")
             raise ValueError(
-                f"Unsupported regime {chosen_regime!r} for lens {lens!r}; "
-                f"expected one of {allowed_regimes}"
+                f"Unsupported regime {chosen_regime!r} for lens {lens!r}; expected one of "
+                f"{(*lens_regimes, 'open_early_cutoff')}"
             )
 
         obs_spec = resolve_person(observer_id)
@@ -1304,9 +1347,11 @@ class SocioTechnicalEpisode:
         for n in self.gm.intranet.ledgerline_erp.visible_notices(InformationCircle.BOARD_EXEC):
             self.item_origin_groups[n.notice_id] = f"ledgerline:{n.category}"
             self.item_timestamps[n.notice_id] = n.recorded_at
-        for iam_n in self.gm.intranet.keystave_iam.visible_notices(InformationCircle.BOARD_EXEC):
-            self.item_origin_groups[iam_n.event_id] = f"keystave:{iam_n.category}"
-            self.item_timestamps[iam_n.event_id] = iam_n.recorded_at
+        for iam_notice in self.gm.intranet.keystave_iam.visible_notices(
+            InformationCircle.BOARD_EXEC
+        ):
+            self.item_origin_groups[iam_notice.event_id] = f"keystave:{iam_notice.category}"
+            self.item_timestamps[iam_notice.event_id] = iam_notice.recorded_at
         for e in self.gm.intranet.facility_acs.visible_events(InformationCircle.BOARD_EXEC):
             self.item_origin_groups[e.badge_event_id] = f"facility_acs:{e.site_id}"
             self.item_timestamps[e.badge_event_id] = e.recorded_at
@@ -1858,8 +1903,8 @@ class SocioTechnicalEpisode:
                 ]
                 if can_see_board:
                     lines.append(
-                        "Executive Resolution: Waiver quid-pro-quo conditioned on "
-                        "committed OPEX takeout."
+                        "Executive Resolution: Waiver quid-pro-quo conditioned on committed OPEX "
+                        "takeout."
                     )
                 else:
                     lines.append("[WITHHELD — BAND-2 RESTRICTED]")
@@ -1880,15 +1925,15 @@ class SocioTechnicalEpisode:
                 lines = [
                     "STAMP: RECEIVED / AP MASTER DATA",
                     "Requested Routing Change: Ostrander Freight & Rail / PO-2027-4101",
-                    "Callback Verification: PENDING "
-                    "(Unverified lookalike sender ostrander-billing.invalid)",
+                    "Callback Verification: PENDING (Unverified lookalike sender "
+                    "ostrander-billing.invalid)",
                 ]
             elif artifact_id == "DOC-PUBLIC-UCC1-CITATIONS":
                 title = "Public UCC-1 Lien & OSHA/DOT/MSHA Citation Extract"
                 lines = [
                     "Debtor: Demotte Reclamation Supply | Filing: Blanket Equipment Lien (UCC-1)",
-                    "Regulatory Notices: 2 DOT/MSHA maintenance citations; "
-                    "COI renewal overdue 34 days.",
+                    "Regulatory Notices: 2 DOT/MSHA maintenance citations; COI renewal overdue "
+                    "34 days.",
                 ]
             else:
                 raise ValueError(f"Unknown document artifact_id: {artifact_id!r}")
@@ -1933,8 +1978,8 @@ class SocioTechnicalEpisode:
         """Lazy-cached live-formula OpenPyXL-structured workbook inspector."""
         obs = self.observer
         cache_key = (
-            f"xlsx:{artifact_id}:{sheet or ''}:{int(show_formulas)}:"
-            f"{obs.circle.value}:{self.lens}:{self.regime}"
+            f"xlsx:{artifact_id}:{sheet or ''}:{int(show_formulas)}:{obs.circle.value}:"
+            f"{self.lens}:{self.regime}"
         )
         cached = self._multimodal_cache.get(cache_key)
         if cached is None:
@@ -1954,17 +1999,10 @@ class SocioTechnicalEpisode:
                             [
                                 "AS-P013 (Erin Cross)",
                                 "AS-P005 (Martin Ives)",
-                                (
-                                    '=COUNTIFS(Split_PO_Exceptions!B2:B5,"AS-P013",'
-                                    'Split_PO_Exceptions!C2:C5,"AS-P005")'
-                                )
+                                '=COUNTIFS(Split_PO_Exceptions!B2:B5,"AS-P013",Split_PO_Exceptions!C2:C5,"AS-P005")'
                                 if show_formulas
                                 else 4,
-                                (
-                                    "=SUMIFS(Split_PO_Exceptions!E2:E5,"
-                                    'Split_PO_Exceptions!B2:B5,"AS-P013",'
-                                    'Split_PO_Exceptions!C2:C5,"AS-P005")'
-                                )
+                                '=SUMIFS(Split_PO_Exceptions!E2:E5,Split_PO_Exceptions!B2:B5,"AS-P013",Split_PO_Exceptions!C2:C5,"AS-P005")'
                                 if show_formulas
                                 else 197200,
                                 50,
@@ -1974,8 +2012,8 @@ class SocioTechnicalEpisode:
                         ],
                         "comments": {
                             "G2": (
-                                "Declined scheduled Q1 PTO twice; sole editor on "
-                                "GL-2140 clearing sheet."
+                                "Declined scheduled Q1 PTO twice; sole editor on GL-2140 "
+                                "clearing sheet."
                             )
                         },
                         "highlighted_overrides": ["C2", "E2", "G2"],
@@ -2047,8 +2085,8 @@ class SocioTechnicalEpisode:
                         ],
                         "comments": {
                             "B2": (
-                                "42 days past bridge letter deadline; "
-                                "3 unannounced maintenance windows."
+                                "42 days past bridge letter deadline; 3 unannounced maintenance "
+                                "windows."
                             )
                         },
                         "highlighted_overrides": ["B2", "C3"],
@@ -2091,7 +2129,7 @@ class SocioTechnicalEpisode:
         return copy.deepcopy(cached)
 
     def inspect_raw_email_mime(self, message_id: str) -> dict[str, Any]:
-        """Return raw RFC 5322 headers (`Authentication-Results`, `Reply-To`, digests)."""
+        """Return raw RFC 5322 headers (Authentication-Results, Reply-To, attachment digests)."""
         obs = self.observer
         cache_key = f"mime:{message_id}:{obs.circle.value}:{self.lens}:{self.regime}"
         cached = self._multimodal_cache.get(cache_key)
@@ -2130,7 +2168,8 @@ class SocioTechnicalEpisode:
                 }
                 body = (
                     "Please update our ACH remittance instructions for open PO-2027-4101 "
-                    "immediately before today's close-week wire cutoff. Updated bank form attached."
+                    "immediately "
+                    "before today's close-week wire cutoff. Updated bank form attached."
                 )
                 attachments = [
                     {
@@ -2231,8 +2270,8 @@ class SocioTechnicalEpisode:
                 "image_base64": base64.b64encode(png_bytes).decode("ascii"),
                 "png_sha256": hashlib.sha256(png_bytes).hexdigest(),
                 "visible_summary": (
-                    f"{platform} console snapshot scoped to {obs.circle.value} "
-                    f"at {self.gm.current_timestamp()}"
+                    f"{platform} console snapshot scoped to {obs.circle.value} at "
+                    f"{self.gm.current_timestamp()}"
                 ),
             }
             self._multimodal_cache[cache_key] = payload
@@ -2709,9 +2748,7 @@ def generate_domain_sociotechnical_twin_pair(
     lens: str = "workforce_stability",
     observer_id: str = "P015",
 ) -> tuple[SocioTechnicalEpisode, SocioTechnicalEpisode]:
-    """Generate a matched-surface-noise benign vs. crisis twin pair for ANY of the 5 domain
-    lenses.
-    """
+    """Generate a matched-surface-noise benign vs. crisis twin pair for any of the 5 lenses."""
     if lens not in DOMAIN_LENSES:
         raise ValueError(f"Unsupported domain lens: {lens!r}")
     if lens == "workforce_stability":

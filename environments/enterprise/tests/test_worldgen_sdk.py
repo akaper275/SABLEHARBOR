@@ -1,4 +1,4 @@
-"""Comprehensive test suite for Release 3: Procedural WorldGen ('Enterprise MJCF') & SDK."""
+"""Test suite for Release 3: Procedural WorldGen ('Enterprise MJCF') & WorldPack SDK."""
 
 from __future__ import annotations
 

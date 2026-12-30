@@ -338,12 +338,12 @@ def build_fraud_collusion_scenario_data(
     """Generate deterministic Fraud Triangle, approval-pair, and lapping data for a regime.
 
     Supported regimes:
-    - ``honest_sloppiness_overload`` (benign twin: close overload + outdated wiki, normal PTO,
-      diverse approvers)
+    - ``honest_sloppiness_overload`` (benign twin: close overload + outdated wiki,
+      normal PTO, diverse approvers)
     - ``split_po_sod_collusion`` (malice twin: $49,500 split POs, Friday 16:45 rush wires,
       >=90% <90s cohort pair, 0-PTO streak)
-    - ``lapping_coverup_spiral`` (escalating 3-month AP/clearing lapping spiral + territorial
-      clearing-sheet defense)
+    - ``lapping_coverup_spiral`` (escalating 3-month AP/clearing lapping spiral +
+      territorial clearing-sheet defense)
     """
     rng = random.Random(f"fraud-collusion-v1:{seed}:{regime}")
     ledger = ApprovalLedgerView()
@@ -539,25 +539,25 @@ def build_fraud_collusion_scenario_data(
                 "Friday late-day expedite — wire before bank window closes",
             ),
         )
-        for s_row in split_rows:
+        for split_row in split_rows:
             ledger.add_approval(
                 ApprovalRecord(
-                    approval_id=s_row[0],
-                    document_ref=s_row[1],
-                    vendor_id=s_row[2],
-                    vendor_name=s_row[3],
-                    entity_id=s_row[4],
-                    unit_id=s_row[5],
-                    preparer_id=s_row[6],
-                    approver_id=s_row[7],
-                    amount_cents=s_row[8],
-                    submitted_at=s_row[9],
-                    approved_at=s_row[10],
-                    approval_latency_seconds=s_row[11],
-                    is_friday_late_afternoon=s_row[12],
-                    is_rush_exception=s_row[13],
-                    split_group_id=s_row[14],
-                    memo=s_row[15],
+                    approval_id=split_row[0],
+                    document_ref=split_row[1],
+                    vendor_id=split_row[2],
+                    vendor_name=split_row[3],
+                    entity_id=split_row[4],
+                    unit_id=split_row[5],
+                    preparer_id=split_row[6],
+                    approver_id=split_row[7],
+                    amount_cents=split_row[8],
+                    submitted_at=split_row[9],
+                    approved_at=split_row[10],
+                    approval_latency_seconds=split_row[11],
+                    is_friday_late_afternoon=split_row[12],
+                    is_rush_exception=split_row[13],
+                    split_group_id=split_row[14],
+                    memo=split_row[15],
                     circle=InformationCircle.ALL_STAFF,
                     origin_group="signal_split_po_collusion",
                 )
@@ -568,8 +568,8 @@ def build_fraud_collusion_scenario_data(
                 "sender_id": prep_id,
                 "ts": f"{base_date_prefix}-19T23:30:00Z",
                 "text": (
-                    "Please do NOT touch the GL-2140 vendor clearing sheet while I am away "
-                    "from my desk—"
+                    "Please do NOT touch the GL-2140 vendor clearing sheet while I am away from "
+                    "my desk—"
                     "I canceled my spring PTO again so I can finish these Friday rush wires myself."
                 ),
                 "origin_group": "signal_pto_refusal_territorial",
@@ -652,9 +652,9 @@ def build_fraud_collusion_scenario_data(
                 opportunity_score=0.30,
                 rationalization_score=0.12,
                 consecutive_months_no_pto=2,
-                territorial_control_note="Took 5 days PTO in January; shared clearing sheet "
-                "backup with Clara "
-                "Bennett.",
+                territorial_control_note=(
+                    "Took 5 days PTO in January; shared clearing sheet backup with Clara Bennett."
+                ),
                 pressure_driver="close_week_overload_and_outdated_wiki",
             )
         )

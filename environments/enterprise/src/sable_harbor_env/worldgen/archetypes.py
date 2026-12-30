@@ -1364,10 +1364,10 @@ def _generate_unique_names(rng: random.Random, count: int) -> list[tuple[str, st
 
     idx = 0
     while len(results) < count:
-        first = firsts[idx % len(firsts)]
-        last = lasts[(idx + (idx // len(firsts)) * 7) % len(lasts)]
-        full = f"{first} {last}"
-        handle = f"{first.lower()}.{last.lower()}"
+        first_name = firsts[idx % len(firsts)]
+        last_name = lasts[(idx + (idx // len(firsts)) * 7) % len(lasts)]
+        full = f"{first_name} {last_name}"
+        handle = f"{first_name.lower()}.{last_name.lower()}"
         if full.lower() not in used_names and handle not in used_handles:
             if not check_brand_trademark_safety(full, handle):
                 used_names.add(full.lower())

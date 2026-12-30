@@ -1281,10 +1281,10 @@ def run_esop_tick(st: Any, key: str, start: date, end: date, closing: date) -> N
         es_state["current_unit_price"] = val["unit_price"]
         es_state["valuations"].append(val)
         if not st.projection:
-            delayed_days = val["delayed_days"]
             delayed_note = (
-                f" (participant statements delayed {delayed_days}d under trustee EBITDA review)"
-                if delayed_days >= 28
+                f" (participant statements delayed {val['delayed_days']}d under trustee EBITDA "
+                "review)"
+                if val["delayed_days"] >= 28
                 else ""
             )
             st.events.append(
@@ -1332,8 +1332,8 @@ def run_esop_tick(st: Any, key: str, start: date, end: date, closing: date) -> N
                         "kind": "ESOP_INSTALLMENT_PUT_SWITCH",
                         "text": (
                             f"ESOP distributions switched from lump-sum cash to "
-                            f"{es_state['installment_years']}-year installment put notes "
-                            "(IRC §409(h)(5))"
+                            f"{es_state['installment_years']}-year installment put notes (IRC "
+                            "§409(h)(5))"
                         ),
                         "source": "RULE",
                         "fact_state": "SCENARIO",
@@ -1998,10 +1998,10 @@ def _transfer_between_lines(t: Any, from_line: str, to_line: str, count: int, ti
     dst = [c for c in t.workforce_cohorts.values() if c["line_id"] == to_line and c["tier"] == tier]
     if not src or not dst or count <= 0:
         return 0
-    moved = min(count, int(src[0]["headcount"]))
+    moved = min(count, src[0]["headcount"])
     src[0]["headcount"] -= moved
     dst[0]["headcount"] += moved
-    return int(moved)
+    return moved
 
 
 def _resolve_reduction_plan(
@@ -2091,8 +2091,8 @@ def _resolve_reduction_plan(
                 if not p.get("cba_furlough_approved"):
                     raise blocked_cls(
                         f"CBA_BUMPING_EXHAUSTED: insufficient non-union staff to absorb "
-                        f"{rem_bump} {c['bargaining_unit']} bumped cuts "
-                        "without cba_furlough_approved"
+                        f"{rem_bump} {c['bargaining_unit']} bumped cuts without "
+                        "cba_furlough_approved"
                     )
                 final_cuts[cid] = final_cuts.get(cid, 0) + rem_bump
         else:
@@ -2708,8 +2708,10 @@ def check_v3_invariants(st: Any, key: str) -> list[str]:
         ZERO,
     )
     if -full.get("ACCRUED_SEVERANCE", ZERO) != pending_sev:
-        accrued_sev = -full.get("ACCRUED_SEVERANCE", ZERO)
-        failures.append(f"SEVERANCE_ORPHAN ledger {accrued_sev} != scheduled {pending_sev}")
+        failures.append(
+            f"SEVERANCE_ORPHAN ledger {-full.get('ACCRUED_SEVERANCE', ZERO)} != scheduled "
+            f"{pending_sev}"
+        )
 
     # 2. ESOP repurchase liability must tie to scheduled unpaid put-note installments
     pending_esop = sum(

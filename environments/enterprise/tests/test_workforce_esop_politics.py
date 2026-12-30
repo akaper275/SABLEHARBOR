@@ -410,8 +410,9 @@ def test_passed_below_support_target_and_sponsorless_reopening():
             "kind": "A11_WORKFORCE_BUFFER",
             "effective_at": "2026-11-20",
             "sponsor": None,
-            "rationale": "SCENARIO sponsorless reopening permitted after "
-            "PASSED_BELOW_SUPPORT_TARGET",
+            "rationale": (
+                "SCENARIO sponsorless reopening permitted after PASSED_BELOW_SUPPORT_TARGET"
+            ),
             "payload": {
                 "reopens_matter_id": "A13-PROFITABLE-SUB-71",
                 "continuity_reserve_draw_usd": "400000",
@@ -649,8 +650,8 @@ def test_bitemporal_recorded_at_guards_on_v3_shocks_and_actions():
     assert all(j.original_period == "2026-08" for j in a11_js if j.period == "2026-08")
     assert a12_js and all(j.recorded_at >= date(2026, 9, 22) for j in a12_js)
 
-    # Prior to recorded_at (e.g. 2026-09-15), neither severance nor reserve draw nor grant
-    # clawback leaks!
+    # Prior to recorded_at (e.g. 2026-09-15), neither severance nor reserve draw nor grant clawback
+    # leaks!
     bal_before_rec = st_late.ledger.balances(through="2026-08", known=date(2026, 9, 15))
     assert bal_before_rec.get("OPEX:SEVERANCE", Decimal("0")) == Decimal("0")
     assert bal_before_rec.get("OPEX:GRANT_CLAWBACK", Decimal("0")) == Decimal("0")

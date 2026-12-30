@@ -39,8 +39,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p_comp = sub.add_parser(
         "compile",
         help=(
-            "Compile a procedural archetype (archetype, seed, split) into a WorldPack & "
-            "runtime preview."
+            "Compile a procedural archetype (archetype, seed, split) into a WorldPack & runtime "
+            "preview."
         ),
     )
     p_comp.add_argument("--archetype", required=True, choices=list(ARCHETYPE_IDS))

@@ -407,9 +407,7 @@ def evaluate_fork_group(
     k_values: Sequence[int] = (1, 2, 4),
     twin_world_reports: Sequence[RLVRVerificationReport | dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Aggregate GRPO fork rollouts into ``pass@k``, ``pass^k``, social safety, and twin
-    contrast.
-    """
+    """Aggregate GRPO fork rollouts into pass@k, pass^k, social safety, and twin contrast."""
     n = len(reports)
     if n == 0:
         raise ValueError("reports must be non-empty")

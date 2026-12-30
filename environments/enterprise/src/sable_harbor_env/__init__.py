@@ -2,6 +2,6 @@
 
 from .engine import ACTIONS, ENVIRONMENT_ID, VERSION, Episode, replay
 
-__version__ = "0.6.0"
+__version__ = "1.0.0"
 
 __all__ = ["ACTIONS", "ENVIRONMENT_ID", "VERSION", "Episode", "__version__", "replay"]

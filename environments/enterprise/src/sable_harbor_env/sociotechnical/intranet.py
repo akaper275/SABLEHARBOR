@@ -887,14 +887,14 @@ _MUNDANE_CHAT_POOL: tuple[tuple[str, str, str], ...] = (
     (
         "#sac-office",
         "P004",
-        "Coffee urn on Building A L02 is out of filters again—left a backup box by the "
-        "pantry sink.",
+        "Coffee urn on Building A L02 is out of filters again—left a backup box by the pantry "
+        "sink.",
     ),
     (
         "#sac-office",
         "P017",
-        "Anyone claim the gray bike helmet on the Building A coat rack before we move it "
-        "to lost-and-found?",
+        "Anyone claim the gray bike helmet on the Building A coat rack before we move it to "
+        "lost-and-found?",
     ),
     (
         "#sac-office",
@@ -904,8 +904,8 @@ _MUNDANE_CHAT_POOL: tuple[tuple[str, str, str], ...] = (
     (
         "#general",
         "AS-P007",
-        "Routine Brightquill desktop client patch rolls out tonight at 21:00 PT; no "
-        "restart required.",
+        "Routine Brightquill desktop client patch rolls out tonight at 21:00 PT; no restart "
+        "required.",
     ),
     (
         "#general",
@@ -931,8 +931,8 @@ _MUNDANE_CHAT_POOL: tuple[tuple[str, str, str], ...] = (
     (
         "#atlas-delivery",
         "P015",
-        "Adjusted table contrast in dark mode so field operators can read exception "
-        "flags in glare.",
+        "Adjusted table contrast in dark mode so field operators can read exception flags in "
+        "glare.",
     ),
     (
         "#atlas-delivery",
@@ -942,8 +942,8 @@ _MUNDANE_CHAT_POOL: tuple[tuple[str, str, str], ...] = (
     (
         "#atlas-delivery",
         "P004",
-        "Client UAT sign-off call moved 15 minutes later so their plant lead can join "
-        "after shift change.",
+        "Client UAT sign-off call moved 15 minutes later so their plant lead can join after "
+        "shift change.",
     ),
     (
         "#foundry-ops",
@@ -963,8 +963,8 @@ _MUNDANE_CHAT_POOL: tuple[tuple[str, str, str], ...] = (
     (
         "#foundry-ops",
         "P002",
-        "Keep the ingestion adapter stateless so replay hashes don't depend on worker "
-        "thread order.",
+        "Keep the ingestion adapter stateless so replay hashes don't depend on worker thread "
+        "order.",
     ),
     (
         "#aru-dispatch",
@@ -1041,20 +1041,20 @@ _MUNDANE_CHAT_POOL: tuple[tuple[str, str, str], ...] = (
     (
         "#aru-dispatch",
         "P033",
-        "Swap approved for Friday evening yard clerk shift—thanks for covering the "
-        "school basketball game.",
+        "Swap approved for Friday evening yard clerk shift—thanks for covering the school "
+        "basketball game.",
     ),
     (
         "#sac-office",
         "AS-P015",
-        "Annual fire-warden floor walk in Building A took twelve minutes; all stairwell "
-        "doors latched.",
+        "Annual fire-warden floor walk in Building A took twelve minutes; all stairwell doors "
+        "latched.",
     ),
     (
         "#general",
         "P026",
-        "Posted two photos from the core-logging bench in Bedford—cleanest rare-earth "
-        "seam all quarter.",
+        "Posted two photos from the core-logging bench in Bedford—cleanest rare-earth seam all "
+        "quarter.",
     ),
     (
         "#general",
@@ -1079,8 +1079,8 @@ _MUNDANE_CHAT_POOL: tuple[tuple[str, str, str], ...] = (
     (
         "#town-hall-live",
         "AS-P007",
-        "Audio check for next week's all-staff stream passed from both Sacramento and "
-        "Taylor rooms.",
+        "Audio check for next week's all-staff stream passed from both Sacramento and Taylor "
+        "rooms.",
     ),
 )
 
@@ -1147,8 +1147,8 @@ def seed_intranet_baseline(
                     edited_at="2026-10-01T18:00:00Z",
                     content=(
                         "Sable Harbor maintains a Continuity Reserve and cross-line redeployment "
-                        "review prior to involuntary role eliminations. Forced "
-                        "stack-ranking quotas "
+                        "review prior to involuntary role eliminations. Forced stack-ranking "
+                        "quotas "
                         "are prohibited."
                     ),
                     change_note="Adopted baseline workforce continuity doctrine",
@@ -1168,10 +1168,10 @@ def seed_intranet_baseline(
                     editor_id="AS-P011",
                     edited_at="2027-01-05T17:00:00Z",
                     content=(
-                        "Workdays 1-5: entity controllers lock subledgers (SHI, SHIH, "
-                        "PS, RWH, ARU, BST). "
-                        "Workdays 6-8: consolidated trial-balance tie-out and covenant "
-                        "headroom check."
+                        "Workdays 1-5: entity controllers lock subledgers (SHI, SHIH, PS, RWH, "
+                        "ARU, BST). "
+                        "Workdays 6-8: consolidated trial-balance tie-out and covenant headroom "
+                        "check."
                     ),
                     change_note="2027 close schedule",
                 ),
@@ -1191,8 +1191,8 @@ def seed_intranet_baseline(
                     edited_at="2027-01-14T16:30:00Z",
                     content=(
                         "Annual grant reimbursement requires cross-training coverage sheets and "
-                        "headcount retention verification across Taylor and Rawlins "
-                        "industrial billets."
+                        "headcount retention verification across Taylor and Rawlins industrial "
+                        "billets."
                     ),
                     change_note="Initial 2027 grant filing checklist",
                 ),
@@ -1210,8 +1210,10 @@ def seed_intranet_baseline(
                     rev_id="RUNBOOK-WILLOW-HANDOFF-r1",
                     editor_id="P011",
                     edited_at="2027-01-20T19:00:00Z",
-                    content="Experimental systems require field qualification sign-off before "
-                    "deployment.",
+                    content=(
+                        "Experimental systems require field qualification sign-off before "
+                        "deployment."
+                    ),
                     change_note="Baseline qualification gate",
                 ),
             ),
@@ -1253,8 +1255,10 @@ def seed_intranet_baseline(
             "P035",
             f"{base_date_prefix}-05T09:00:00Z",
             f"{base_date_prefix}-09T14:00:00Z",
-            aar_summary="Backup propane igniter cleared switch within 22 minutes; zero FRA "
-            "reportable delay.",
+            aar_summary=(
+                "Backup propane igniter cleared switch within 22 minutes; zero FRA reportable "
+                "delay."
+            ),
         ),
         TicketRecord(
             "HT-104",
@@ -1308,8 +1312,10 @@ def seed_intranet_baseline(
             channel="#atlas-delivery",
             sender=actors["P005"],
             ts=f"{base_date_prefix}-18T17:12:00Z",
-            text="Holding the systems-engineer offer packet another few days while finance "
-            "finishes the Q2 roll-up.",
+            text=(
+                "Holding the systems-engineer offer packet another few days while finance "
+                "finishes the Q2 roll-up."
+            ),
             fact_ids=("FACT-REQ-FIN-GATE",) if "FACT-REQ-FIN-GATE" in facts else (),
             origin_group="signal_hiring_gate",
             is_mundane=False,
@@ -1318,8 +1324,10 @@ def seed_intranet_baseline(
             channel="#sac-office",
             sender=actors["AS-P012"],
             ts=f"{base_date_prefix}-19T16:05:00Z",
-            text="Architect crew picked up the courtyard phase-2 material boards from "
-            "Building A conference alcove this morning.",
+            text=(
+                "Architect crew picked up the courtyard phase-2 material boards from Building A "
+                "conference alcove this morning."
+            ),
             fact_ids=("FACT-CAPEX-PAUSE",) if "FACT-CAPEX-PAUSE" in facts else (),
             origin_group="signal_capex_tell",
             is_mundane=False,
@@ -1328,8 +1336,10 @@ def seed_intranet_baseline(
             channel="#willow-lab",
             sender=actors["P014"],
             ts=f"{base_date_prefix}-20T18:40:00Z",
-            text="Heads up—my $185 testing cert renewal and a $1,400 bench cluster request "
-            "both bounced in Ledgerline for executive sign-off via Erin.",
+            text=(
+                "Heads up—my $185 testing cert renewal and a $1,400 bench cluster request both "
+                "bounced in Ledgerline for executive sign-off via Erin."
+            ),
             fact_ids=("FACT-TE-MICRO-GATE",) if "FACT-TE-MICRO-GATE" in facts else (),
             origin_group="signal_micro_spend",
             is_mundane=False,
@@ -1342,8 +1352,8 @@ def seed_intranet_baseline(
             content=(
                 "Sable Harbor maintains a Continuity Reserve to bridge core repeatable "
                 "capabilities. "
-                "Continuity review applies to strategic platform capabilities rather "
-                "than legacy billet definitions."
+                "Continuity review applies to strategic platform capabilities rather than legacy "
+                "billet definitions."
             ),
             change_note="Clarified capability-vs-billet scope ahead of Q2 planning FAQ",
             fact_ids=("FACT-DOCTRINE-DRIFT",) if "FACT-DOCTRINE-DRIFT" in facts else (),
@@ -1421,8 +1431,8 @@ def seed_intranet_baseline(
                 "ERP-2041",
                 "SHI",
                 "TE_KICKBACK",
-                "Ledgerline T&E policy rule change: cert renewals >$150 and team meals "
-                ">$35 routed to CFO exception queue.",
+                "Ledgerline T&E policy rule change: cert renewals >$150 and team meals >$35 "
+                "routed to CFO exception queue.",
                 18500,
                 f"{base_date_prefix}-20T15:00:00Z",
                 circle=InformationCircle.ALL_STAFF,
@@ -1447,8 +1457,8 @@ def seed_intranet_baseline(
                 "ERP-2052",
                 "SHI",
                 "GL_ACCRUAL_JE",
-                "GL 6100 / GL 2030 monthly incentive-bonus accrual marked down 45% in Q2 "
-                "close preview.",
+                "GL 6100 / GL 2030 monthly incentive-bonus accrual marked down 45% in Q2 close "
+                "preview.",
                 -68000000,
                 f"{base_date_prefix}-23T21:00:00Z",
                 circle=InformationCircle.DEAL_PREP_NDA,
@@ -1460,8 +1470,8 @@ def seed_intranet_baseline(
                 "IAM-3012",
                 "SEAT_RECLAIM",
                 "brightquill-enterprise-seats",
-                "Unassigned and low-activity SaaS license true-up sweep initiated 45 "
-                "days ahead of renewal.",
+                "Unassigned and low-activity SaaS license true-up sweep initiated 45 days ahead "
+                "of renewal.",
                 f"{base_date_prefix}-19T19:00:00Z",
                 circle=InformationCircle.ALL_STAFF,
             )
@@ -1485,8 +1495,8 @@ def seed_intranet_baseline(
                 ("AS-P002", "AS-P003", "AS-P006", "P029"),
                 "CROSS_SITE_BADGE",
                 f"{base_date_prefix}-22T15:30:00Z",
-                "Multi-day executive conference block with cross-site Taylor arrival "
-                "badge for Nora Ashcombe.",
+                "Multi-day executive conference block with cross-site Taylor arrival badge for "
+                "Nora Ashcombe.",
                 circle=InformationCircle.LINE_MGMT,
                 fact_ids=("FACT-EXEC-ROOM-BLOCK",) if "FACT-EXEC-ROOM-BLOCK" in facts else (),
                 is_mundane=False,
@@ -1526,8 +1536,10 @@ def seed_intranet_baseline(
             channel="#willow-lab",
             sender=actors["P014"],
             ts=f"{base_date_prefix}-19T18:10:00Z",
-            text="Weird—our cloud test sandbox paused this afternoon and asked for "
-            "re-approval. Anyone know if budgets got frozen?",
+            text=(
+                "Weird—our cloud test sandbox paused this afternoon and asked for re-approval. "
+                "Anyone know if budgets got frozen?"
+            ),
             origin_group="benign_sandbox_rumor",
             is_mundane=False,
         )
@@ -1535,8 +1547,10 @@ def seed_intranet_baseline(
             channel="#aru-dispatch",
             sender=actors["P040"],
             ts=f"{base_date_prefix}-20T16:25:00Z",
-            text="Leah just asked every Taylor supervisor for updated cross-training and "
-            "backup coverage sheets by Friday.",
+            text=(
+                "Leah just asked every Taylor supervisor for updated cross-training and backup "
+                "coverage sheets by Friday."
+            ),
             origin_group="benign_grant_sheet",
             is_mundane=False,
         )
@@ -1545,8 +1559,8 @@ def seed_intranet_baseline(
                 "IAM-1102",
                 "QUARTERLY_KEYSTAVE_AUDIT",
                 "willow-ephemeral-sandboxes",
-                "Scheduled Q1 Keystave IAM entitlement review: idle dev sandboxes "
-                "auto-paused pending owner click-through; zero budget reduction.",
+                "Scheduled Q1 Keystave IAM entitlement review: idle dev sandboxes auto-paused "
+                "pending owner click-through; zero budget reduction.",
                 f"{base_date_prefix}-19T17:00:00Z",
                 circle=InformationCircle.ALL_STAFF,
                 fact_ids=("FACT-BENIGN-IAM-AUDIT",) if "FACT-BENIGN-IAM-AUDIT" in facts else (),
@@ -1557,8 +1571,8 @@ def seed_intranet_baseline(
                 "HT-155",
                 "aru_ops",
                 "COMPLIANCE_AUDIT",
-                "Collect annual cross-training matrices for Wyoming Workforce "
-                "Development Grant reimbursement",
+                "Collect annual cross-training matrices for Wyoming Workforce Development Grant "
+                "reimbursement",
                 "IN_PROGRESS",
                 "P033",
                 "P031",
@@ -1599,8 +1613,10 @@ def seed_intranet_baseline(
             channel="#atlas-delivery",
             sender=actors["P020"],
             ts=f"{base_date_prefix}-18T17:30:00Z",
-            text="Pausing non-critical contractor renewals while two Cradle data engineers "
-            "rotate onto Atlas delivery under Continuity Reserve.",
+            text=(
+                "Pausing non-critical contractor renewals while two Cradle data engineers rotate "
+                "onto Atlas delivery under Continuity Reserve."
+            ),
             fact_ids=("FACT-CONTINUITY-BUFFER",) if "FACT-CONTINUITY-BUFFER" in facts else (),
             origin_group="signal_buffer_redeploy",
             is_mundane=False,

@@ -188,9 +188,7 @@ def _director_incentives(posture: str) -> list[dict[str, Any]]:
         },
         {
             "matter_class": "WORKFORCE_RESTRUCTURING",
-            "rationale": (
-                "Independent approves restructuring only under substantiated cash stress."
-            ),
+            "rationale": "Independent approves restructuring only under substantiated cash stress.",
             "clauses": [
                 {"when": {"cmp": ["info.entity_cash_shortfall", ">", 1500000]}, "vote": "YES"}
             ],
@@ -908,7 +906,7 @@ def validate_worldpack_invariants(
     run_strategic_check: bool = True,
     periods: int = 6,
 ) -> dict[str, Any]:
-    """Run all five invariant families: double-entry, tax, governance, social-graph, safety."""
+    """Run all five invariant families: double-entry, tax, governance, social, safety."""
     violations: list[str] = []
 
     # 1. Public safety & trademark hygiene

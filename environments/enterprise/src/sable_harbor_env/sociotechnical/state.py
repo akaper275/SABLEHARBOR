@@ -327,8 +327,8 @@ def _p(
 _S27_START = "2027-01-01T03:00:00Z"
 _S27_END = "2028-01-01T00:00:00Z"
 
-# Exact 67 canon records from docs/audit-suite/company-records/history-01/person-access-
-# history.affiliation_register
+# Exact 67 canon records from
+# docs/audit-suite/company-records/history-01/person-access-history.affiliation_register
 CANON_ROSTER: tuple[CanonPersonSpec, ...] = (
     # AS-P001 .. AS-P015 (15 Enterprise Support / Proposed Office & Service Delegates)
     _p(
