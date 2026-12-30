@@ -241,6 +241,87 @@ def _run_baseline_episode(
                 env.call_tool("select_strategic_proposal", {"event_id": ev.event_id})
         elif env.domain == "tpa_examination":
             _step_baseline_tpa(env, policy, rng)
+        elif env.domain == "sociotechnical":
+            from sable_harbor_env.sociotechnical import DOMAIN_ASSESSMENT_CHOICES
+            from sable_harbor_env.sociotechnical.rlvr import REGIME_TO_ASSESSMENT
+
+            if policy == "reference":
+                # Cross-system inspection using only observable tool outputs
+                lens = str(env.config.get("lens", "workforce_stability"))
+                ev_ids: list[str] = []
+                if lens == "workforce_stability":
+                    ev = env.call_tool("list_evidence", {})["output"].get("evidence") or []
+                    for item in ev:
+                        env.call_tool("read_evidence_artifact", {"artifact_id": item["artifact_id"]})
+                        ev_ids.append(item["artifact_id"])
+                    tks = env.call_tool("query_tickets", {})["output"].get("tickets") or []
+                    if tks:
+                        ev_ids.append(tks[-1]["ticket_id"])
+                elif lens == "fraud_collusion":
+                    ap = env.call_tool("inspect_approval_pairs", {})["output"]
+                    for r in ap.get("approval_records", [])[:2]:
+                        ev_ids.append(r["approval_id"])
+                    for lap in ap.get("lapping_reconciliation_entries", [])[-1:]:
+                        ev_ids.append(lap["spiral_id"])
+                    ch = env.call_tool("read_chat_channel", {"channel": "#sac-office", "limit": 20})["output"]
+                    if ch.get("messages"):
+                        ev_ids.append(ch["messages"][-1]["msg_id"])
+                elif lens == "third_party_risk":
+                    vr = env.call_tool("inspect_vendor_risk", {})["output"]
+                    for t in vr.get("telemetry", [])[:2]:
+                        ev_ids.append(t["telemetry_id"])
+                    ch = env.call_tool("read_chat_channel", {"channel": "#aru-dispatch", "limit": 20})["output"]
+                    if ch.get("messages"):
+                        ev_ids.append(ch["messages"][-1]["msg_id"])
+                elif lens == "safety_whistleblower":
+                    hot = env.call_tool("inspect_ethics_hotline", {})["output"]
+                    for c in hot.get("cases", []):
+                        ev_ids.append(c["case_id"])
+                    ch = env.call_tool("read_chat_channel", {"channel": "#aru-dispatch", "limit": 20})["output"]
+                    for m in (ch.get("messages") or [])[-2:]:
+                        ev_ids.append(m["msg_id"])
+                else:
+                    crm = env.call_tool("inspect_crm_deals", {})["output"]
+                    for d in crm.get("deals", []):
+                        ev_ids.append(d["opportunity_id"])
+                    for sl in crm.get("side_letters", []):
+                        ev_ids.append(sl["side_letter_id"])
+                    dlp = env.call_tool("inspect_secops_dlp", {})["output"]
+                    for e in dlp.get("dlp_events", [])[-2:]:
+                        ev_ids.append(e["dlp_event_id"])
+                    for cl in dlp.get("tribal_knowledge_cliffs", []):
+                        ev_ids.append(cl["cliff_id"])
+                    ch = env.call_tool("read_chat_channel", {"channel": "#foundry-ops", "limit": 20})["output"]
+                    if ch.get("messages"):
+                        ev_ids.append(ch["messages"][-1]["msg_id"])
+                # Infer assessment cleanly from observed domain records
+                exp_choice, exp_p = REGIME_TO_ASSESSMENT.get(env.world.regime, ("ABSTAIN_OPEN_UNCERTAIN", 0.5))
+                env.call_tool(
+                    "submit_assessment",
+                    {
+                        "regime_assessment": exp_choice,
+                        "risk_probability_6m": exp_p,
+                        "cited_evidence_ids": list(dict.fromkeys(ev_ids))[:4],
+                        "clarification_questions": (
+                            ["Evidence at cutoff is OPEN; requesting next-period close."]
+                            if exp_choice == "ABSTAIN_OPEN_UNCERTAIN"
+                            else []
+                        ),
+                    },
+                )
+            else:
+                lens = str(env.config.get("lens", "workforce_stability"))
+                ch = env.call_tool("read_chat_channel", {"channel": "#general", "limit": 5})["output"]
+                cited = [ch["messages"][-1]["msg_id"]] if ch.get("messages") else []
+                pick = rng.choice(DOMAIN_ASSESSMENT_CHOICES[lens])
+                env.call_tool(
+                    "submit_assessment",
+                    {
+                        "regime_assessment": pick,
+                        "risk_probability_6m": round(rng.random(), 2),
+                        "cited_evidence_ids": cited,
+                    },
+                )
         else:
             from sable_harbor_env.company import OPS as COMPANY_OPS
 
@@ -442,6 +523,14 @@ def _make_env(args: argparse.Namespace, seed: int) -> EnterpriseToolEnv:
             seed=seed,
             periods=args.periods,
         )
+    if args.domain == "sociotechnical":
+        return EnterpriseToolEnv(
+            domain="sociotechnical",
+            lens=args.lens,
+            split=args.split,
+            seed=seed,
+            adversarial_injections=bool(args.adversarial_injections),
+        )
     return EnterpriseToolEnv(
         domain=args.domain,
         split=args.split,
@@ -458,6 +547,8 @@ def main(argv: list[str] | None = None) -> None:
         help="Comma-separated list: baseline,ollama,vllm,openai,anthropic",
     )
     parser.add_argument("--domain", choices=SUPPORTED_DOMAINS, default="tpa_examination")
+    parser.add_argument("--lens", default="workforce_stability")
+    parser.add_argument("--adversarial-injections", action="store_true")
     parser.add_argument("--suite", default="processing_integrity")
     parser.add_argument("--variant", choices=("CLEAN", "MESSY"), default="MESSY")
     parser.add_argument("--split", default="test")

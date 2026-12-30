@@ -20,6 +20,11 @@ ENV_SPECS: tuple[tuple[str, str, dict], ...] = (
         "sable_harbor_env.tpa.gym_env:TPAExaminationEnv",
         {"mode": "dual", "operating_policy": "adversarial", "client_mode": "PARTIAL"},
     ),
+    (
+        "SableHarbor/SocioTechnical-v1",
+        "sable_harbor_env.sociotechnical.gym_env:SocioTechnicalGymEnv",
+        {"lens": "workforce_stability"},
+    ),
 )
 
 

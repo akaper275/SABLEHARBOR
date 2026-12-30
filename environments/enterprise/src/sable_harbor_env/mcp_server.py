@@ -94,9 +94,23 @@ class MCPToolSession:
 
     def call_tool(self, name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
         result = self.env.call_tool(name, arguments or {})
+        out = result.get("output") or {}
+        content: list[dict[str, Any]] = [
+            {"type": "text", "text": json.dumps(result, sort_keys=True)}
+        ]
+        # Emit native MCP image content block when multimodal tools return base64 PNGs
+        img_b64 = out.get("image_base64")
+        if isinstance(img_b64, str) and img_b64:
+            content.append(
+                {
+                    "type": "image",
+                    "data": img_b64,
+                    "mimeType": str(out.get("mime_type", "image/png")),
+                }
+            )
         return {
-            "content": [{"type": "text", "text": json.dumps(result, sort_keys=True)}],
-            "isError": not bool(result["output"].get("ok", True)),
+            "content": content,
+            "isError": not bool(out.get("ok", True)),
             "structuredContent": result,
         }
 
@@ -381,7 +395,7 @@ def _serve_http(args: argparse.Namespace) -> None:
     import uvicorn
 
     token = _load_token(Path(args.token_file))
-    default_cfg = {
+    default_cfg: dict[str, Any] = {
         "domain": args.domain,
         "suite_name": args.suite,
         "variant": args.variant,
@@ -389,6 +403,14 @@ def _serve_http(args: argparse.Namespace) -> None:
         "periods": args.periods,
         "procedural": args.procedural,
     }
+    if args.domain == "sociotechnical":
+        if args.lens is not None:
+            default_cfg["lens"] = args.lens
+        if args.regime is not None:
+            default_cfg["regime"] = args.regime
+        default_cfg["observer_id"] = args.observer_id
+        default_cfg["multimodal_artifacts"] = bool(args.multimodal_artifacts)
+        default_cfg["adversarial_injections"] = bool(args.adversarial_injections)
     app = create_mcp_http_app(
         token,
         session_ttl=args.session_ttl,
@@ -413,6 +435,11 @@ def main(argv: list[str] | None = None) -> None:
         parser.add_argument("--seed", type=int, default=5000)
         parser.add_argument("--periods", type=int, default=3)
         parser.add_argument("--procedural", action="store_true")
+        parser.add_argument("--lens", default=None)
+        parser.add_argument("--regime", default=None)
+        parser.add_argument("--observer-id", default="P015")
+        parser.add_argument("--multimodal-artifacts", action="store_true")
+        parser.add_argument("--adversarial-injections", action="store_true")
         _serve_http(parser.parse_args(raw_argv[1:]))
         return
 
@@ -423,16 +450,29 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--seed", type=int, default=5000)
     parser.add_argument("--periods", type=int, default=3)
     parser.add_argument("--procedural", action="store_true")
+    parser.add_argument("--lens", default=None)
+    parser.add_argument("--regime", default=None)
+    parser.add_argument("--observer-id", default="P015")
+    parser.add_argument("--multimodal-artifacts", action="store_true")
+    parser.add_argument("--adversarial-injections", action="store_true")
     args = parser.parse_args(raw_argv)
 
-    env = EnterpriseToolEnv(
-        domain=args.domain,
-        suite_name=args.suite,
-        variant=args.variant,
-        seed=args.seed,
-        periods=args.periods,
-        procedural=args.procedural,
-    )
+    env_kwargs: dict[str, Any] = {
+        "suite_name": args.suite,
+        "variant": args.variant,
+        "seed": args.seed,
+        "periods": args.periods,
+        "procedural": args.procedural,
+    }
+    if args.domain == "sociotechnical":
+        if args.lens is not None:
+            env_kwargs["lens"] = args.lens
+        if args.regime is not None:
+            env_kwargs["regime"] = args.regime
+        env_kwargs["observer_id"] = args.observer_id
+        env_kwargs["multimodal_artifacts"] = bool(args.multimodal_artifacts)
+        env_kwargs["adversarial_injections"] = bool(args.adversarial_injections)
+    env = EnterpriseToolEnv(domain=args.domain, **env_kwargs)
     session = MCPToolSession(env)
     for line in sys.stdin:
         text = line.strip()

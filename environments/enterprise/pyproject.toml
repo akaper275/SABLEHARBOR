@@ -28,6 +28,7 @@ sable-unified = "sable_harbor_env.strategic.unified_cli:main"
 sable-world = "sable_harbor_env.whole_company_cli:main"
 sable-tpa = "sable_harbor_env.tpa.cli:main"
 sable-mcp = "sable_harbor_env.mcp_server:main"
+sable-worldgen = "sable_harbor_env.worldgen.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/sable_harbor_env"]

@@ -17,9 +17,9 @@ from .tool_env import SUPPORTED_DOMAINS, TOOL_ENV_VERSION, EnterpriseToolEnv
 
 
 class ToolEpisodeCreate(Strict):
-    domain: Literal["company", "whole_company", "unified_company", "tpa_examination"] = (
-        "tpa_examination"
-    )
+    domain: Literal[
+        "company", "whole_company", "unified_company", "tpa_examination", "sociotechnical"
+    ] = "tpa_examination"
     seed: int = Field(default=0, ge=0, lt=2**31)
     split: Literal["train", "validation", "test", "stress", "ood"] = "test"
     periods: int = Field(default=3, ge=1, le=12)
@@ -34,6 +34,18 @@ class ToolEpisodeCreate(Strict):
     procedural: bool = False
     difficulty: Literal["standard", "stress", "ood"] = "standard"
     edition: dict[str, Any] | None = None
+    lens: Literal[
+        "workforce_stability",
+        "fraud_collusion",
+        "third_party_risk",
+        "safety_whistleblower",
+        "commercial_insider",
+    ] | None = None
+    regime: str | None = None
+    observer_id: str = "P015"
+    close_workday: int = Field(default=3, ge=1, le=31)
+    adversarial_injections: bool = False
+    multimodal_artifacts: bool = False
 
 
 class ToolCallBody(Strict):
@@ -71,6 +83,35 @@ def _rebuild_tool_env(record: dict[str, Any]) -> EnterpriseToolEnv:
     return env
 
 
+def _create_env_from_spec(body: ToolEpisodeCreate) -> EnterpriseToolEnv:
+    kwargs: dict[str, Any] = {
+        "seed": body.seed,
+        "split": body.split,
+        "periods": body.periods,
+        "task": body.task,
+        "role": body.role,
+        "suite_name": body.suite_name,
+        "variant": body.variant,
+        "mode": body.mode,
+        "client_mode": body.client_mode,
+        "operating_policy": body.operating_policy,
+        "mask_mode": body.mask_mode,
+        "procedural": body.procedural,
+        "difficulty": body.difficulty,
+        "edition": body.edition,
+    }
+    if body.domain == "sociotechnical":
+        kwargs["observer_id"] = body.observer_id
+        kwargs["close_workday"] = body.close_workday
+        kwargs["adversarial_injections"] = body.adversarial_injections
+        kwargs["multimodal_artifacts"] = body.multimodal_artifacts
+        if body.lens is not None:
+            kwargs["lens"] = body.lens
+        if body.regime is not None:
+            kwargs["regime"] = body.regime
+    return EnterpriseToolEnv(domain=body.domain, **kwargs)
+
+
 def install_tool_api(app, connect, manager, bearer, max_episodes):
     store = EpisodeStore(
         namespace="v5",
@@ -100,23 +141,7 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
     @app.post("/v5/tool-episodes", dependencies=[Depends(manager)], status_code=201)
     def tool_create(body: ToolEpisodeCreate):
         try:
-            env = EnterpriseToolEnv(
-                domain=body.domain,
-                seed=body.seed,
-                split=body.split,
-                periods=body.periods,
-                task=body.task,
-                role=body.role,
-                suite_name=body.suite_name,
-                variant=body.variant,
-                mode=body.mode,
-                client_mode=body.client_mode,
-                operating_policy=body.operating_policy,
-                mask_mode=body.mask_mode,
-                procedural=body.procedural,
-                difficulty=body.difficulty,
-                edition=body.edition,
-            )
+            env = _create_env_from_spec(body)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         with connect() as db:
@@ -195,25 +220,7 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
         envs: list[EnterpriseToolEnv] = []
         for spec in body.episodes:
             try:
-                envs.append(
-                    EnterpriseToolEnv(
-                        domain=spec.domain,
-                        seed=spec.seed,
-                        split=spec.split,
-                        periods=spec.periods,
-                        task=spec.task,
-                        role=spec.role,
-                        suite_name=spec.suite_name,
-                        variant=spec.variant,
-                        mode=spec.mode,
-                        client_mode=spec.client_mode,
-                        operating_policy=spec.operating_policy,
-                        mask_mode=spec.mask_mode,
-                        procedural=spec.procedural,
-                        difficulty=spec.difficulty,
-                        edition=spec.edition,
-                    )
-                )
+                envs.append(_create_env_from_spec(spec))
             except ValueError as exc:
                 raise HTTPException(422, str(exc)) from exc
         created: list[dict[str, Any]] = []

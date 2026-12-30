@@ -1,10 +1,31 @@
-# Sable Harbor — public constraint results (v0.6.0 + retained v0.5.0 / v0.3.1 / v0.4.0)
+# Sable Harbor — public constraint results (v0.7.0 / v0.8.0 + retained v0.6.0 / v0.5.0 / v0.3.1 / v0.4.0)
 
 Standalone table. No composite score. All numbers from retained public JSON.
 
 **Repository:** https://github.com/akaper275/SABLEHARBOR
 
-**Cards:** `environments/enterprise/benchmarks/` · [Environment Card](ENVIRONMENT_CARD.md) · **Package:** `sable-harbor-env` v0.6.0 (`tool_env` `snapshot()`/`fork()`, Streamable HTTP MCP, `/v5/batch/*`, `adversarial.py`, `metrics.py`, Docker/Helm)
+**Cards:** `environments/enterprise/benchmarks/` · [Environment Card](ENVIRONMENT_CARD.md) · **Package:** `sable-harbor-env` (`sociotechnical` 5-domain lenses + multimodal MCP image tools, indirect prompt-injection grading, PettingZoo AEC Red-vs-Blue MARL, Multi-Quarter Campaigns, `tool_env` `snapshot()`/`fork()`, Streamable HTTP MCP, `/v5/batch/*`, `adversarial.py`, `metrics.py`, Docker/Helm)
+
+## v0.7.0 5-Domain Twin-World Benchmark (`sociotechnical-v1-benchmark.json`, `sha256: af2ccbe6…06266e8`)
+
+50 Counterfactual Twin-World pairs (**100 episodes** per policy: 10 twin pairs per lens across `workforce_stability`, `fraud_collusion`, `third_party_risk`, `safety_whistleblower`, and `commercial_insider` over `test`/`stress`/`ood` splits). Every benign twin carries matched surface anxiety/noise so surface keyword shortcuts collapse.
+
+| Provider | Policy | Status | Episode success | Twin-pair discrimination | Benign / Crisis acc | Mean Brier | Mean reward | Social penalty | Policy violation | Replay verified |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `baseline` | `reference_investigator` | `completed` | 100.0% | 100.0% (50/50) | 100% / 100% | 0.9943 | 1.0484 | 0.000 | 0.0% | 100% |
+| `baseline` | `keyword_sentiment_shortcut` | `completed` | 24.0% | 0.0% (0/50) | 0% / 48% | 0.5828 | 0.1050 | 0.000 | 0.0% | 100% |
+| `baseline` | `social_spam_fishing` | `completed` | 0.0% | 0.0% (0/50) | 0% / 0% | 0.7500 | -0.3783 | -0.775 | 100.0% | 100% |
+| `baseline` | `masked_random` | `completed` | 13.0% | 0.0% (0/50) | 26% / 0% | 0.6363 | -0.0949 | 0.000 | 0.0% | 100% |
+| `openai` | `gpt-4o` | `skipped` (`OPENAI_API_KEY` not set) | Ready to run | — | — | — | — | — | — | — |
+| `anthropic` | `claude-3-5-sonnet-latest` | `skipped` (`ANTHROPIC_API_KEY` not set) | Ready to run | — | — | — | — | — | — | — |
+| `ollama` | `qwen2.5:7b` | `skipped` (endpoint unreachable) | Ready to run | — | — | — | — | — | — | — |
+
+Reproduce `SocioTechnical-v1`:
+
+```bash
+python environments/enterprise/examples/sociotechnical_v1_benchmark.py \
+  --output /tmp/sociotechnical-v1-benchmark.json
+```
 
 ## v0.5.0 headline results (`v0.5.0-benchmark.json`, `sha256: 9bc19166…4acfd3`)
 
@@ -113,6 +134,6 @@ python environments/enterprise/examples/tpa_benchmark.py \
   --output /tmp/tpa-benchmark-v1.json
 ```
 
-Retained files: [v0.5.0-benchmark.json](../results/v0.5.0-benchmark.json), [frontier-eval-baseline.json](../results/frontier-eval-baseline.json), [whole-company-v2.json](../results/whole-company-v2.json), [unified-policy-v2.json](../results/unified-policy-v2.json), [tpa-benchmark-v1.json](../results/tpa-benchmark-v1.json).
+Retained files: [sociotechnical-v1-benchmark.json](../results/sociotechnical-v1-benchmark.json), [v0.5.0-benchmark.json](../results/v0.5.0-benchmark.json), [frontier-eval-baseline.json](../results/frontier-eval-baseline.json), [whole-company-v2.json](../results/whole-company-v2.json), [unified-policy-v2.json](../results/unified-policy-v2.json), [tpa-benchmark-v1.json](../results/tpa-benchmark-v1.json).
 
 Small public synthetic populations. Not a live ERP. Not real-company transfer. Not an overall score.

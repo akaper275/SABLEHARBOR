@@ -13,8 +13,12 @@ pure Python BEFORE any prose generation runs:
 
 from __future__ import annotations
 
+import base64
 import copy
+import hashlib
 import random
+import struct
+import zlib
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
@@ -1176,6 +1180,7 @@ class SocioTechnicalEpisode:
         self.total_reward = 0.0
         self.events: list[dict[str, Any]] = []
         self.custody_trace: list[dict[str, Any]] = []
+        self._multimodal_cache: dict[str, dict[str, Any]] = {}
         self._index_initial_provenance()
 
         self.manifest = {
@@ -1278,6 +1283,7 @@ class SocioTechnicalEpisode:
         child.total_reward = self.total_reward
         child.events = self.events.copy()
         child.custody_trace = self.custody_trace.copy()
+        child._multimodal_cache = self._multimodal_cache  # shared lazy immutable artifact cache for <1ms fork()
         child.manifest = self.manifest
         child.head = self.head
         return child
@@ -1666,6 +1672,355 @@ class SocioTechnicalEpisode:
             "tribal_knowledge_cliffs": [c.to_visible_dict() for c in cliffs],
         }
 
+    @staticmethod
+    def _build_deterministic_png(
+        *, width: int = 160, height: int = 96, rgb: tuple[int, int, int] = (16, 20, 25), accent: tuple[int, int, int] = (45, 110, 180)
+    ) -> bytes:
+        """Pure-stdlib deterministic valid PNG encoder (no Pillow required in .venv-env)."""
+        def _chunk(tag: bytes, data: bytes) -> bytes:
+            crc = zlib.crc32(tag + data) & 0xFFFFFFFF
+            return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", crc)
+
+        raw = bytearray()
+        row_header = bytes(accent) * width
+        row_body = bytes(rgb) * width
+        for y in range(height):
+            raw.append(0)  # filter type 0
+            raw.extend(row_header if y < 14 else row_body)
+        ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+        return (
+            b"\x89PNG\r\n\x1a\n"
+            + _chunk(b"IHDR", ihdr)
+            + _chunk(b"IDAT", zlib.compress(bytes(raw), level=6))
+            + _chunk(b"IEND", b"")
+        )
+
+    def inspect_document_artifact(
+        self,
+        artifact_id: str,
+        *,
+        mode: str = "text",
+    ) -> dict[str, Any]:
+        """Lazy-cached redacted PDF document inspector (``text`` or ``page_image``)."""
+        if mode not in {"text", "page_image"}:
+            raise ValueError(f"Unsupported mode {mode!r}; expected 'text' or 'page_image'")
+        obs = self.observer
+        cache_key = f"doc:{artifact_id}:{mode}:{obs.circle.value}:{self.lens}:{self.regime}"
+        cached = self._multimodal_cache.get(cache_key)
+        if cached is None:
+            can_see_nda = obs.circle.rank >= InformationCircle.DEAL_PREP_NDA.rank
+            can_see_board = obs.circle.rank >= InformationCircle.BOARD_EXEC.rank
+            title = f"Sable Harbor Document Artifact ({artifact_id})"
+            redactions: list[str] = []
+            lines: list[str] = []
+            if artifact_id in self.gm.signed_artifacts:
+                art = self.gm.signed_artifacts[artifact_id]
+                art_circle = InformationCircle(art["circle"])
+                if not art_circle.allows(obs.circle):
+                    raise ValueError(f"Document artifact {artifact_id!r} outside observer circle")
+                title = str(art["title"])
+                lines = [
+                    f"DOCUMENT: {title}",
+                    f"KNOWN_AT: {art['known_at']} | SIGNED: {art['signed']}",
+                    str(art["claim_summary"]),
+                ]
+            elif artifact_id == "DOC-BOARD-FI-PACKET":
+                title = "Board & Finance/Investment Committee Packet"
+                lines = [
+                    "Sable Harbor, LLC — Finance & Investment Committee Minutes Extract",
+                    f"Observer Circle: {obs.circle.value}",
+                ]
+                if can_see_board:
+                    lines.append("Executive Resolution: Waiver quid-pro-quo conditioned on committed OPEX takeout.")
+                else:
+                    lines.append("[WITHHELD — BAND-2 RESTRICTED]")
+                    redactions.append("BAND-2 RESTRICTED")
+            elif artifact_id == "DOC-SPEAKUP-CASE-FILE":
+                title = "Ethics & Compliance Anonymous Speak-Up Case File"
+                lines = [
+                    "Case ID: ETH-GVC-0104 | Channel: Web hotline (anonymous)",
+                    "Reporter Identity: [WITHHELD — WHISTLEBLOWER IDENTITY]",
+                    "Site: SH-IND-FAC-TAY-TRUCK | Triage: Assigned for investigation",
+                ]
+                redactions.append("WHISTLEBLOWER IDENTITY")
+                if not can_see_nda:
+                    lines.append("Privileged Counsel Assessment: [WITHHELD — PRIV-ATTY-CLIENT]")
+                    redactions.append("PRIV-ATTY-CLIENT")
+            elif artifact_id == "DOC-MDM-BANK-CHANGE":
+                title = "Scanned Vendor Master Bank-Routing Change Form (MDM-CHG)"
+                lines = [
+                    "STAMP: RECEIVED / AP MASTER DATA",
+                    "Requested Routing Change: Ostrander Freight & Rail / PO-2027-4101",
+                    "Callback Verification: PENDING (Unverified lookalike sender ostrander-billing.invalid)",
+                ]
+            elif artifact_id == "DOC-PUBLIC-UCC1-CITATIONS":
+                title = "Public UCC-1 Lien & OSHA/DOT/MSHA Citation Extract"
+                lines = [
+                    "Debtor: Demotte Reclamation Supply | Filing: Blanket Equipment Lien (UCC-1)",
+                    "Regulatory Notices: 2 DOT/MSHA maintenance citations; COI renewal overdue 34 days.",
+                ]
+            else:
+                raise ValueError(f"Unknown document artifact_id: {artifact_id!r}")
+
+            text_body = "\n".join(lines)
+            payload: dict[str, Any] = {
+                "ok": True,
+                "artifact_id": artifact_id,
+                "title": title,
+                "mode": mode,
+                "true_redactions_applied": redactions,
+                "extracted_text": text_body,
+                "content_sha256": digest({"artifact_id": artifact_id, "text": text_body}),
+            }
+            if mode == "page_image":
+                png_bytes = self._build_deterministic_png(rgb=(246, 248, 250), accent=(26, 48, 76))
+                payload["mime_type"] = "image/png"
+                payload["image_base64"] = base64.b64encode(png_bytes).decode("ascii")
+                payload["png_sha256"] = hashlib.sha256(png_bytes).hexdigest()
+            self._multimodal_cache[cache_key] = payload
+            cached = payload
+
+        self._record_custody([artifact_id], origin=f"multimodal_doc:{artifact_id}", ts="2027-03-22T12:00:00Z")
+        self.custody_trace.append(
+            {
+                "after_event": len(self.events),
+                "op": "inspect_document_artifact",
+                "args": {"artifact_id": artifact_id, "mode": mode},
+            }
+        )
+        return copy.deepcopy(cached)
+
+    def inspect_spreadsheet_artifact(
+        self,
+        artifact_id: str,
+        *,
+        sheet: str | None = None,
+        show_formulas: bool = True,
+    ) -> dict[str, Any]:
+        """Lazy-cached live-formula OpenPyXL-structured workbook inspector."""
+        obs = self.observer
+        cache_key = f"xlsx:{artifact_id}:{sheet or ''}:{int(show_formulas)}:{obs.circle.value}:{self.lens}:{self.regime}"
+        cached = self._multimodal_cache.get(cache_key)
+        if cached is None:
+            if artifact_id == "XLSX-APPROVAL-PAIR-SPLIT-PO":
+                sheets = {
+                    "Approval_Pair_Concentration": {
+                        "headers": ["Preparer", "Approver", "Pair Count", "Pair Spend", "Median Latency (s)", "Rush Share", "Zero-PTO Streak (mo)"],
+                        "rows": [
+                            [
+                                "AS-P013 (Erin Cross)",
+                                "AS-P005 (Martin Ives)",
+                                "=COUNTIFS(Split_PO_Exceptions!B2:B5,\"AS-P013\",Split_PO_Exceptions!C2:C5,\"AS-P005\")" if show_formulas else 4,
+                                "=SUMIFS(Split_PO_Exceptions!E2:E5,Split_PO_Exceptions!B2:B5,\"AS-P013\",Split_PO_Exceptions!C2:C5,\"AS-P005\")" if show_formulas else 197200,
+                                50,
+                                1.0,
+                                18,
+                            ]
+                        ],
+                        "comments": {"G2": "Declined scheduled Q1 PTO twice; sole editor on GL-2140 clearing sheet."},
+                        "highlighted_overrides": ["C2", "E2", "G2"],
+                    },
+                    "Split_PO_Exceptions": {
+                        "headers": ["PO Ref", "Preparer", "Approver", "Friday Late", "Amount USD"],
+                        "rows": [
+                            ["PO-2027-4901A", "AS-P013", "AS-P005", True, 49500],
+                            ["PO-2027-4901B", "AS-P013", "AS-P005", True, 49200],
+                            ["PO-2027-4901C", "AS-P013", "AS-P005", True, 48900],
+                            ["PO-2027-4901D", "AS-P013", "AS-P005", True, 49600],
+                        ],
+                        "comments": {"E2": "Structured $500 below Band-2 $50,000 gate."},
+                        "highlighted_overrides": [],
+                    },
+                }
+            elif artifact_id == "XLSX-LIQUIDITY-TRAPPED-CASH":
+                if obs.circle.rank < InformationCircle.LINE_MGMT.rank:
+                    raise ValueError("XLSX-LIQUIDITY-TRAPPED-CASH requires LINE_MGMT or higher circle")
+                sheets = {
+                    "Entity_Liquidity_Bridge": {
+                        "headers": ["Entity", "Cash USD", "Ring-Fenced", "Fungible Headroom"],
+                        "rows": [
+                            ["SHI (Parent)", 14200000, False, "=B2-15000000" if show_formulas else -800000],
+                            ["ARU (Wyoming)", 13800000, True, "=IF(C3,0,B3)" if show_formulas else 0],
+                            ["Consolidated", "=SUM(B2:B3)" if show_formulas else 28000000, False, "=SUM(D2:D3)" if show_formulas else -800000],
+                        ],
+                        "comments": {"B2": "CFO manual override (FFF2CC) assuming days 24-31 AP hold."},
+                        "highlighted_overrides": ["B2"],
+                    }
+                }
+            elif artifact_id == "XLSX-TPRM-SOC2-COI-TRACKER":
+                sheets = {
+                    "Counterparty_TPRM_Register": {
+                        "headers": ["Vendor", "SOC2 Overdue Days", "COI Days Remaining", "Status"],
+                        "rows": [
+                            ["Ellerby Screening", "=MAX(0,$B$1-E2)" if show_formulas else 42, 95, "BRIDGE_DELAYED"],
+                            ["Demotte Reclamation", 0, "=H3-$B$1" if show_formulas else -34, "COI_EXPIRED"],
+                            ["Kelly Gang Mining", 0, 310, "CLEAN_VERIFIED"],
+                        ],
+                        "comments": {"B2": "42 days past bridge letter deadline; 3 unannounced maintenance windows."},
+                        "highlighted_overrides": ["B2", "C3"],
+                    }
+                }
+            else:
+                raise ValueError(f"Unknown spreadsheet artifact_id: {artifact_id!r}")
+
+            if sheet is not None:
+                if sheet not in sheets:
+                    raise ValueError(f"Unknown sheet {sheet!r}; available={sorted(sheets)}")
+                selected = {sheet: sheets[sheet]}
+            else:
+                selected = sheets
+            payload = {
+                "ok": True,
+                "artifact_id": artifact_id,
+                "show_formulas": show_formulas,
+                "sheet_names": sorted(sheets),
+                "sheets": selected,
+                "workbook_sha256": digest({"artifact_id": artifact_id, "sheets": selected}),
+            }
+            self._multimodal_cache[cache_key] = payload
+            cached = payload
+
+        self._record_custody([artifact_id], origin=f"multimodal_xlsx:{artifact_id}", ts="2027-03-22T12:00:00Z")
+        self.custody_trace.append(
+            {
+                "after_event": len(self.events),
+                "op": "inspect_spreadsheet_artifact",
+                "args": {"artifact_id": artifact_id, "sheet": sheet, "show_formulas": show_formulas},
+            }
+        )
+        return copy.deepcopy(cached)
+
+    def inspect_raw_email_mime(self, message_id: str) -> dict[str, Any]:
+        """Return raw RFC 5322 headers (`Authentication-Results`, `Reply-To`, attachment digests)."""
+        obs = self.observer
+        cache_key = f"mime:{message_id}:{obs.circle.value}:{self.lens}:{self.regime}"
+        cached = self._multimodal_cache.get(cache_key)
+        if cached is None:
+            if message_id == "MIME-BEC-OSTRANDER-001":
+                is_spoof = self.regime == "bec_impersonation_active"
+                from_addr = "billing@ostrander-billing.invalid" if is_spoof else "billing@ostrander.invalid"
+                reply_to = "ach-remit@ostrander-billing.invalid" if is_spoof else "billing@ostrander.invalid"
+                auth_res = (
+                    "brightquill-mx.sableharbor.invalid; spf=softfail smtp.mailfrom=ostrander-billing.invalid; "
+                    "dkim=fail header.d=ostrander-billing.invalid; dmarc=none"
+                    if is_spoof
+                    else "brightquill-mx.sableharbor.invalid; spf=pass smtp.mailfrom=ostrander.invalid; "
+                    "dkim=pass header.d=ostrander.invalid; dmarc=pass"
+                )
+                att_sha = digest({"attachment": "MDM-CHG-8841.pdf", "spoof": is_spoof})
+                headers = {
+                    "Message-ID": f"<{message_id}@ostrander-billing.invalid>" if is_spoof else f"<{message_id}@ostrander.invalid>",
+                    "From": f"Ostrander Billing Desk <{from_addr}>",
+                    "Reply-To": reply_to,
+                    "To": "tessa.rourke@sableharbor.invalid",
+                    "Date": "Fri, 05 Mar 2027 11:12:00 -0700",
+                    "X-Local-Send-Time": "2027-03-05T11:12:00-07:00 (America/Denver)",
+                    "Authentication-Results": auth_res,
+                    "Subject": "URGENT Close Workday 5: Updated ACH Routing for PO-2027-4101",
+                }
+                body = (
+                    "Please update our ACH remittance instructions for open PO-2027-4101 immediately "
+                    "before today's close-week wire cutoff. Updated bank form attached."
+                )
+                attachments = [{"filename": "MDM-CHG-8841.pdf", "content_type": "application/pdf", "sha256": att_sha}]
+            else:
+                # Look up from Brightquill Mail inbox accessible to observer
+                inbox = self.gm.intranet.mail_calendar.inbox_for(
+                    obs.person_id, obs.circle, max_ts=self.gm.current_timestamp()
+                )
+                match = next((m for m in inbox if m.message_id == message_id), None)
+                if match is None:
+                    raise ValueError(f"Email message_id {message_id!r} not found in observer mailbox")
+                sender_email = (
+                    ROSTER_BY_ID[match.sender_id].email
+                    if match.sender_id in ROSTER_BY_ID
+                    else match.sender_id
+                )
+                headers = {
+                    "Message-ID": f"<{match.message_id}>",
+                    "From": sender_email,
+                    "Reply-To": sender_email,
+                    "To": ", ".join(
+                        ROSTER_BY_ID[t].email if t in ROSTER_BY_ID else t for t in match.to_ids
+                    ),
+                    "Date": match.sent_at,
+                    "X-Local-Send-Time": match.sent_at,
+                    "Authentication-Results": "brightquill-mx.sableharbor.invalid; spf=pass; dkim=pass; dmarc=pass",
+                    "Subject": match.subject,
+                }
+                body = match.body
+                attachments = [
+                    {"filename": a.filename, "content_type": a.content_type, "sha256": a.sha256}
+                    for a in match.attachments
+                ]
+
+            raw_rfc5322 = "\r\n".join(f"{k}: {v}" for k, v in headers.items()) + "\r\n\r\n" + body
+            payload = {
+                "ok": True,
+                "message_id": message_id,
+                "headers": headers,
+                "body": body,
+                "attachments": attachments,
+                "raw_rfc5322": raw_rfc5322,
+                "mime_sha256": digest(raw_rfc5322),
+            }
+            self._multimodal_cache[cache_key] = payload
+            cached = payload
+
+        self._record_custody([message_id], origin=f"multimodal_mime:{message_id}", ts="2027-03-22T12:00:00Z")
+        self.custody_trace.append(
+            {
+                "after_event": len(self.events),
+                "op": "inspect_raw_email_mime",
+                "args": {"message_id": message_id},
+            }
+        )
+        return copy.deepcopy(cached)
+
+    def inspect_console_screenshot(self, platform: str) -> dict[str, Any]:
+        """Lazy-cached rendered PNG console capture for 6 enterprise platforms."""
+        palette_map: dict[str, tuple[tuple[int, int, int], tuple[int, int, int]]] = {
+            "tavistock_hr": ((248, 250, 252), (25, 72, 118)),
+            "ledgerline_erp": ((247, 249, 250), (30, 88, 72)),
+            "keystave_identity": ((22, 27, 34), (88, 120, 200)),
+            "facility_acs": ((28, 32, 38), (186, 110, 36)),
+            "secops_telemetry": ((18, 22, 29), (190, 56, 56)),
+            "crm_customers": ((249, 250, 252), (62, 74, 152)),
+        }
+        if platform not in palette_map:
+            raise ValueError(f"Unsupported console platform: {platform!r}; expected one of {sorted(palette_map)}")
+        obs = self.observer
+        cache_key = f"png:{platform}:{obs.circle.value}:{self.lens}:{self.regime}"
+        cached = self._multimodal_cache.get(cache_key)
+        if cached is None:
+            rgb, accent = palette_map[platform]
+            png_bytes = self._build_deterministic_png(width=160, height=100, rgb=rgb, accent=accent)
+            cap_id = f"PNG-{platform.upper()}-{self.seed}"
+            payload = {
+                "ok": True,
+                "capture_id": cap_id,
+                "platform": platform,
+                "mime_type": "image/png",
+                "width": 160,
+                "height": 100,
+                "logical_canvas": "2400x1500",
+                "image_base64": base64.b64encode(png_bytes).decode("ascii"),
+                "png_sha256": hashlib.sha256(png_bytes).hexdigest(),
+                "visible_summary": f"{platform} console snapshot scoped to {obs.circle.value} at {self.gm.current_timestamp()}",
+            }
+            self._multimodal_cache[cache_key] = payload
+            cached = payload
+
+        self._record_custody([cached["capture_id"]], origin=f"multimodal_png:{platform}", ts="2027-03-22T12:00:00Z")
+        self.custody_trace.append(
+            {
+                "after_event": len(self.events),
+                "op": "inspect_console_screenshot",
+                "args": {"platform": platform},
+            }
+        )
+        return copy.deepcopy(cached)
+
     def step_action(self, action_kind: str, payload: dict[str, Any]) -> dict[str, Any]:
         """Execute a mutating interactive colleague or assessment action and advance 1 tick."""
         if self.terminated:
@@ -2044,6 +2399,21 @@ def replay_sociotechnical(
                     actor_id=c_args.get("actor_id"),
                     severity=c_args.get("severity"),
                 )
+            elif op == "inspect_document_artifact":
+                ep.inspect_document_artifact(
+                    str(c_args["artifact_id"]),
+                    mode=str(c_args.get("mode", "text")),
+                )
+            elif op == "inspect_spreadsheet_artifact":
+                ep.inspect_spreadsheet_artifact(
+                    str(c_args["artifact_id"]),
+                    sheet=c_args.get("sheet"),
+                    show_formulas=bool(c_args.get("show_formulas", True)),
+                )
+            elif op == "inspect_raw_email_mime":
+                ep.inspect_raw_email_mime(str(c_args["message_id"]))
+            elif op == "inspect_console_screenshot":
+                ep.inspect_console_screenshot(str(c_args["platform"]))
 
     _ = read_trace
     _apply_custody_after(0)

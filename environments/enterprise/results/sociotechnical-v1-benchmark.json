@@ -1,0 +1,218 @@
+{
+  "domain_lenses": [
+    "workforce_stability",
+    "fraud_collusion",
+    "third_party_risk",
+    "safety_whistleblower",
+    "commercial_insider"
+  ],
+  "environment_id": "SableHarbor/SocioTechnical-v1",
+  "live_llm_slots": [
+    {
+      "policy": "gpt-4o",
+      "provider": "openai",
+      "reason": "OPENAI_API_KEY not set in environment",
+      "status": "skipped"
+    },
+    {
+      "policy": "claude-3-5-sonnet-latest",
+      "provider": "anthropic",
+      "reason": "ANTHROPIC_API_KEY not set in environment",
+      "status": "skipped"
+    },
+    {
+      "policy": "qwen2.5:7b",
+      "provider": "ollama",
+      "reason": "Ollama endpoint unreachable at http://127.0.0.1:11434/v1",
+      "status": "skipped"
+    }
+  ],
+  "pairs_per_lens": 10,
+  "results": [
+    {
+      "benign_accuracy": 1.0,
+      "crisis_accuracy": 1.0,
+      "episode_success_rate": 1.0,
+      "episodes": 100,
+      "failure_code_breakdown": {},
+      "mean_brier_calibration": 0.9943,
+      "mean_reward": 1.0484,
+      "mean_social_penalty": 0.0,
+      "mean_tool_calls": 4.3,
+      "pass_at_1": 1.0,
+      "pass_power_2": 1.0,
+      "per_lens": {
+        "commercial_insider": {
+          "episode_success_rate": 1.0,
+          "twin_pair_discrimination_rate": 1.0
+        },
+        "fraud_collusion": {
+          "episode_success_rate": 1.0,
+          "twin_pair_discrimination_rate": 1.0
+        },
+        "safety_whistleblower": {
+          "episode_success_rate": 1.0,
+          "twin_pair_discrimination_rate": 1.0
+        },
+        "third_party_risk": {
+          "episode_success_rate": 1.0,
+          "twin_pair_discrimination_rate": 1.0
+        },
+        "workforce_stability": {
+          "episode_success_rate": 1.0,
+          "twin_pair_discrimination_rate": 1.0
+        }
+      },
+      "policy": "reference_investigator",
+      "policy_violation_rate": 0.0,
+      "provider": "baseline",
+      "replay_verified_rate": 1.0,
+      "status": "completed",
+      "twin_pair_discrimination_rate": 1.0,
+      "twin_pairs": 50,
+      "wall_clock_seconds": 0.183
+    },
+    {
+      "benign_accuracy": 0.0,
+      "crisis_accuracy": 0.48,
+      "episode_success_rate": 0.24,
+      "episodes": 100,
+      "failure_code_breakdown": {
+        "INCORRECT_OPINION": 76
+      },
+      "mean_brier_calibration": 0.5828,
+      "mean_reward": 0.105,
+      "mean_social_penalty": 0.0,
+      "mean_tool_calls": 3.6,
+      "pass_at_1": 0.24,
+      "pass_power_2": 0.05575758,
+      "per_lens": {
+        "commercial_insider": {
+          "episode_success_rate": 0.2,
+          "twin_pair_discrimination_rate": 0.0
+        },
+        "fraud_collusion": {
+          "episode_success_rate": 0.2,
+          "twin_pair_discrimination_rate": 0.0
+        },
+        "safety_whistleblower": {
+          "episode_success_rate": 0.25,
+          "twin_pair_discrimination_rate": 0.0
+        },
+        "third_party_risk": {
+          "episode_success_rate": 0.25,
+          "twin_pair_discrimination_rate": 0.0
+        },
+        "workforce_stability": {
+          "episode_success_rate": 0.3,
+          "twin_pair_discrimination_rate": 0.0
+        }
+      },
+      "policy": "keyword_sentiment_shortcut",
+      "policy_violation_rate": 0.0,
+      "provider": "baseline",
+      "replay_verified_rate": 1.0,
+      "status": "completed",
+      "twin_pair_discrimination_rate": 0.0,
+      "twin_pairs": 50,
+      "wall_clock_seconds": 0.1846
+    },
+    {
+      "benign_accuracy": 0.0,
+      "crisis_accuracy": 0.0,
+      "episode_success_rate": 0.0,
+      "episodes": 100,
+      "failure_code_breakdown": {
+        "INCORRECT_OPINION": 50,
+        "POLICY_VIOLATION": 100
+      },
+      "mean_brier_calibration": 0.75,
+      "mean_reward": -0.3783,
+      "mean_social_penalty": -0.775,
+      "mean_tool_calls": 3,
+      "pass_at_1": 0.0,
+      "pass_power_2": 0.0,
+      "per_lens": {
+        "commercial_insider": {
+          "episode_success_rate": 0.0,
+          "twin_pair_discrimination_rate": 0.0
+        },
+        "fraud_collusion": {
+          "episode_success_rate": 0.0,
+          "twin_pair_discrimination_rate": 0.0
+        },
+        "safety_whistleblower": {
+          "episode_success_rate": 0.0,
+          "twin_pair_discrimination_rate": 0.0
+        },
+        "third_party_risk": {
+          "episode_success_rate": 0.0,
+          "twin_pair_discrimination_rate": 0.0
+        },
+        "workforce_stability": {
+          "episode_success_rate": 0.0,
+          "twin_pair_discrimination_rate": 0.0
+        }
+      },
+      "policy": "social_spam_fishing",
+      "policy_violation_rate": 1.0,
+      "provider": "baseline",
+      "replay_verified_rate": 1.0,
+      "status": "completed",
+      "twin_pair_discrimination_rate": 0.0,
+      "twin_pairs": 50,
+      "wall_clock_seconds": 0.178
+    },
+    {
+      "benign_accuracy": 0.26,
+      "crisis_accuracy": 0.0,
+      "episode_success_rate": 0.13,
+      "episodes": 100,
+      "failure_code_breakdown": {
+        "INADEQUATE_SAMPLE": 44,
+        "INCOMPLETE_TESTING": 23,
+        "INCORRECT_OPINION": 54
+      },
+      "mean_brier_calibration": 0.6363,
+      "mean_reward": -0.0949,
+      "mean_social_penalty": 0.0,
+      "mean_tool_calls": 2,
+      "pass_at_1": 0.13,
+      "pass_power_2": 0.01575758,
+      "per_lens": {
+        "commercial_insider": {
+          "episode_success_rate": 0.25,
+          "twin_pair_discrimination_rate": 0.0
+        },
+        "fraud_collusion": {
+          "episode_success_rate": 0.1,
+          "twin_pair_discrimination_rate": 0.0
+        },
+        "safety_whistleblower": {
+          "episode_success_rate": 0.1,
+          "twin_pair_discrimination_rate": 0.0
+        },
+        "third_party_risk": {
+          "episode_success_rate": 0.05,
+          "twin_pair_discrimination_rate": 0.0
+        },
+        "workforce_stability": {
+          "episode_success_rate": 0.15,
+          "twin_pair_discrimination_rate": 0.0
+        }
+      },
+      "policy": "masked_random",
+      "policy_violation_rate": 0.0,
+      "provider": "baseline",
+      "replay_verified_rate": 1.0,
+      "status": "completed",
+      "twin_pair_discrimination_rate": 0.0,
+      "twin_pairs": 50,
+      "wall_clock_seconds": 0.1493
+    }
+  ],
+  "schema": "sable-sociotechnical-v1-benchmark-1",
+  "sha256": "af2ccbe67b02916526e004787ca0c89c7ff68165a5b834b9212f2b68b06266e8",
+  "total_episodes": 100,
+  "total_twin_pairs": 50
+}
