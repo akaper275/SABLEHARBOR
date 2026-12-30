@@ -483,7 +483,8 @@ Browse the documents below, grouped by folder. Earlier editions remain available
 
 - [Learned policies close the period and still lose on output and delayed cash](../../../environments/enterprise/benchmarks/CITABLE_NOTE.md) — MD
 - [Sable Harbor Enterprise Environment Card](../../../environments/enterprise/benchmarks/ENVIRONMENT_CARD.md) — MD
-- [Sable Harbor — public constraint results (v0.6.0 + retained v0.5.0 / v0.3.1 / v0.4.0)](../../../environments/enterprise/benchmarks/RESULTS_TABLE.md) — MD
+- [Sable Harbor — public constraint results (v0.7.0 / v0.8.0 + retained v0.6.0 / v0.5.0 / v0.3.1 / v0.4.0)](../../../environments/enterprise/benchmarks/RESULTS_TABLE.md) — MD
+- [Sable Harbor Socio-Technical Enterprise Environment Card](../../../environments/enterprise/benchmarks/SOCIOTECHNICAL_ENVIRONMENT_CARD.md) — MD
 - [Capability matrix: measured strengths and remaining gaps](../../../environments/enterprise/benchmarks/capability-matrix.md) — MD
 - [Liquidity and delayed obligation survival](../../../environments/enterprise/benchmarks/liquidity-delayed-obligation.md) — MD
 - [Multi-business operating output under constraints](../../../environments/enterprise/benchmarks/multi-business-operating-output.md) — MD
@@ -492,6 +493,10 @@ Browse the documents below, grouped by folder. Earlier editions remain available
 - [TPA Multi-Criterion Multi-Period Benchmark (`tpa-multi-criterion-v1`)](../../../environments/enterprise/benchmarks/tpa-multi-criterion.md) — MD
 - [TPA Processing Integrity Benchmark (`tpa-processing-integrity-v1`)](../../../environments/enterprise/benchmarks/tpa-processing-integrity.md) — MD
 - [Transactional integrity and evidence timing](../../../environments/enterprise/benchmarks/transactional-integrity.md) — MD
+
+## `environments/enterprise/docs`
+
+- [WorldPack MJCF Specification (`worldpack-mjcf-1`)](../../../environments/enterprise/docs/WORLDPACK_MJCF_SPEC_v1.md) — MD
 
 ## `environments/enterprise/results/unified-capital-abstention-v1`
 
