@@ -108,7 +108,7 @@ module = ["sable_harbor_env.engine"]
 ignore_errors = true
 
 [[tool.mypy.overrides]]
-module = ["gymnasium", "gymnasium.*", "numpy", "numpy.*", "pettingzoo", "pettingzoo.*", "psycopg", "psycopg.*"]
+module = ["gymnasium", "gymnasium.*", "numpy", "numpy.*", "pettingzoo", "pettingzoo.*", "psycopg", "psycopg.*", "yaml", "yaml.*"]
 ignore_missing_imports = true
 
 # Retained audit histories admit these exact reviewed sources. CI verifies their
