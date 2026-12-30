@@ -21,8 +21,8 @@ ALLOWED_LARGE_PUBLIC_ARTIFACTS = {
     # Tracked convenience catalog retained per GENERATED_RECORDS_LIFECYCLE.md (Issue #37).
     # Exact-byte pin refreshed with catalog rebuilds; full history lives in git log.
     Path("docs/internal/institutional_catalog.sqlite3"): (
-        16820224,
-        "d9f9c66375f00d09d3d4786c167206f58198cea92e959034f85c76d6f2206b24",
+        16844800,
+        "4fb850748cb66065ae6d8708463429eda09658670c05ef029345d95f0cc25554",
     ),
     # November 6 company-record edition: the delivery manifest grows past 10 MiB
     # with declared authored extensions (16,689 versions across 1,800 source systems).
