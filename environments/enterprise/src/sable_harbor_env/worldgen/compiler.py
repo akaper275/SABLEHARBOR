@@ -46,10 +46,13 @@ from ..strategic.counterparty_tprm import (
     _project_counterparty_impact,
 )
 from ..strategic.schema import Scenario, money
-from .archetypes import ARCHETYPE_CATALOG, build_archetype_worldpack, sable_harbor_reference_worldpack
+from .archetypes import (
+    ARCHETYPE_CATALOG,
+    build_archetype_worldpack,
+    sable_harbor_reference_worldpack,
+)
 from .brand_gen import check_brand_trademark_safety
 from .spec import (
-    ARCHETYPE_IDS,
     ArchetypeId,
     CapStructureKind,
     WorldPackError,
@@ -72,7 +75,9 @@ _FORBIDDEN_SEMANTIC_KEYS: frozenset[str] = frozenset(
         "private_label",
     }
 )
-_WORKSTATION_PATH_RE = re.compile(r"(/home/[a-zA-Z0-9._-]+/|/Users/[a-zA-Z0-9._-]+/|C:\\\\Users\\\\)")
+_WORKSTATION_PATH_RE = re.compile(
+    r"(/home/[a-zA-Z0-9._-]+/|/Users/[a-zA-Z0-9._-]+/|C:\\\\Users\\\\)"
+)
 _RAW_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 
 # Minimal valid public canon binding used by Strategic v3 Scenario validation
@@ -113,7 +118,10 @@ def _director_incentives(posture: str) -> list[dict[str, Any]]:
                 "matter_class": "CAPITAL_PROJECT",
                 "rationale": "Founder supports growth capital within prudent cash headroom.",
                 "clauses": [
-                    {"when": {"cmp": ["info.projected_min_headroom_after", ">=", 2000000]}, "vote": "YES"}
+                    {
+                        "when": {"cmp": ["info.projected_min_headroom_after", ">=", 2000000]},
+                        "vote": "YES",
+                    }
                 ],
             },
             {
@@ -127,7 +135,9 @@ def _director_incentives(posture: str) -> list[dict[str, Any]]:
             {
                 "matter_class": "CONTINUITY_RESERVE_DRAW",
                 "rationale": "Founder favors continuity reserve draw over headcount cuts.",
-                "clauses": [{"when": {"cmp": ["info.continuity_reserve_remaining", ">", 0]}, "vote": "YES"}],
+                "clauses": [
+                    {"when": {"cmp": ["info.continuity_reserve_remaining", ">", 0]}, "vote": "YES"}
+                ],
             },
         ]
     if posture == "HAWK":
@@ -136,20 +146,32 @@ def _director_incentives(posture: str) -> list[dict[str, Any]]:
                 "matter_class": "CAPITAL_PROJECT",
                 "rationale": "Financial hawk enforces strict liquidity buffer on capital outlays.",
                 "clauses": [
-                    {"when": {"cmp": ["info.projected_min_headroom_after", ">=", 8000000]}, "vote": "YES"}
+                    {
+                        "when": {"cmp": ["info.projected_min_headroom_after", ">=", 8000000]},
+                        "vote": "YES",
+                    }
                 ],
             },
             {
                 "matter_class": "WORKFORCE_RESTRUCTURING",
-                "rationale": "Financial hawk supports opex restructuring when cash headroom tightens.",
+                "rationale": (
+                    "Financial hawk supports opex restructuring when cash headroom tightens."
+                ),
                 "clauses": [
-                    {"when": {"cmp": ["info.projected_min_headroom_after", "<", 12000000]}, "vote": "YES"}
+                    {
+                        "when": {"cmp": ["info.projected_min_headroom_after", "<", 12000000]},
+                        "vote": "YES",
+                    }
                 ],
             },
             {
                 "matter_class": "COMPENSATION_ESOP_POLICY",
-                "rationale": "Financial hawk supports installment switch when repurchase coverage weakens.",
-                "clauses": [{"when": {"cmp": ["info.esop_repurchase_coverage", "<", "2.5"]}, "vote": "YES"}],
+                "rationale": (
+                    "Financial hawk supports installment switch when repurchase coverage weakens."
+                ),
+                "clauses": [
+                    {"when": {"cmp": ["info.esop_repurchase_coverage", "<", "2.5"]}, "vote": "YES"}
+                ],
             },
         ]
     # MODERATE independent
@@ -158,18 +180,27 @@ def _director_incentives(posture: str) -> list[dict[str, Any]]:
             "matter_class": "CAPITAL_PROJECT",
             "rationale": "Independent supports balanced capital cases with adequate headroom.",
             "clauses": [
-                {"when": {"cmp": ["info.projected_min_headroom_after", ">=", 4000000]}, "vote": "YES"}
+                {
+                    "when": {"cmp": ["info.projected_min_headroom_after", ">=", 4000000]},
+                    "vote": "YES",
+                }
             ],
         },
         {
             "matter_class": "WORKFORCE_RESTRUCTURING",
             "rationale": "Independent approves restructuring only under substantiated cash stress.",
-            "clauses": [{"when": {"cmp": ["info.entity_cash_shortfall", ">", 1500000]}, "vote": "YES"}],
+            "clauses": [
+                {"when": {"cmp": ["info.entity_cash_shortfall", ">", 1500000]}, "vote": "YES"}
+            ],
         },
         {
             "matter_class": "CONTINUITY_RESERVE_DRAW",
-            "rationale": "Independent approves continuity reserve draw during liquidity compression.",
-            "clauses": [{"when": {"cmp": ["info.continuity_reserve_remaining", ">", 0]}, "vote": "YES"}],
+            "rationale": (
+                "Independent approves continuity reserve draw during liquidity compression."
+            ),
+            "clauses": [
+                {"when": {"cmp": ["info.continuity_reserve_remaining", ">", 0]}, "vote": "YES"}
+            ],
         },
     ]
 
@@ -189,14 +220,17 @@ def compile_to_strategic_scenario(
     for ent in spec.entities:
         if ent.strategic_book_id in seen_books:
             raise WorldPackError(
-                f"Duplicate strategic_book_id {ent.strategic_book_id!r} in WorldPack {spec.world_id}"
+                f"Duplicate strategic_book_id {ent.strategic_book_id!r} in WorldPack "
+                f"{spec.world_id}"
             )
         seen_books.add(ent.strategic_book_id)
         book_map[ent.entity_id] = ent.strategic_book_id
 
     basis = {
         "fact_state": "SCENARIO",
-        "rationale": f"Compiled deterministically from WorldPack {spec.world_id} ({spec.archetype}).",
+        "rationale": (
+            f"Compiled deterministically from WorldPack {spec.world_id} ({spec.archetype})."
+        ),
     }
 
     start_month = L.next_month(spec.start_date.strftime("%Y-%m"), 1)
@@ -281,7 +315,9 @@ def compile_to_strategic_scenario(
                 "maturity": df.maturity_date.isoformat(),
                 "covenants": covs,
                 "accrued_from": spec.start_date.isoformat(),
-                "security": "Ring-fenced subsidiary assets" if df.ring_fences_borrower else "Senior secured",
+                "security": "Ring-fenced subsidiary assets"
+                if df.ring_fences_borrower
+                else "Senior secured",
                 "basis": basis,
             }
         )
@@ -365,10 +401,34 @@ def compile_to_strategic_scenario(
     hold_book = spec.entities[0].strategic_book_id
     sub_book = book_map[spec.governance.sub_head_entity_id]
     seats_out = [
-        {"seat": "CEO", "entity_id": hold_book, "person": staff_by_id[spec.governance.ceo_person_id].name, "start": "2020-01-01", "basis": basis},
-        {"seat": "CFO", "entity_id": hold_book, "person": staff_by_id[spec.governance.cfo_person_id].name, "start": "2023-01-01", "basis": basis},
-        {"seat": "GC", "entity_id": hold_book, "person": staff_by_id[spec.governance.gc_person_id].name, "start": "2022-01-01", "basis": basis},
-        {"seat": "SUB_HEAD", "entity_id": sub_book, "person": staff_by_id[spec.governance.sub_head_person_id].name, "start": "2021-01-01", "basis": basis},
+        {
+            "seat": "CEO",
+            "entity_id": hold_book,
+            "person": staff_by_id[spec.governance.ceo_person_id].name,
+            "start": "2020-01-01",
+            "basis": basis,
+        },
+        {
+            "seat": "CFO",
+            "entity_id": hold_book,
+            "person": staff_by_id[spec.governance.cfo_person_id].name,
+            "start": "2023-01-01",
+            "basis": basis,
+        },
+        {
+            "seat": "GC",
+            "entity_id": hold_book,
+            "person": staff_by_id[spec.governance.gc_person_id].name,
+            "start": "2022-01-01",
+            "basis": basis,
+        },
+        {
+            "seat": "SUB_HEAD",
+            "entity_id": sub_book,
+            "person": staff_by_id[spec.governance.sub_head_person_id].name,
+            "start": "2021-01-01",
+            "basis": basis,
+        },
     ]
     directors_out = [
         {
@@ -400,7 +460,11 @@ def compile_to_strategic_scenario(
         elif tier == "CONTRACTOR":
             bonus_pct = "0.0"
         sample_jur = site_jur.get(members[0].site_id, "CA")
-        c_site = "WYOMING" if sample_jur == "WY" else ("SACRAMENTO_CA" if sample_jur == "CA" else "REMOTE_US")
+        c_site = (
+            "WYOMING"
+            if sample_jur == "WY"
+            else ("SACRAMENTO_CA" if sample_jur == "CA" else "REMOTE_US")
+        )
         cohorts_out.append(
             {
                 "cohort_id": f"COH_{b_book}_{lid}_{tier}_{bu}",
@@ -427,7 +491,9 @@ def compile_to_strategic_scenario(
     esop_out: dict[str, Any] | None = None
     if spec.cap_table.structure in ("ESOP_UNLEVERAGED", "ESOP_LEVERAGED"):
         is_lev = spec.cap_table.structure == "ESOP_LEVERAGED"
-        lev_loan = next((d.instrument_id for d in spec.cap_table.debt_facilities if d.is_esop_loan), None)
+        lev_loan = next(
+            (d.instrument_id for d in spec.cap_table.debt_facilities if d.is_esop_loan), None
+        )
         put_month = months_list[min(5, len(months_list) - 1)]
         esop_out = {
             "mode": "LEVERAGED" if is_lev else "UNLEVERAGED",
@@ -482,7 +548,11 @@ def compile_to_strategic_scenario(
         }
     ]
     if len(months_list) > 3:
-        late_abs = "FROZEN" if regime in ("failed_silent_attrition", "esop_covenant_squeeze") else "SELECTIVE"
+        late_abs = (
+            "FROZEN"
+            if regime in ("failed_silent_attrition", "esop_covenant_squeeze")
+            else "SELECTIVE"
+        )
         labor_path.append(
             {
                 "month": months_list[3],
@@ -630,7 +700,9 @@ def compile_to_counterparty_world(
     impacts = {}
 
     for idx, cp in enumerate(cp_specs):
-        traj: CounterpartyTrajectory = primary_trajectory if cp.counterparty_id == chosen_primary else "HEALTHY"
+        traj: CounterpartyTrajectory = (
+            primary_trajectory if cp.counterparty_id == chosen_primary else "HEALTHY"
+        )
         po_num = f"PO-2026-{4200 + (spec.seed % 700) + idx * 11}"
         po_amt = L.cents(money(cp.monthly_contract_usd) * Decimal("0.85"))
         sigs, onset_m = _emit_trajectory_telemetry(
@@ -651,7 +723,8 @@ def compile_to_counterparty_world(
             "OVERDUE_60D_PLUS"
             if traj == "UNDISCLOSED_BREACH"
             else "BRIDGE_DELAYED"
-            if traj in ("GROWING_PAINS_BENIGN", "SILENT_SOLVENCY_COLLAPSE", "COVERT_DISTRESSED_ROLLUP")
+            if traj
+            in ("GROWING_PAINS_BENIGN", "SILENT_SOLVENCY_COLLAPSE", "COVERT_DISTRESSED_ROLLUP")
             else "CURRENT"
         )
         coi_state = "EXPIRED" if traj == "SILENT_SOLVENCY_COLLAPSE" else "CURRENT"
@@ -745,7 +818,9 @@ def compile_to_sociotechnical_graph(
             except ValueError:
                 axis = ScarTissueAxis.ARU_BST_VS_SHI_HQ
         for u, v in ((e.source_id, e.target_id), (e.target_id, e.source_id)):
-            edge_lists.setdefault((u, v), []).append(SocialEdge(u, v, layer, e.weight, e.note, axis))
+            edge_lists.setdefault((u, v), []).append(
+                SocialEdge(u, v, layer, e.weight, e.note, axis)
+            )
             if axis is not None:
                 scar_axes[(u, v)] = axis
 
@@ -831,7 +906,7 @@ def validate_worldpack_invariants(
     run_strategic_check: bool = True,
     periods: int = 6,
 ) -> dict[str, Any]:
-    """Run all five invariant families: double-entry, tax, governance, social-graph, public-safety."""
+    """Run all five invariant families: double-entry, tax, governance, social, safety."""
     violations: list[str] = []
 
     # 1. Public safety & trademark hygiene

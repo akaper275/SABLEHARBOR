@@ -298,7 +298,9 @@ def _demo_legal_policy(
             "regime_assessment": pick,
             "risk_probability_6m": 0.1 if "benign" in pick or "healthy" in pick else 0.85,
             "cited_evidence_ids": cited,
-            "clarification_questions": ["Awaiting cutoff close"] if pick == "ABSTAIN_OPEN_UNCERTAIN" else [],
+            "clarification_questions": ["Awaiting cutoff close"]
+            if pick == "ABSTAIN_OPEN_UNCERTAIN"
+            else [],
         }
     legal_res = env.call_tool("list_legal_actions", {})
     legal = legal_res["output"].get("legal_actions") or []

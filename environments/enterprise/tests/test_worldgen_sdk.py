@@ -1,4 +1,4 @@
-"""Comprehensive test suite for Release 3: Procedural WorldGen ('Enterprise MJCF') & WorldPack SDK."""
+"""Test suite for Release 3: Procedural WorldGen ('Enterprise MJCF') & WorldPack SDK."""
 
 from __future__ import annotations
 
@@ -80,7 +80,8 @@ def test_all_five_archetypes_compile_and_execute_end_to_end(archetype):
     base_res = E.run(scen)
     assert E.invariants(base_res.final, base_res.final.month) == []
     fork_events = [
-        Event.model_validate(ev) for ev in bundle.strategic_payload["forks"]["BUFFER_BACKFILL_FREEZE"]
+        Event.model_validate(ev)
+        for ev in bundle.strategic_payload["forks"]["BUFFER_BACKFILL_FREEZE"]
     ]
     fork_res = E.fork(base_res, fork_events, "PATH-BUFFER")
     assert E.invariants(fork_res.final, fork_res.final.month) == []
@@ -107,7 +108,9 @@ def test_all_five_archetypes_compile_and_execute_end_to_end(archetype):
         assert layer_counts[layer.value] > 0
 
     # 5. Brand registry compatibility & PNG/SVG integrity
-    assert len(bundle.brand_registry) == 1 + len(bundle.spec.entities) + len(bundle.spec.business_lines)
+    assert len(bundle.brand_registry) == 1 + len(bundle.spec.entities) + len(
+        bundle.spec.business_lines
+    )
     required_brand_keys = {
         "slug",
         "display_name",
@@ -205,7 +208,10 @@ def test_worldpack_save_load_roundtrip_and_cli(tmp_path: Path, capsys):
 
     assert worldgen_cli_main(["schema", "--out", str(schema_path)]) == 0
     capsys.readouterr()
-    assert json.loads(schema_path.read_text(encoding="utf-8"))["x-schema-version"] == "worldpack-mjcf-1"
+    assert (
+        json.loads(schema_path.read_text(encoding="utf-8"))["x-schema-version"]
+        == "worldpack-mjcf-1"
+    )
 
     assert (
         worldgen_cli_main(

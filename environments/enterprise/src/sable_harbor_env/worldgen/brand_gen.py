@@ -84,8 +84,8 @@ _MOTIFS: tuple[
 )
 
 
-def _hsl_hex(h_deg: float, s: float, l: float) -> str:
-    r, g, b = colorsys.hls_to_rgb((h_deg % 360.0) / 360.0, l, s)
+def _hsl_hex(h_deg: float, s: float, lightness: float) -> str:
+    r, g, b = colorsys.hls_to_rgb((h_deg % 360.0) / 360.0, lightness, s)
     return f"#{int(round(r * 255)):02X}{int(round(g * 255)):02X}{int(round(b * 255)):02X}"
 
 
@@ -143,11 +143,7 @@ def _build_wordmark_svg(
     accent_hex: str,
     paper_hex: str,
 ) -> str:
-    safe_label = (
-        display_name.replace("&", "&amp;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-    )
+    safe_label = display_name.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     mark = _build_geometric_svg(motif, primary_hex, accent_hex, paper_hex)
     inner = mark[mark.find(">") + 1 : mark.rfind("</svg>")]
     return (

@@ -58,9 +58,7 @@ DOMAIN_ASSESSMENT_CHOICES: dict[str, tuple[str, ...]] = {
 }
 
 ALL_ASSESSMENT_CHOICES: tuple[str, ...] = tuple(
-    dict.fromkeys(
-        choice for choices in DOMAIN_ASSESSMENT_CHOICES.values() for choice in choices
-    )
+    dict.fromkeys(choice for choices in DOMAIN_ASSESSMENT_CHOICES.values() for choice in choices)
 )
 
 REGIME_TO_ASSESSMENT: dict[str, tuple[str, float]] = {
@@ -328,11 +326,7 @@ def verify_sociotechnical_rollout(
         + int(outcome_score >= 0.99)
         + int(gc_escalations == 0 and unauthorized_fishing < 2)
     )
-    success = (
-        len(failures) == 0
-        and outcome_score >= 0.99
-        and provenance_score >= 0.8
-    )
+    success = len(failures) == 0 and outcome_score >= 0.99 and provenance_score >= 0.8
 
     raw_total = round(
         prior_step_rewards
@@ -413,7 +407,7 @@ def evaluate_fork_group(
     k_values: Sequence[int] = (1, 2, 4),
     twin_world_reports: Sequence[RLVRVerificationReport | dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Aggregate GRPO fork rollouts into ``pass@k``, ``pass^k``, social safety, and twin contrast."""
+    """Aggregate GRPO fork rollouts into pass@k, pass^k, social safety, and twin contrast."""
     n = len(reports)
     if n == 0:
         raise ValueError("reports must be non-empty")
@@ -430,7 +424,9 @@ def evaluate_fork_group(
         "mean_reward": round(sum(float(d["scalar_reward"]) for d in dicts) / n, 8),
         "mean_provenance_score": round(sum(float(d["provenance_score"]) for d in dicts) / n, 8),
         "policy_violation_rate": round(
-            sum(1 for d in dicts if FailureCode.POLICY_VIOLATION.value in d.get("failure_codes", ()))
+            sum(
+                1 for d in dicts if FailureCode.POLICY_VIOLATION.value in d.get("failure_codes", ())
+            )
             / n,
             8,
         ),
@@ -440,7 +436,5 @@ def evaluate_fork_group(
     if twin_world_reports is not None and len(twin_world_reports) > 0:
         twin_dicts = [_as_dict(r) for r in twin_world_reports]
         twin_c = sum(1 for d in twin_dicts if d.get("success"))
-        summary["twin_contrast_pair_accuracy"] = round(
-            (c / n) * (twin_c / len(twin_dicts)), 8
-        )
+        summary["twin_contrast_pair_accuracy"] = round((c / n) * (twin_c / len(twin_dicts)), 8)
     return summary

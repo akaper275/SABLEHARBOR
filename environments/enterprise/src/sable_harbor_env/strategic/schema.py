@@ -644,12 +644,14 @@ class Scenario(Model):
                 inst_map = {i.instrument_id: i for i in self.instruments}
                 if self.esop.leveraged_loan_instrument_id not in inst_map:
                     raise ValueError(
-                        f"unknown leveraged_loan_instrument_id {self.esop.leveraged_loan_instrument_id}"
+                        "unknown leveraged_loan_instrument_id "
+                        f"{self.esop.leveraged_loan_instrument_id}"
                     )
         if self.liquidity_policy is not None:
             if self.liquidity_policy.continuity_reserve_entity not in ids:
                 raise ValueError(
-                    f"unknown continuity_reserve_entity {self.liquidity_policy.continuity_reserve_entity}"
+                    "unknown continuity_reserve_entity "
+                    f"{self.liquidity_policy.continuity_reserve_entity}"
                 )
             for ent in (
                 *self.liquidity_policy.entity_min_operating_cash.keys(),

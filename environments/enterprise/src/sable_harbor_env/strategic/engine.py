@@ -22,7 +22,12 @@ from . import ledger as L
 from . import workforce_esop as W3
 from .ledger import ZERO, Journal, Ledger, Line, cents
 from .schema import Event, Scenario, ScenarioError, check_payload_namespaces, money
-from .workforce_esop import INFORMATION_CIRCLES, events_visible_to
+from .workforce_esop import (
+    INFORMATION_CIRCLES as INFORMATION_CIRCLES,
+)
+from .workforce_esop import (
+    events_visible_to as events_visible_to,
+)
 
 ENGINE_VERSION = "alexandria-company-paths/2"
 ENGINE_V3_VERSION = "alexandria-company-paths/3"
@@ -1153,9 +1158,7 @@ def info_set(st: State, when: date, snapshots: dict | None, apply=None) -> dict:
     }
     if st.v3_active:
         out_info["info.disclosure_gaps"] = sum(
-            1
-            for g in st.flags.get("DISCLOSURE_GAPS", [])
-            if g.get("date", "") <= when.isoformat()
+            1 for g in st.flags.get("DISCLOSURE_GAPS", []) if g.get("date", "") <= when.isoformat()
         )
         out_info.update(W3.compute_v3_info_metrics(base_state, when, closed))
     return out_info

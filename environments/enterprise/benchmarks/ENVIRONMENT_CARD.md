@@ -3,7 +3,7 @@
 **Package:** `sable-harbor-env` (`environments/enterprise/`)
 **License:** See `environments/enterprise/LICENSE`
 **Repository:** https://github.com/akaper275/SABLEHARBOR
-**Target release:** v0.6.0 (RLVR & tool-use suite: `snapshot()`/`fork()`, Streamable HTTP MCP, `/v5/batch/*`, `adversarial.py`, `metrics.py`, Docker/Helm)
+**Target release:** v1.0.0 (SocioTechnical-v1 5-domain runtime, multimodal artifacts, Red-vs-Blue MARL, Multi-Quarter Campaigns, WorldGen MJCF SDK, RLVR & tool-use suite: `snapshot()`/`fork()`, Streamable HTTP MCP, `/v5/batch/*`, `adversarial.py`, `metrics.py`, Docker/Helm)
 
 ---
 

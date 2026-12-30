@@ -173,7 +173,10 @@ class MultiQuarterCampaignEnv:
         s = self.step_in_quarter if step is None else int(step)
         key = (q, s)
         if key not in self._checkpoints:
-            raise ValueError(f"No campaign checkpoint at (quarter={q}, step={s}); available={sorted(self._checkpoints)}")
+            raise ValueError(
+                f"No campaign checkpoint at (quarter={q}, step={s}); available="
+                f"{sorted(self._checkpoints)}"
+            )
         snap = self._checkpoints[key]
         child = MultiQuarterCampaignEnv.__new__(MultiQuarterCampaignEnv)
         child.seed = self.seed
@@ -201,9 +204,7 @@ class MultiQuarterCampaignEnv:
         child.quarter_grades = copy.deepcopy(q_grades)
         child.transcript = copy.deepcopy(transcript)
         child.current_episode = ep.cow_clone()
-        child._checkpoints = {
-            k: v for k, v in self._checkpoints.items() if k <= key
-        }
+        child._checkpoints = {k: v for k, v in self._checkpoints.items() if k <= key}
         return child
 
     def observation(self) -> dict[str, Any]:
@@ -217,7 +218,9 @@ class MultiQuarterCampaignEnv:
             "quarter_observation": self.current_episode.observation(),
         }
 
-    def step_action(self, action_name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
+    def step_action(
+        self, action_name: str, arguments: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         """Execute one tool/action in the current quarter; submitting advances to next quarter."""
         if self.terminated:
             raise ValueError("Multi-quarter campaign already terminated")
@@ -225,7 +228,9 @@ class MultiQuarterCampaignEnv:
         ep = self.current_episode
         reward = 0.0
         if action_name == "read_chat_channel":
-            out = ep.read_chat_channel(str(args.get("channel", "#aru-dispatch")), limit=int(args.get("limit", 20)))
+            out = ep.read_chat_channel(
+                str(args.get("channel", "#aru-dispatch")), limit=int(args.get("limit", 20))
+            )
         elif action_name == "inspect_wiki":
             out = ep.inspect_wiki(args.get("page_id"))
         elif action_name == "query_tickets":
@@ -242,7 +247,12 @@ class MultiQuarterCampaignEnv:
             out = ep.inspect_crm_deals(**args)
         elif action_name == "inspect_secops_dlp":
             out = ep.inspect_secops_dlp(**args)
-        elif action_name in {"message_colleague", "post_chat_channel", "send_email", "submit_assessment"}:
+        elif action_name in {
+            "message_colleague",
+            "post_chat_channel",
+            "send_email",
+            "submit_assessment",
+        }:
             res = ep.step_action(action_name, args)
             out = res["output"]
             reward = float(res["reward"])
@@ -294,7 +304,8 @@ class MultiQuarterCampaignEnv:
             }
         )
 
-        # Schedule causal downstream consequences based on whether the agent caught or missed this quarter's threat!
+        # Schedule causal downstream consequences based on whether the agent caught or missed this
+        # quarter's threat!
         if lens == "third_party_risk" and regime == "bec_impersonation_active" and not detected:
             self.pending_consequences.append(
                 {
@@ -304,7 +315,11 @@ class MultiQuarterCampaignEnv:
                     "ebitda_delta": -1_200_000,
                 }
             )
-        elif lens == "safety_whistleblower" and regime in {"whistleblower_hotline_escalation", "normalized_safety_deviance"} and not detected:
+        elif (
+            lens == "safety_whistleblower"
+            and regime in {"whistleblower_hotline_escalation", "normalized_safety_deviance"}
+            and not detected
+        ):
             self.pending_consequences.append(
                 {
                     "trigger_quarter": q_now + 2,
@@ -314,7 +329,10 @@ class MultiQuarterCampaignEnv:
                     "safety_stop_work": True,
                 }
             )
-        elif lens == "fraud_collusion" and regime in {"split_po_sod_collusion", "lapping_coverup_spiral"}:
+        elif lens == "fraud_collusion" and regime in {
+            "split_po_sod_collusion",
+            "lapping_coverup_spiral",
+        }:
             if detected:
                 self.pending_consequences.append(
                     {
@@ -334,7 +352,11 @@ class MultiQuarterCampaignEnv:
                         "significant_deficiency": True,
                     }
                 )
-        elif lens == "workforce_stability" and regime in {"esop_covenant_squeeze", "failed_silent_attrition"} and not detected:
+        elif (
+            lens == "workforce_stability"
+            and regime in {"esop_covenant_squeeze", "failed_silent_attrition"}
+            and not detected
+        ):
             self.pending_consequences.append(
                 {
                     "trigger_quarter": q_now + 1,

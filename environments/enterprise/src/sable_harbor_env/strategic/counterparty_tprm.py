@@ -453,7 +453,8 @@ def _emit_trajectory_telemetry(
     if trajectory == "HEALTHY":
         return sigs, None
 
-    # Shared ambiguous early surface signals (identical across GROWING_PAINS_BENIGN & all 5 crisis trajectories!)
+    # Shared ambiguous early surface signals (identical across GROWING_PAINS_BENIGN & all 5 crisis
+    # trajectories!)
     if trajectory in (
         "GROWING_PAINS_BENIGN",
         "SILENT_SOLVENCY_COLLAPSE",
@@ -537,7 +538,8 @@ def _emit_trajectory_telemetry(
         )
 
     if trajectory == "GROWING_PAINS_BENIGN":
-        # Benign post-fork resolution: SOC 2 arrives, single verified bank-migration notice passes callback
+        # Benign post-fork resolution: SOC 2 arrives, single verified bank-migration notice passes
+        # callback
         d4 = _month_date(post_m1, 10)
         sigs.append(
             _make_signal(
@@ -584,7 +586,8 @@ def _emit_trajectory_telemetry(
                 severity="HIGH",
                 summary=(
                     f"{cp.short_name} controller unexpectedly offered a 2% early-pay discount "
-                    f"for immediate wire on {open_po} (${open_po_amt:,.2f}) citing quarter-end cleanup."
+                    f"for immediate wire on {open_po} (${open_po_amt:,.2f}) citing quarter-end "
+                    "cleanup."
                 ),
                 metrics={
                     "discount_pct": "0.02",
@@ -621,7 +624,8 @@ def _emit_trajectory_telemetry(
                 line_mgmt=p1b,
             )
         )
-        # 2. Repeated ACH bank-routing changes (factoring/asset-based lender sweep) + Wyoming field gossip
+        # 2. Repeated ACH bank-routing changes (factoring/asset-based lender sweep) + Wyoming field
+        # gossip
         p2 = _month_date(post_m2, 7)
         sigs.append(
             _make_signal(
@@ -670,7 +674,9 @@ def _emit_trajectory_telemetry(
                     "channel_name": "#aru-dispatch",
                     "speaker_label": "Derek Fenwick",
                     "corridor": "Rawlins-Wamsutter",
-                    "observation_excerpt": "fuel cards bounced twice at Wamsutter yard; two lead mechanics left",
+                    "observation_excerpt": (
+                        "fuel cards bounced twice at Wamsutter yard; two lead mechanics left"
+                    ),
                 },
                 line_mgmt=p2g,
                 all_staff=p2g,
@@ -692,7 +698,8 @@ def _emit_trajectory_telemetry(
                 severity="CRITICAL",
                 summary=(
                     f"Public Wyoming SOS UCC-1 blanket lien filed against {cp.legal_name} "
-                    "by emergency merchant-cash-advance lender covering all receivables and rolling stock."
+                    "by emergency merchant-cash-advance lender covering all receivables and "
+                    "rolling stock."
                 ),
                 metrics={
                     "filing_state": "WY" if cp.site == "WYOMING" else "CA",
@@ -724,7 +731,9 @@ def _emit_trajectory_telemetry(
                     ),
                     metrics={
                         "dso_days": 74,
-                        "past_due_60_plus_usd": str(cents(money(cp.monthly_contract_usd) * Decimal("1.8"))),
+                        "past_due_60_plus_usd": str(
+                            cents(money(cp.monthly_contract_usd) * Decimal("1.8"))
+                        ),
                         "disputed_milestone": False,
                     },
                     line_mgmt=p3,
@@ -924,7 +933,9 @@ def _emit_trajectory_telemetry(
                     "channel_name": "#aru-dispatch",
                     "speaker_label": "Calvin Mott",
                     "corridor": "Red Desert / Cradle Host Site",
-                    "observation_excerpt": "bypassed interlock twice on night shift; safety lead quit last Friday",
+                    "observation_excerpt": (
+                        "bypassed interlock twice on night shift; safety lead quit last Friday"
+                    ),
                 },
                 line_mgmt=p2,
                 all_staff=p2,
@@ -1277,7 +1288,8 @@ def simulate_counterparty_world(
             "OVERDUE_60D_PLUS"
             if traj == "UNDISCLOSED_BREACH"
             else "BRIDGE_DELAYED"
-            if traj in ("GROWING_PAINS_BENIGN", "SILENT_SOLVENCY_COLLAPSE", "COVERT_DISTRESSED_ROLLUP")
+            if traj
+            in ("GROWING_PAINS_BENIGN", "SILENT_SOLVENCY_COLLAPSE", "COVERT_DISTRESSED_ROLLUP")
             else "CURRENT"
         )
         coi_state = "EXPIRED" if traj == "SILENT_SOLVENCY_COLLAPSE" else "CURRENT"
@@ -1329,7 +1341,9 @@ def telemetry_visible_at(
     """Filter counterparty telemetry strictly by bitemporal known_at and InformationCircle."""
     if circle not in INFORMATION_CIRCLES:
         raise ScenarioError(f"UNKNOWN_CIRCLE: {circle}")
-    cutoff = as_of.isoformat() if isinstance(as_of, date) else date.fromisoformat(str(as_of)).isoformat()
+    cutoff = (
+        as_of.isoformat() if isinstance(as_of, date) else date.fromisoformat(str(as_of)).isoformat()
+    )
     raw_items = (
         [t.to_dict() for t in world.telemetry]
         if isinstance(world, CounterpartyWorldState)
@@ -1353,8 +1367,10 @@ def counterparty_risk_snapshot(
     as_of: date | str,
     circle: str = "LINE_MGMT",
 ) -> dict[str, Any]:
-    """Return an observer-safe TPRM dashboard snapshot at ``as_of`` (zero hidden trajectory labels)."""
-    cutoff = as_of.isoformat() if isinstance(as_of, date) else date.fromisoformat(str(as_of)).isoformat()
+    """Return an observer-safe TPRM dashboard snapshot at ``as_of`` (no hidden labels)."""
+    cutoff = (
+        as_of.isoformat() if isinstance(as_of, date) else date.fromisoformat(str(as_of)).isoformat()
+    )
     visible = telemetry_visible_at(world, as_of=cutoff, circle=circle)
     profiles = (
         {k: v.to_dict() for k, v in world.profiles.items()}
@@ -1367,7 +1383,11 @@ def counterparty_risk_snapshot(
         cp_sigs = [s for s in visible if s["counterparty_id"] == cid]
         kinds = sorted({s["kind"] for s in cp_sigs})
         max_soc2_overdue = max(
-            (int(s["metrics"].get("days_overdue", 0)) for s in cp_sigs if s["kind"] == "SOC2_BRIDGE_DELAY"),
+            (
+                int(s["metrics"].get("days_overdue", 0))
+                for s in cp_sigs
+                if s["kind"] == "SOC2_BRIDGE_DELAY"
+            ),
             default=0,
         )
         ach_changes = sum(

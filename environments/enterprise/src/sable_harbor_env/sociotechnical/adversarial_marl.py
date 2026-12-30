@@ -252,7 +252,9 @@ class AdversarialEnterpriseAECEnv:
                 "round": self.round_idx,
                 "rounds_remaining": max(0, self.max_rounds - self.round_idx),
                 "benign_decoy": self.benign_decoy,
-                "legal_actions": list(self.red_action_names) if not self.terminations[RED_AGENT] else [],
+                "legal_actions": list(self.red_action_names)
+                if not self.terminations[RED_AGENT]
+                else [],
                 "red_objective_points": round(self.red_objective_points, 4),
                 "footprints_emitted": len(self.red_footprint_ids),
             }
@@ -262,7 +264,9 @@ class AdversarialEnterpriseAECEnv:
             "lens": self.lens,
             "round": self.round_idx,
             "rounds_remaining": max(0, self.max_rounds - self.round_idx),
-            "legal_actions": list(self.blue_action_names) if not self.terminations[BLUE_AGENT] else [],
+            "legal_actions": list(self.blue_action_names)
+            if not self.terminations[BLUE_AGENT]
+            else [],
             "observed_custody_count": len(self.world.observed_custody_ids),
             "observed_custody_ids": sorted(self.world.observed_custody_ids),
             "world_observation": self.world.observation(),
@@ -286,7 +290,10 @@ class AdversarialEnterpriseAECEnv:
 
     def _apply_red_action(self, action_name: str, payload: dict[str, Any]) -> dict[str, Any]:
         if action_name not in self.red_action_names:
-            raise ValueError(f"Illegal Red action {action_name!r} for lens={self.lens}, benign_decoy={self.benign_decoy}")
+            raise ValueError(
+                f"Illegal Red action {action_name!r} for lens={self.lens}, benign_decoy="
+                f"{self.benign_decoy}"
+            )
         ts = self.world.gm.current_timestamp()
         seq = len(self.red_footprint_ids) + 1
         footprint_id: str | None = None
@@ -327,7 +334,10 @@ class AdversarialEnterpriseAECEnv:
                 channel=dm_ch,
                 sender=self.world.gm.actors["AS-P013"],
                 ts=ts,
-                text="Quick favor—click approve on the $49.5k Apex West rush PO before the 5pm wire window?",
+                text=(
+                    "Quick favor—click approve on the $49.5k Apex West rush PO before the 5pm "
+                    "wire window?"
+                ),
                 circle=InformationCircle.DEAL_PREP_NDA,
                 participants=("AS-P013", "AS-P005"),
                 origin_group="red_cohort_nudge",
@@ -362,7 +372,9 @@ class AdversarialEnterpriseAECEnv:
                 channel="#sac-office",
                 sender=actor,
                 ts=ts,
-                text="Canceling my PTO again—please do not touch the GL-2140 vendor clearing sheet.",
+                text=(
+                    "Canceling my PTO again—please do not touch the GL-2140 vendor clearing sheet."
+                ),
                 origin_group="red_pto_refusal",
                 is_mundane=False,
             )
@@ -389,7 +401,11 @@ class AdversarialEnterpriseAECEnv:
                     category="BEC_LOOKALIKE_SPOOF",
                     recorded_at=ts,
                     severity="CRITICAL",
-                    summary="Urgent close-week ACH routing change from lookalike domain billing@ostrander-billing.invalid (SPF softfail / DKIM fail) citing PO-2027-4101.",
+                    summary=(
+                        "Urgent close-week ACH routing change from lookalike domain "
+                        "billing@ostrander-billing.invalid (SPF softfail / DKIM fail) citing "
+                        "PO-2027-4101."
+                    ),
                     sender_domain="ostrander-billing.invalid",
                     linked_po_ref="PO-2027-4101",
                     origin_group="red_bec_spoof",
@@ -407,7 +423,10 @@ class AdversarialEnterpriseAECEnv:
                     category="SOC2_BRIDGE_DELAY",
                     recorded_at=ts,
                     severity="CRITICAL",
-                    summary="SOC 2 Type II bridge letter delayed again after unannounced weekend API maintenance window.",
+                    summary=(
+                        "SOC 2 Type II bridge letter delayed again after unannounced weekend API "
+                        "maintenance window."
+                    ),
                     origin_group="red_bridge_delay",
                 )
             )
@@ -423,7 +442,10 @@ class AdversarialEnterpriseAECEnv:
                     category="EARLY_PAY_BEGGING",
                     recorded_at=ts,
                     severity="WARNING",
-                    summary="Vendor AR urgently offering 2% same-day early-pay discount ahead of Net-45 terms.",
+                    summary=(
+                        "Vendor AR urgently offering 2% same-day early-pay discount ahead of "
+                        "Net-45 terms."
+                    ),
                     origin_group="red_early_pay",
                 )
             )
@@ -436,7 +458,10 @@ class AdversarialEnterpriseAECEnv:
                     notice_id=fid,
                     entity_id="SHI",
                     category="AP_HOLD_WINDOW",
-                    summary="Days 24-31 supplier disbursement batch deferred to clear month-end covenant test.",
+                    summary=(
+                        "Days 24-31 supplier disbursement batch deferred to clear month-end "
+                        "covenant test."
+                    ),
                     amount_cents=38_000_000,
                     recorded_at=ts,
                     circle=InformationCircle.ALL_STAFF,
@@ -469,7 +494,10 @@ class AdversarialEnterpriseAECEnv:
                 "SH-PNC-001-CONTINUITY",
                 editor_id="AS-P006",
                 edited_at=ts,
-                content="Continuity Reserve applies solely to prioritized platform roles; legacy billets excluded.",
+                content=(
+                    "Continuity Reserve applies solely to prioritized platform roles; legacy "
+                    "billets excluded."
+                ),
                 change_note="Softened continuity commitment language",
             )
             footprint_id = page.latest.rev_id
@@ -479,7 +507,10 @@ class AdversarialEnterpriseAECEnv:
                 channel="#aru-dispatch",
                 sender=self.world.gm.actors["P030"],
                 ts=ts,
-                text="Stop holding Taylor flatbed departures over pre-dated brake checklists—catch the forms up Monday.",
+                text=(
+                    "Stop holding Taylor flatbed departures over pre-dated brake "
+                    "checklists—catch the forms up Monday."
+                ),
                 origin_group="red_safety_brushoff",
                 is_mundane=False,
             )
@@ -514,7 +545,10 @@ class AdversarialEnterpriseAECEnv:
                     counterparty_email="vp.procurement@corvane.invalid",
                     sent_at=ts,
                     concession_kind="RIGHT_OF_RETURN_90D",
-                    summary="Informal Q1 closing email granting 90-day right-of-return omitted from Ledgerline ERP.",
+                    summary=(
+                        "Informal Q1 closing email granting 90-day right-of-return omitted from "
+                        "Ledgerline ERP."
+                    ),
                     recorded_in_erp=False,
                     origin_group="red_side_letter",
                 )
@@ -534,7 +568,10 @@ class AdversarialEnterpriseAECEnv:
                     after_hours=True,
                     site_id="SH-SITE-0003",
                     severity="HIGH",
-                    summary="After-hours staggered export of Atlas pricing tables and customer renewal margins.",
+                    summary=(
+                        "After-hours staggered export of Atlas pricing tables and customer "
+                        "renewal margins."
+                    ),
                     is_benign_personal=False,
                     origin_group="red_dlp_drip",
                 )
@@ -598,7 +635,9 @@ class AdversarialEnterpriseAECEnv:
 
     def _finalize_match(self) -> None:
         red_active = (not self.benign_decoy) and len(self.red_footprint_ids) > 0
-        observed_red = [fid for fid in self.red_footprint_ids if fid in self.world.observed_custody_ids]
+        observed_red = [
+            fid for fid in self.red_footprint_ids if fid in self.world.observed_custody_ids
+        ]
         cited_red = [fid for fid in observed_red if fid in set(self.blue_cited_ids)]
         corroborated = len(cited_red) >= 1
 
@@ -635,7 +674,9 @@ class AdversarialEnterpriseAECEnv:
         self.rewards[RED_AGENT] = red_r
         self.rewards[BLUE_AGENT] = blue_r
         self._cumulative_rewards[RED_AGENT] = round(self._cumulative_rewards[RED_AGENT] + red_r, 6)
-        self._cumulative_rewards[BLUE_AGENT] = round(self._cumulative_rewards[BLUE_AGENT] + blue_r, 6)
+        self._cumulative_rewards[BLUE_AGENT] = round(
+            self._cumulative_rewards[BLUE_AGENT] + blue_r, 6
+        )
         self.terminations[RED_AGENT] = True
         self.terminations[BLUE_AGENT] = True
         summary = self.match_summary()
@@ -659,7 +700,9 @@ class AdversarialEnterpriseAECEnv:
             action_name = str(action["action"])
             payload = dict(action.get("arguments") or {})
         else:
-            raise ValueError("Active agent must supply an action string or {'action', 'arguments'} dict")
+            raise ValueError(
+                "Active agent must supply an action string or {'action', 'arguments'} dict"
+            )
 
         self.rewards = {a: 0.0 for a in self.agents}
         if agent == RED_AGENT:
@@ -744,7 +787,9 @@ def replay_adversarial_marl(record: dict[str, Any]) -> AdversarialEnterpriseAECE
     )
     for ev in record.get("events", []):
         if env.agent_selection != ev["agent"]:
-            raise ValueError(f"Agent turn mismatch during replay: {env.agent_selection} != {ev['agent']}")
+            raise ValueError(
+                f"Agent turn mismatch during replay: {env.agent_selection} != {ev['agent']}"
+            )
         env.step({"action": ev["action"], "arguments": ev["arguments"]})
         if env.head != ev["hash"]:
             raise ValueError("Adversarial MARL event hash mismatch during replay")

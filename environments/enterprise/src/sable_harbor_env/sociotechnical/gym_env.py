@@ -28,8 +28,22 @@ GYM_ACTION_SPECS: tuple[tuple[str, dict[str, Any]], ...] = (
     ("inspect_vendor_risk", {}),
     ("inspect_crm_deals", {}),
     ("inspect_secops_dlp", {}),
-    ("message_colleague", {"recipient_id": "P005", "topic": "hiring_backfills", "message": "Status check on Q2 engineering reqs?"}),
-    ("message_colleague", {"recipient_id": "P018", "topic": "expense_controls", "message": "Checking on the Willow sandbox notice."}),
+    (
+        "message_colleague",
+        {
+            "recipient_id": "P005",
+            "topic": "hiring_backfills",
+            "message": "Status check on Q2 engineering reqs?",
+        },
+    ),
+    (
+        "message_colleague",
+        {
+            "recipient_id": "P018",
+            "topic": "expense_controls",
+            "message": "Checking on the Willow sandbox notice.",
+        },
+    ),
     ("submit_choice_0", {}),
     ("submit_choice_1", {}),
     ("submit_choice_2", {}),
@@ -72,7 +86,9 @@ class SocioTechnicalGymEnv(gym.Env):
                 "tick": gym.spaces.Box(low=0, high=1000, shape=(1,), dtype=np.int32),
                 "steps_remaining": gym.spaces.Box(low=0, high=1000, shape=(1,), dtype=np.int32),
                 "close_workday": gym.spaces.Box(low=1, high=31, shape=(1,), dtype=np.int32),
-                "observed_custody_count": gym.spaces.Box(low=0, high=10000, shape=(1,), dtype=np.int32),
+                "observed_custody_count": gym.spaces.Box(
+                    low=0, high=10000, shape=(1,), dtype=np.int32
+                ),
                 "lens_index": gym.spaces.Discrete(len(DOMAIN_LENSES)),
                 "action_mask": gym.spaces.MultiBinary(len(GYM_ACTION_SPECS)),
             }
@@ -110,7 +126,9 @@ class SocioTechnicalGymEnv(gym.Env):
             "tick": np.array([int(raw["tick"])], dtype=np.int32),
             "steps_remaining": np.array([int(raw["steps_remaining"])], dtype=np.int32),
             "close_workday": np.array([int(raw["close_workday"])], dtype=np.int32),
-            "observed_custody_count": np.array([int(raw["observed_custody_count"])], dtype=np.int32),
+            "observed_custody_count": np.array(
+                [int(raw["observed_custody_count"])], dtype=np.int32
+            ),
             "lens_index": DOMAIN_LENSES.index(self.lens),
             "action_mask": self._action_mask(),
         }
@@ -199,7 +217,13 @@ class SocioTechnicalGymEnv(gym.Env):
             info["result"] = res["output"]
             info["grade"] = self.world.grade()
 
-        return self._encode_obs(), reward, bool(self.world.terminated), bool(self.world.truncated), info
+        return (
+            self._encode_obs(),
+            reward,
+            bool(self.world.terminated),
+            bool(self.world.truncated),
+            info,
+        )
 
     def clone(self) -> SocioTechnicalGymEnv:
         child = SocioTechnicalGymEnv.__new__(SocioTechnicalGymEnv)

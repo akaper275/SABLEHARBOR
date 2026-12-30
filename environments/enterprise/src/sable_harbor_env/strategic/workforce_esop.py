@@ -178,7 +178,9 @@ def normalize_circle_visibility(
     return {c: defaults[c] for c in INFORMATION_CIRCLES}
 
 
-def default_event_circle_visibility(kind: str, when: date, recorded: date | None = None) -> dict[str, str | None]:
+def default_event_circle_visibility(
+    kind: str, when: date, recorded: date | None = None
+) -> dict[str, str | None]:
     eff = max(when, recorded or when)
     if kind in ("CANON", "SEAT_SUCCESSION", "LINE_CLOSED", "BOARD_CHANGE"):
         return normalize_circle_visibility(
@@ -301,7 +303,9 @@ def init_v3_state(st: Any) -> None:
             "history": {},
         }
         monthly_head_cost = Decimal(c.opening_headcount) * m_wage * (Decimal(1) + bonus_pct)
-        baseline_by_line[c.line_id] = baseline_by_line.get(c.line_id, ZERO) + cents(monthly_head_cost)
+        baseline_by_line[c.line_id] = baseline_by_line.get(c.line_id, ZERO) + cents(
+            monthly_head_cost
+        )
         if c.tier != "CONTRACTOR":
             opening_site_staff[site] = opening_site_staff.get(site, 0) + c.opening_headcount
 
@@ -441,9 +445,7 @@ def init_v3_state(st: Any) -> None:
             "repurchase_events": [],
             "installment_notes": [],
             "suspense_releases": [],
-            "forward_put_schedule": [
-                p.model_dump(mode="json") for p in es.repurchase_put_schedule
-            ],
+            "forward_put_schedule": [p.model_dump(mode="json") for p in es.repurchase_put_schedule],
         }
     else:
         st.esop_state = {
@@ -718,8 +720,8 @@ def run_workforce_cohorts_tick(
                 # Silent attrition fails in a FROZEN external labor market!
                 realized_annual = base_attr * Decimal("0.32") + expected_boost * Decimal("0.10")
 
-        exact_budgeted = (
-            Decimal(opening_hc) * budgeted_annual / Decimal(12) + D(c["carry_budgeted"])
+        exact_budgeted = Decimal(opening_hc) * budgeted_annual / Decimal(12) + D(
+            c["carry_budgeted"]
         )
         budgeted_exits = min(
             opening_hc, int(exact_budgeted.to_integral_value(rounding=ROUND_HALF_EVEN))
@@ -779,9 +781,7 @@ def run_workforce_cohorts_tick(
         eff_demand = min(Decimal("1.12"), demand_mult * shock_f)
         t_util = D(c["target_utilization"])
         actual_util = min(Decimal("0.98"), cents(t_util * eff_demand))
-        bench_pct = (
-            max(ZERO, cents(Decimal(1) - (actual_util / t_util))) if t_util > ZERO else ZERO
-        )
+        bench_pct = max(ZERO, cents(Decimal(1) - (actual_util / t_util))) if t_util > ZERO else ZERO
         if c["tier"] in ("PREPARER", "REVIEWER") and closing_hc > 0:
             total_delivery_heads += closing_hc
             weighted_bench += bench_pct * Decimal(closing_hc)
@@ -964,9 +964,7 @@ def run_workforce_cohorts_tick(
         cents(D(ws["cumulative_attrition_shortfall_usd"]) + month_shortfall_usd)
     )
     avg_bench = (
-        cents(weighted_bench / Decimal(total_delivery_heads))
-        if total_delivery_heads > 0
-        else ZERO
+        cents(weighted_bench / Decimal(total_delivery_heads)) if total_delivery_heads > 0 else ZERO
     )
     _, peer_wave = active_labor_market(st, key, None)
     full_bal = st.ledger.balances(through=key)
@@ -1080,12 +1078,10 @@ def _compute_409a_valuation(
             cents(equity_val / Decimal(total_units)),
         )
 
-    stressed = ("LIQUIDITY_WATCH" in st.flags) or ("COVENANT_BREACH" in st.flags) or (ttm_ebitda < ZERO)
-    delay_days = (
-        0
-        if use_opening_override
-        else (es.trustee_stress_delay_days if stressed else 14)
+    stressed = (
+        ("LIQUIDITY_WATCH" in st.flags) or ("COVENANT_BREACH" in st.flags) or (ttm_ebitda < ZERO)
     )
+    delay_days = 0 if use_opening_override else (es.trustee_stress_delay_days if stressed else 14)
     published_at = val_date + timedelta(days=delay_days)
 
     return {
@@ -1176,17 +1172,10 @@ def run_esop_tick(st: Any, key: str, start: date, end: date, closing: date) -> N
         loan_id = es_state["leveraged_loan_instrument_id"]
         ins = st.instruments[loan_id]
         month_js = [
-            j
-            for j in st.ledger.journals
-            if j.entity_id == ins["borrower"] and j.period == key
+            j for j in st.ledger.journals if j.entity_id == ins["borrower"] and j.period == key
         ]
         prin_paid = sum(
-            (
-                ln.debit
-                for j in month_js
-                for ln in j.lines
-                if ln.account == f"DEBT:{loan_id}"
-            ),
+            (ln.debit for j in month_js for ln in j.lines if ln.account == f"DEBT:{loan_id}"),
             ZERO,
         )
         int_paid = sum(
@@ -1212,7 +1201,11 @@ def run_esop_tick(st: Any, key: str, start: date, end: date, closing: date) -> N
                     1,
                     min(
                         susp_before,
-                        int((Decimal(susp_before) * frac).to_integral_value(rounding=ROUND_HALF_EVEN)),
+                        int(
+                            (Decimal(susp_before) * frac).to_integral_value(
+                                rounding=ROUND_HALF_EVEN
+                            )
+                        ),
                     ),
                 )
                 rem_cost = D(es_state["unearned_cost_remaining_usd"])
@@ -1236,7 +1229,10 @@ def run_esop_tick(st: Any, key: str, start: date, end: date, closing: date) -> N
                         end,
                         closing,
                         f"ESOP-REL-{key}",
-                        (dr("ESOP_SUSPENSE_EQUITY", cost_rel), cr("UNEARNED_ESOP_SHARES", cost_rel)),
+                        (
+                            dr("ESOP_SUSPENSE_EQUITY", cost_rel),
+                            cr("UNEARNED_ESOP_SHARES", cost_rel),
+                        ),
                         memo=(
                             f"Leveraged ESOP suspense release: {released:,} units allocated on "
                             f"{loan_id} P+I service (${pi_paid:,.2f})"
@@ -1263,7 +1259,8 @@ def run_esop_tick(st: Any, key: str, start: date, end: date, closing: date) -> N
                         "kind": "ESOP_SUSPENSE_RELEASE",
                         "text": (
                             f"Leveraged ESOP released {released:,} suspense units on "
-                            f"{loan_id} P+I ${pi_paid:,.2f}; {es_state['unallocated_suspense_units']:,} remain"
+                            f"{loan_id} P+I ${pi_paid:,.2f}; "
+                            f"{es_state['unallocated_suspense_units']:,} remain"
                         ),
                         "source": "RULE",
                         "fact_state": "SCENARIO",
@@ -1285,7 +1282,8 @@ def run_esop_tick(st: Any, key: str, start: date, end: date, closing: date) -> N
         es_state["valuations"].append(val)
         if not st.projection:
             delayed_note = (
-                f" (participant statements delayed {val['delayed_days']}d under trustee EBITDA review)"
+                f" (participant statements delayed {val['delayed_days']}d under trustee EBITDA "
+                "review)"
                 if val["delayed_days"] >= 28
                 else ""
             )
@@ -1334,7 +1332,8 @@ def run_esop_tick(st: Any, key: str, start: date, end: date, closing: date) -> N
                         "kind": "ESOP_INSTALLMENT_PUT_SWITCH",
                         "text": (
                             f"ESOP distributions switched from lump-sum cash to "
-                            f"{es_state['installment_years']}-year installment put notes (IRC §409(h)(5))"
+                            f"{es_state['installment_years']}-year installment put notes (IRC "
+                            "§409(h)(5))"
                         ),
                         "source": "RULE",
                         "fact_state": "SCENARIO",
@@ -1406,11 +1405,7 @@ def run_esop_tick(st: Any, key: str, start: date, end: date, closing: date) -> N
             installments = []
             allocated_so_far = cash_paid_now
             for idx in range(1, n_yrs):
-                inst_amt = (
-                    per_inst
-                    if idx < n_yrs - 1
-                    else cents(put_usd - allocated_so_far)
-                )
+                inst_amt = per_inst if idx < n_yrs - 1 else cents(put_usd - allocated_so_far)
                 allocated_so_far += inst_amt
                 due_dt = L.month_end(L.next_month(key, 12 * idx))
                 st.scheduled.append(
@@ -1659,7 +1654,12 @@ def _select_cohorts(
             continue
         if tiers is not None and c["tier"] not in tiers:
             continue
-        if not include_contractors and c["tier"] == "CONTRACTOR" and tiers is None and cohort_ids is None:
+        if (
+            not include_contractors
+            and c["tier"] == "CONTRACTOR"
+            and tiers is None
+            and cohort_ids is None
+        ):
             continue
         matched.append(c)
     return matched
@@ -1785,7 +1785,9 @@ def handle_a11_workforce_buffer(
                     max(ZERO, D(c["bonus_accrual_factor"]) * (Decimal(1) - clamped))
                 )
             if p.get("retroactive_ytd_markdown", True):
-                aff_ents = sorted({c["entity"] for c in matched_emp} or set(target_entities or ["SHI"]))
+                aff_ents = sorted(
+                    {c["entity"] for c in matched_emp} or set(target_entities or ["SHI"])
+                )
                 for ent in aff_ents:
                     accrued = -t.ledger.balances(entity=ent).get("ACCRUED_BONUS", ZERO)
                     rev_amt = cents(accrued * clamped)
@@ -1890,7 +1892,9 @@ def handle_a11_workforce_buffer(
             redep_to = p.get("redeploy_to_line")
             redep_hc = int(p.get("redeploy_headcount", 0))
             if redep_from and redep_to and redep_hc > 0:
-                _transfer_between_lines(t, redep_from, redep_to, redep_hc, p.get("redeploy_tier", "PREPARER"))
+                _transfer_between_lines(
+                    t, redep_from, redep_to, redep_hc, p.get("redeploy_tier", "PREPARER")
+                )
             t.flags["CONTINUITY_REVIEW_COMPLETED"] = e.effective_at.isoformat()
             ls["continuity_reserve_draws"].append(
                 {
@@ -1937,7 +1941,9 @@ def handle_a11_workforce_buffer(
 
         staff_vis = (
             rec
-            if (rto_days is not None or stall_d > 0 or p.get("switch_esop_puts_to_5yr_installments"))
+            if (
+                rto_days is not None or stall_d > 0 or p.get("switch_esop_puts_to_5yr_installments")
+            )
             else None
         )
         vis = normalize_circle_visibility(
@@ -1983,19 +1989,13 @@ def handle_a11_workforce_buffer(
     govern_fn(st, e, snapshots, matter, apply)
 
 
-def _transfer_between_lines(
-    t: Any, from_line: str, to_line: str, count: int, tier: str
-) -> int:
+def _transfer_between_lines(t: Any, from_line: str, to_line: str, count: int, tier: str) -> int:
     src = [
         c
         for c in t.workforce_cohorts.values()
         if c["line_id"] == from_line and c["tier"] == tier and c["headcount"] > 0
     ]
-    dst = [
-        c
-        for c in t.workforce_cohorts.values()
-        if c["line_id"] == to_line and c["tier"] == tier
-    ]
+    dst = [c for c in t.workforce_cohorts.values() if c["line_id"] == to_line and c["tier"] == tier]
     if not src or not dst or count <= 0:
         return 0
     moved = min(count, src[0]["headcount"])
@@ -2091,7 +2091,8 @@ def _resolve_reduction_plan(
                 if not p.get("cba_furlough_approved"):
                     raise blocked_cls(
                         f"CBA_BUMPING_EXHAUSTED: insufficient non-union staff to absorb "
-                        f"{rem_bump} {c['bargaining_unit']} bumped cuts without cba_furlough_approved"
+                        f"{rem_bump} {c['bargaining_unit']} bumped cuts without "
+                        "cba_furlough_approved"
                     )
                 final_cuts[cid] = final_cuts.get(cid, 0) + rem_bump
         else:
@@ -2137,9 +2138,7 @@ def _resolve_reduction_plan(
             and st.workforce_state["opening_site_staff"].get(site, 0) >= 100
             and site_totals.get(site, 0) >= 50
         )
-        extra_warn_wks = (
-            Decimal("8.5714") if (cal_warn or fed_warn) and pay_in_lieu_warn else ZERO
-        )
+        extra_warn_wks = Decimal("8.5714") if (cal_warn or fed_warn) and pay_in_lieu_warn else ZERO
         per_head_sev = D(c["quarterly_base_wage"]) * ((sev_weeks + extra_warn_wks) / Decimal(13))
         coh_sev = cents(per_head_sev * Decimal(cnt))
         total_sev += coh_sev
@@ -2189,7 +2188,9 @@ def _execute_reduction_postings(
 
     prep_days = int(p.get("prep_days", 21 if kind_label == "A13_PROGRAM_RESTRUCTURING" else 14))
     comm_date = e.effective_at + timedelta(days=prep_days)
-    line_brief_date = max(e.effective_at, comm_date - timedelta(days=int(p.get("line_mgmt_lead_days", 3))))
+    line_brief_date = max(
+        e.effective_at, comm_date - timedelta(days=int(p.get("line_mgmt_lead_days", 3)))
+    )
 
     sev_by_ent: dict[str, Decimal] = {}
     ca_final_pay_by_ent: dict[str, Decimal] = {}
@@ -2323,8 +2324,7 @@ def _execute_reduction_postings(
         rolling_90d = sum(
             row["count"]
             for row in ws["site_cut_history"]
-            if row["site"] == site
-            and 0 <= (comm_date - date.fromisoformat(row["date"])).days <= 90
+            if row["site"] == site and 0 <= (comm_date - date.fromisoformat(row["date"])).days <= 90
         )
         if rolling_90d >= 50 and not warn_triggered:
             t.flags[f"WARN_90D_AGGREGATION_EXPOSURE:{site}"] = comm_date.isoformat()
@@ -2347,7 +2347,11 @@ def _execute_reduction_postings(
     ):
         ws["wy_grant_clawed_back"] = True
         wy_clawback_usd = cents(D(t.liquidity_state.get("wy_grant_clawback_usd", "450000")))
-        wy_ent = "ARU" if any(x.entity_id == "ARU" for x in t.scenario.entities) else impacts[0]["entity"]
+        wy_ent = (
+            "ARU"
+            if any(x.entity_id == "ARU" for x in t.scenario.entities)
+            else impacts[0]["entity"]
+        )
         if wy_clawback_usd > ZERO:
             t.ledger.post(
                 Journal(
@@ -2357,7 +2361,10 @@ def _execute_reduction_postings(
                     e.effective_at,
                     rec,
                     e.event_id,
-                    (dr("OPEX:GRANT_CLAWBACK", wy_clawback_usd), cr("ACCRUED_LIABILITIES", wy_clawback_usd)),
+                    (
+                        dr("OPEX:GRANT_CLAWBACK", wy_clawback_usd),
+                        cr("ACCRUED_LIABILITIES", wy_clawback_usd),
+                    ),
                     memo="Wyoming Workforce Development Training Fund headcount-retention clawback",
                     original_period=orig_k,
                 )
@@ -2367,7 +2374,10 @@ def _execute_reduction_postings(
                 {
                     "date": claw_pay,
                     "entity": wy_ent,
-                    "lines": [dr("ACCRUED_LIABILITIES", wy_clawback_usd), cr("CASH", wy_clawback_usd)],
+                    "lines": [
+                        dr("ACCRUED_LIABILITIES", wy_clawback_usd),
+                        cr("CASH", wy_clawback_usd),
+                    ],
                     "event_id": e.event_id,
                     "memo": "Wyoming Workforce Grant clawback remittance",
                     "extra": _sched_extra(claw_pay),
@@ -2405,9 +2415,7 @@ def _execute_reduction_postings(
         }
 
     pub_date = (
-        max(comm_date, rec)
-        if (warn_triggered or bool(p.get("public_disclosed", False)))
-        else None
+        max(comm_date, rec) if (warn_triggered or bool(p.get("public_disclosed", False))) else None
     )
     vis = normalize_circle_visibility(
         p.get("circle_visibility"),
@@ -2496,7 +2504,10 @@ def handle_a12_targeted_reduction(
         st, p, is_micro=(mode == "SUB_WARN_MICRO_CUT"), blocked_cls=blocked_cls
     )
     requires_vote = bool(
-        p.get("requires_vote", int(p.get("band", 1)) >= 2 or total_sev >= D(st.scenario.materiality.overall))
+        p.get(
+            "requires_vote",
+            int(p.get("band", 1)) >= 2 or total_sev >= D(st.scenario.materiality.overall),
+        )
     )
 
     def apply(t: Any) -> None:
@@ -2552,7 +2563,9 @@ def handle_a13_program_restructuring(
         sum(c["headcount"] for c in st.workforce_cohorts.values() if c["tier"] != "CONTRACTOR"),
     )
     cut_count = sum(x["separated_headcount"] for x in impacts)
-    band = int(p.get("band", 3 if Decimal(cut_count) / Decimal(total_emp) >= Decimal("0.15") else 2))
+    band = int(
+        p.get("band", 3 if Decimal(cut_count) / Decimal(total_emp) >= Decimal("0.15") else 2)
+    )
 
     def apply(t: Any) -> None:
         if p.get("continuity_review_completed"):
@@ -2696,7 +2709,8 @@ def check_v3_invariants(st: Any, key: str) -> list[str]:
     )
     if -full.get("ACCRUED_SEVERANCE", ZERO) != pending_sev:
         failures.append(
-            f"SEVERANCE_ORPHAN ledger {-full.get('ACCRUED_SEVERANCE', ZERO)} != scheduled {pending_sev}"
+            f"SEVERANCE_ORPHAN ledger {-full.get('ACCRUED_SEVERANCE', ZERO)} != scheduled "
+            f"{pending_sev}"
         )
 
     # 2. ESOP repurchase liability must tie to scheduled unpaid put-note installments

@@ -1,4 +1,4 @@
-# `sable-harbor-env` (v0.6.0)
+# `sable-harbor-env` (v1.0.0)
 
 Deterministic Python simulator for enterprise RL, multi-agent RL (MARL), and tool-use LLM evaluation (RLVR). Every episode enforces role locks, bitemporal evidence availability, double-entry integer-cent accounting invariants, and exact SHA-256 replay.
 

@@ -64,9 +64,7 @@ class PersonaRealizationResult:
 def build_persona_prompt(packet: GMEpistemicPacket) -> str:
     """Build a bounded persona prompt containing ONLY GM-permitted packet fields."""
     belief_txt = (
-        packet.expressed_belief.believed_value
-        if packet.expressed_belief is not None
-        else "None"
+        packet.expressed_belief.believed_value if packet.expressed_belief is not None else "None"
     )
     claims_txt = "; ".join(packet.permitted_claims) if packet.permitted_claims else "None"
     return (

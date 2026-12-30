@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -228,7 +227,9 @@ class WorldCapTableSpec(Model):
                 if self.esop_unallocated_suspense_units <= 0:
                     raise ValueError("ESOP_LEVERAGED requires positive suspense units")
                 if not any(d.is_esop_loan for d in self.debt_facilities):
-                    raise ValueError("ESOP_LEVERAGED requires an external debt facility with is_esop_loan=True")
+                    raise ValueError(
+                        "ESOP_LEVERAGED requires an external debt facility with is_esop_loan=True"
+                    )
             elif self.esop_unallocated_suspense_units != 0:
                 raise ValueError("ESOP_UNLEVERAGED cannot hold unallocated suspense units")
         return self
@@ -385,7 +386,8 @@ class WorldPackSpec(Model):
         indep = sum(1 for d in self.governance.directors if d.seat_class == "INDEPENDENT")
         if indep < self.governance.min_independents:
             raise ValueError(
-                f"independent director count {indep} < min_independents {self.governance.min_independents}"
+                f"independent director count {indep} < min_independents "
+                f"{self.governance.min_independents}"
             )
         for d in self.governance.directors:
             if not set(d.chairs) <= set(d.committees):
@@ -394,15 +396,23 @@ class WorldPackSpec(Model):
                 raise ValueError(f"unknown designating_holder {d.designating_holder}")
         for e in self.entities:
             if e.jurisdiction not in j_codes:
-                raise ValueError(f"entity {e.entity_id} references undeclared jurisdiction {e.jurisdiction}")
+                raise ValueError(
+                    f"entity {e.entity_id} references undeclared jurisdiction {e.jurisdiction}"
+                )
             if e.parent_entity_id and e.parent_entity_id not in ent_ids:
-                raise ValueError(f"entity {e.entity_id} references unknown parent {e.parent_entity_id}")
+                raise ValueError(
+                    f"entity {e.entity_id} references unknown parent {e.parent_entity_id}"
+                )
         for s in self.sites:
             if s.jurisdiction not in j_codes:
-                raise ValueError(f"site {s.site_id} references undeclared jurisdiction {s.jurisdiction}")
+                raise ValueError(
+                    f"site {s.site_id} references undeclared jurisdiction {s.jurisdiction}"
+                )
         for ln in self.business_lines:
             if ln.entity_id not in ent_ids:
-                raise ValueError(f"business line {ln.line_id} references unknown entity {ln.entity_id}")
+                raise ValueError(
+                    f"business line {ln.line_id} references unknown entity {ln.entity_id}"
+                )
         for d_fac in self.cap_table.debt_facilities:
             if d_fac.borrower_entity_id not in ent_ids:
                 raise ValueError(f"debt facility {d_fac.instrument_id} references unknown borrower")
@@ -414,10 +424,14 @@ class WorldPackSpec(Model):
             if p.site_id not in site_ids:
                 raise ValueError(f"staff {p.person_id} references unknown site {p.site_id}")
             if p.supervisor_id and p.supervisor_id not in staff_ids:
-                raise ValueError(f"staff {p.person_id} references unknown supervisor {p.supervisor_id}")
+                raise ValueError(
+                    f"staff {p.person_id} references unknown supervisor {p.supervisor_id}"
+                )
         for edge in self.social_edges:
             if edge.source_id not in staff_ids or edge.target_id not in staff_ids:
-                raise ValueError(f"social edge references unknown staff ({edge.source_id}->{edge.target_id})")
+                raise ValueError(
+                    f"social edge references unknown staff ({edge.source_id}->{edge.target_id})"
+                )
             if edge.source_id == edge.target_id:
                 raise ValueError("social edge cannot self-loop")
         for cp in self.counterparties:
@@ -426,7 +440,9 @@ class WorldPackSpec(Model):
             if cp.line_id not in line_ids:
                 raise ValueError(f"counterparty {cp.counterparty_id} references unknown line")
             if cp.jurisdiction not in j_codes:
-                raise ValueError(f"counterparty {cp.counterparty_id} references unknown jurisdiction")
+                raise ValueError(
+                    f"counterparty {cp.counterparty_id} references unknown jurisdiction"
+                )
         for seat_pid in (
             self.governance.ceo_person_id,
             self.governance.cfo_person_id,
@@ -485,7 +501,8 @@ def save_worldpack(pack: WorldPackSpec, destination: str | Path) -> Path:
     out = Path(destination)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(
-        json.dumps(pack.model_dump(mode="json"), ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        json.dumps(pack.model_dump(mode="json"), ensure_ascii=False, indent=2, sort_keys=True)
+        + "\n",
         encoding="utf-8",
     )
     return out

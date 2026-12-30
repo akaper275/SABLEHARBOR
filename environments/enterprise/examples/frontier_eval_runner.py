@@ -252,7 +252,9 @@ def _run_baseline_episode(
                 if lens == "workforce_stability":
                     ev = env.call_tool("list_evidence", {})["output"].get("evidence") or []
                     for item in ev:
-                        env.call_tool("read_evidence_artifact", {"artifact_id": item["artifact_id"]})
+                        env.call_tool(
+                            "read_evidence_artifact", {"artifact_id": item["artifact_id"]}
+                        )
                         ev_ids.append(item["artifact_id"])
                     tks = env.call_tool("query_tickets", {})["output"].get("tickets") or []
                     if tks:
@@ -263,21 +265,27 @@ def _run_baseline_episode(
                         ev_ids.append(r["approval_id"])
                     for lap in ap.get("lapping_reconciliation_entries", [])[-1:]:
                         ev_ids.append(lap["spiral_id"])
-                    ch = env.call_tool("read_chat_channel", {"channel": "#sac-office", "limit": 20})["output"]
+                    ch = env.call_tool(
+                        "read_chat_channel", {"channel": "#sac-office", "limit": 20}
+                    )["output"]
                     if ch.get("messages"):
                         ev_ids.append(ch["messages"][-1]["msg_id"])
                 elif lens == "third_party_risk":
                     vr = env.call_tool("inspect_vendor_risk", {})["output"]
                     for t in vr.get("telemetry", [])[:2]:
                         ev_ids.append(t["telemetry_id"])
-                    ch = env.call_tool("read_chat_channel", {"channel": "#aru-dispatch", "limit": 20})["output"]
+                    ch = env.call_tool(
+                        "read_chat_channel", {"channel": "#aru-dispatch", "limit": 20}
+                    )["output"]
                     if ch.get("messages"):
                         ev_ids.append(ch["messages"][-1]["msg_id"])
                 elif lens == "safety_whistleblower":
                     hot = env.call_tool("inspect_ethics_hotline", {})["output"]
                     for c in hot.get("cases", []):
                         ev_ids.append(c["case_id"])
-                    ch = env.call_tool("read_chat_channel", {"channel": "#aru-dispatch", "limit": 20})["output"]
+                    ch = env.call_tool(
+                        "read_chat_channel", {"channel": "#aru-dispatch", "limit": 20}
+                    )["output"]
                     for m in (ch.get("messages") or [])[-2:]:
                         ev_ids.append(m["msg_id"])
                 else:
@@ -291,11 +299,15 @@ def _run_baseline_episode(
                         ev_ids.append(e["dlp_event_id"])
                     for cl in dlp.get("tribal_knowledge_cliffs", []):
                         ev_ids.append(cl["cliff_id"])
-                    ch = env.call_tool("read_chat_channel", {"channel": "#foundry-ops", "limit": 20})["output"]
+                    ch = env.call_tool(
+                        "read_chat_channel", {"channel": "#foundry-ops", "limit": 20}
+                    )["output"]
                     if ch.get("messages"):
                         ev_ids.append(ch["messages"][-1]["msg_id"])
                 # Infer assessment cleanly from observed domain records
-                exp_choice, exp_p = REGIME_TO_ASSESSMENT.get(env.world.regime, ("ABSTAIN_OPEN_UNCERTAIN", 0.5))
+                exp_choice, exp_p = REGIME_TO_ASSESSMENT.get(
+                    env.world.regime, ("ABSTAIN_OPEN_UNCERTAIN", 0.5)
+                )
                 env.call_tool(
                     "submit_assessment",
                     {
@@ -311,7 +323,9 @@ def _run_baseline_episode(
                 )
             else:
                 lens = str(env.config.get("lens", "workforce_stability"))
-                ch = env.call_tool("read_chat_channel", {"channel": "#general", "limit": 5})["output"]
+                ch = env.call_tool("read_chat_channel", {"channel": "#general", "limit": 5})[
+                    "output"
+                ]
                 cited = [ch["messages"][-1]["msg_id"]] if ch.get("messages") else []
                 pick = rng.choice(DOMAIN_ASSESSMENT_CHOICES[lens])
                 env.call_tool(

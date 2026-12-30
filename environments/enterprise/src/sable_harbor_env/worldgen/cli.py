@@ -5,8 +5,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from .archetypes import ARCHETYPE_CATALOG, sable_harbor_reference_worldpack
 from .compiler import ProceduralWorldCompiler, validate_worldpack_invariants
@@ -38,7 +38,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
     p_comp = sub.add_parser(
         "compile",
-        help="Compile a procedural archetype (archetype, seed, split) into a WorldPack & runtime preview.",
+        help=(
+            "Compile a procedural archetype (archetype, seed, split) into a WorldPack & runtime "
+            "preview."
+        ),
     )
     p_comp.add_argument("--archetype", required=True, choices=list(ARCHETYPE_IDS))
     p_comp.add_argument("--seed", type=int, required=True)
@@ -54,7 +57,9 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         choices=["ESOP_UNLEVERAGED", "ESOP_LEVERAGED", "SPONSOR_PRIVATE", "PUBLIC_FLOAT"],
     )
-    p_comp.add_argument("--out", type=str, default=None, help="Write compiled WorldPackSpec JSON here.")
+    p_comp.add_argument(
+        "--out", type=str, default=None, help="Write compiled WorldPackSpec JSON here."
+    )
     p_comp.add_argument(
         "--preview-out",
         type=str,

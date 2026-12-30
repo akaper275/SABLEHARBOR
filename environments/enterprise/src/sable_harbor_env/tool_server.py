@@ -34,13 +34,16 @@ class ToolEpisodeCreate(Strict):
     procedural: bool = False
     difficulty: Literal["standard", "stress", "ood"] = "standard"
     edition: dict[str, Any] | None = None
-    lens: Literal[
-        "workforce_stability",
-        "fraud_collusion",
-        "third_party_risk",
-        "safety_whistleblower",
-        "commercial_insider",
-    ] | None = None
+    lens: (
+        Literal[
+            "workforce_stability",
+            "fraud_collusion",
+            "third_party_risk",
+            "safety_whistleblower",
+            "commercial_insider",
+        ]
+        | None
+    ) = None
     regime: str | None = None
     observer_id: str = "P015"
     close_workday: int = Field(default=3, ge=1, le=31)

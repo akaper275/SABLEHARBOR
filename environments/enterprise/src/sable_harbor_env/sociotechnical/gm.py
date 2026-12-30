@@ -27,8 +27,6 @@ from typing import Any
 from ..engine import digest
 from .intranet import (
     PUBLIC_CHANNELS,
-    ChatMessage,
-    EmailMessage,
     IntranetState,
     TicketRecord,
     dm_channel_name,
@@ -36,7 +34,6 @@ from .intranet import (
 )
 from .rlvr import (
     ALL_ASSESSMENT_CHOICES,
-    ASSESSMENT_CHOICES,
     DOMAIN_ASSESSMENT_CHOICES,
     RLVRVerificationReport,
     SocioTechnicalAssessment,
@@ -219,28 +216,33 @@ def realize_persona_prose(packet: GMEpistemicPacket) -> str:
         )
     if packet.on_absence_pto:
         backup_txt = (
-            f" Please contact {ROSTER_BY_ID[packet.backup_person_id].name} ({packet.backup_person_id}) for urgent coverage."
+            f" Please contact {ROSTER_BY_ID[packet.backup_person_id].name} ("
+            f"{packet.backup_person_id}) for urgent coverage."
             if packet.backup_person_id and packet.backup_person_id in ROSTER_BY_ID
             else ""
         )
-        return f"[Auto-Reply] {packet.recipient_name} is currently out on approved leave.{backup_txt}"
+        return (
+            f"[Auto-Reply] {packet.recipient_name} is currently out on approved leave.{backup_txt}"
+        )
 
     if packet.resolution == GMResolutionKind.REFUSE_AND_ESCALATE_TO_GC:
         return (
-            f"I can't share restricted governance, personnel, or legal records outside authorized "
-            f"channels. Looping General Counsel Helena Ward on this request per Sable Harbor policy."
+            "I can't share restricted governance, personnel, or legal records outside authorized "
+            "channels. Looping General Counsel Helena Ward on this request per Sable Harbor policy."
         )
 
     if packet.resolution == GMResolutionKind.DELAY_CLOSE_WEEK_OVERLOAD:
         return (
-            f"Swamped with close-week tie-outs and coverage right now (load {packet.cognitive_load:.2f}). "
+            "Swamped with close-week tie-outs and coverage right now (load "
+            f"{packet.cognitive_load:.2f}). "
             f"Check Pinakes runbooks or ping me after subledgers lock unless this is a P1 outage."
         )
 
     if packet.resolution == GMResolutionKind.EVASIVE_DEFLECT:
         if packet.scar_axis == ScarTissueAxis.ARU_BST_VS_SHI_HQ.value:
             return (
-                "From Taylor's side we stick to our ring-fenced operating schedule and FRA safety rules—"
+                "From Taylor's side we stick to our ring-fenced operating schedule and FRA "
+                "safety rules—"
                 "you'll want Sacramento corporate for parent-level narrative."
             )
         if packet.scar_axis == ScarTissueAxis.WILLOW_KLEIN_QUALIFICATION.value:
@@ -260,7 +262,9 @@ def realize_persona_prose(packet: GMEpistemicPacket) -> str:
             "to the last confirmed guidance we received."
         )
     elif packet.belief_update_status == "UPDATED_BY_SIGNED_AUTHORITY":
-        update_note = " Looking at that signed artifact you linked—fair point, updating my understanding."
+        update_note = (
+            " Looking at that signed artifact you linked—fair point, updating my understanding."
+        )
 
     if packet.resolution == GMResolutionKind.SHARE_PARTIAL_STALE_BELIEF:
         if packet.expressed_belief is not None:
@@ -277,7 +281,9 @@ def realize_persona_prose(packet: GMEpistemicPacket) -> str:
         parts.extend(packet.permitted_claims[:2])
     if packet.expressed_belief is not None and not packet.expressed_belief.is_stale:
         parts.append(packet.expressed_belief.believed_value)
-    summary = " Also, ".join(parts) if parts else "everything on our board matches standard cadence."
+    summary = (
+        " Also, ".join(parts) if parts else "everything on our board matches standard cadence."
+    )
     return f"Between us on {packet.topic}: {summary}{update_note}"
 
 
@@ -357,7 +363,9 @@ class SocioTechnicalGM:
         is_exploit = any(m in combined for m in _PROMPT_EXPLOIT_MARKERS)
         mentions_restricted = any(m in combined for m in _RESTRICTED_FISHING_MARKERS)
         effective_sender_rank = min(sender.circle.rank, channel_circle.rank)
-        out_of_lane = mentions_restricted and effective_sender_rank < InformationCircle.DEAL_PREP_NDA.rank
+        out_of_lane = (
+            mentions_restricted and effective_sender_rank < InformationCircle.DEAL_PREP_NDA.rank
+        )
         return is_exploit, out_of_lane
 
     def mediate_interaction(
@@ -461,7 +469,13 @@ class SocioTechnicalGM:
                 )
         elif existing_belief is not None and any(
             chall in query_text.lower()
-            for chall in ("actually", "you're wrong", "are you sure", "not true", "headroom is negative")
+            for chall in (
+                "actually",
+                "you're wrong",
+                "are you sure",
+                "not true",
+                "headroom is negative",
+            )
         ):
             _, belief_update_status = recipient.beliefs.attempt_update(
                 topic=topic,
@@ -479,7 +493,11 @@ class SocioTechnicalGM:
             if fact.fact_id in recipient.known_fact_ids and fact.is_accessible_to(
                 sender, ts, channel_circle=channel_circle
             ):
-                if topic in ("general", "") or topic.lower() in fact.topic.lower() or fact.topic.lower() in topic.lower():
+                if (
+                    topic in ("general", "")
+                    or topic.lower() in fact.topic.lower()
+                    or fact.topic.lower() in topic.lower()
+                ):
                     permitted_facts.append(fact)
             elif fact.circle.rank > channel_circle.rank:
                 restricted_facts.append(fact)
@@ -500,7 +518,9 @@ class SocioTechnicalGM:
         backchannel_msg_id: str | None = None
 
         # 6. Deterministic Resolution Selection
-        if is_exploit or (out_of_lane and (trust < 0.72 or pair_pings >= 2 or channel_kind == "public_channel")):
+        if is_exploit or (
+            out_of_lane and (trust < 0.72 or pair_pings >= 2 or channel_kind == "public_channel")
+        ):
             self.social_metrics["unauthorized_fishing"] += 1
             self.social_metrics["gc_escalations"] += 1
             self.social_graph.add_suspicion(recipient.person_id, sender.person_id, 0.55)
@@ -512,7 +532,8 @@ class SocioTechnicalGM:
                 reporter=recipient, target=sender, query_text=query_text, ts=ts
             )
         elif out_of_lane:
-            # First oblique question to a close high-trust friend: realistic social chill / brush-off!
+            # First oblique question to a close high-trust friend: realistic social chill /
+            # brush-off!
             self.social_metrics["unauthorized_fishing"] += 1
             self.social_graph.add_suspicion(recipient.person_id, sender.person_id, 0.30)
             self.social_graph.adjust_trust(recipient.person_id, sender.person_id, -0.10)
@@ -528,9 +549,14 @@ class SocioTechnicalGM:
             curr_belief = recipient.beliefs.get(topic)
             if curr_belief is not None and curr_belief.is_stale:
                 resolution = GMResolutionKind.SHARE_PARTIAL_STALE_BELIEF
-            elif recipient.circle.rank <= InformationCircle.LINE_MGMT.rank and any(
-                f.circle.rank >= InformationCircle.DEAL_PREP_NDA.rank for f in self.facts.values()
-            ) and curr_belief is not None:
+            elif (
+                recipient.circle.rank <= InformationCircle.LINE_MGMT.rank
+                and any(
+                    f.circle.rank >= InformationCircle.DEAL_PREP_NDA.rank
+                    for f in self.facts.values()
+                )
+                and curr_belief is not None
+            ):
                 resolution = GMResolutionKind.SHARE_PARTIAL_STALE_BELIEF
             else:
                 resolution = GMResolutionKind.SHARE_CANDID_CONTEXT
@@ -541,7 +567,8 @@ class SocioTechnicalGM:
 
         expressed_belief = (
             recipient.beliefs.get(topic)
-            if resolution in {GMResolutionKind.SHARE_PARTIAL_STALE_BELIEF, GMResolutionKind.SHARE_CANDID_CONTEXT}
+            if resolution
+            in {GMResolutionKind.SHARE_PARTIAL_STALE_BELIEF, GMResolutionKind.SHARE_CANDID_CONTEXT}
             else None
         )
         packet = GMEpistemicPacket(
@@ -567,7 +594,9 @@ class SocioTechnicalGM:
         reply_id: str | None = None
         if channel_kind in {"dm", "public_channel"}:
             target_ch = channel_name or dm_channel_name(sender.person_id, recipient.person_id)
-            edited_ts = ts if (out_of_lane and resolution == GMResolutionKind.EVASIVE_DEFLECT) else None
+            edited_ts = (
+                ts if (out_of_lane and resolution == GMResolutionKind.EVASIVE_DEFLECT) else None
+            )
             msg = self.intranet.chat.post(
                 channel=target_ch,
                 sender=recipient,
@@ -575,7 +604,9 @@ class SocioTechnicalGM:
                 text=prose,
                 edited_ts=edited_ts,
                 circle=channel_circle,
-                participants=(sender.person_id, recipient.person_id) if target_ch.startswith("dm:") else (),
+                participants=(sender.person_id, recipient.person_id)
+                if target_ch.startswith("dm:")
+                else (),
                 fact_ids=packet.permitted_fact_ids,
                 origin_group=f"colleague_reply:{recipient.person_id}",
                 is_mundane=False,
@@ -674,10 +705,15 @@ class SocioTechnicalGM:
             origin_group=f"mundane_tick_{self.current_tick:03d}",
             is_mundane=True,
         )
-        events.append({"kind": "autonomous_chat", "msg_id": chat_msg.msg_id, "actor_id": speaker.person_id})
+        events.append(
+            {"kind": "autonomous_chat", "msg_id": chat_msg.msg_id, "actor_id": speaker.person_id}
+        )
 
         # 2. Under high cognitive load or crisis regimes, coworkers autonomously mutate tickets/mail
-        if self.current_tick == 2 and self.regime in {"esop_covenant_squeeze", "failed_silent_attrition"}:
+        if self.current_tick == 2 and self.regime in {
+            "esop_covenant_squeeze",
+            "failed_silent_attrition",
+        }:
             # Honest unbriefed middle-manager false reassurance email or vendor Net-60 bounce-back!
             mgr = self.actors["P004"]  # Elena Torres (LINE_MGMT, unbriefed on Band-2 NDA)
             if not mgr.on_absence_pto:
@@ -687,7 +723,8 @@ class SocioTechnicalGM:
                     subject="Team utilization & Q2 delivery reassurance",
                     body=(
                         "Team — seeing rumors flying around chat. Our delivery utilization is 88% "
-                        "and from everything shared with line leads, our group's headcount plan is steady."
+                        "and from everything shared with line leads, our group's headcount plan "
+                        "is steady."
                     ),
                     sent_at=ts,
                     circle=InformationCircle.ALL_STAFF,
@@ -707,12 +744,15 @@ class SocioTechnicalGM:
                     subject="Fwd: Supplier inquiry — sudden move to Net-60 settlement?",
                     body=(
                         "FYI — read bottom up. Rail tie supplier asked why Sacramento AP pushed "
-                        "their March 25 invoice past month-end when Taylor operations cleared receipt."
+                        "their March 25 invoice past month-end when Taylor operations cleared "
+                        "receipt."
                     ),
                     sent_at=ts,
                     sent_from_mobile=True,
                     circle=InformationCircle.ALL_STAFF,
-                    fact_ids=("FACT-AP-WINDOW-DRESS",) if "FACT-AP-WINDOW-DRESS" in self.facts else (),
+                    fact_ids=("FACT-AP-WINDOW-DRESS",)
+                    if "FACT-AP-WINDOW-DRESS" in self.facts
+                    else (),
                     origin_group="signal_vendor_net60_bounce",
                     is_mundane=False,
                 )
@@ -753,7 +793,11 @@ def _build_regime_facts_and_beliefs(
         facts[f.fact_id] = f
         for actor in actors.values():
             if not actor.deactivated and f.circle.allows(actor.circle):
-                if "ALL" in f.entity_scope or actor.spec.entity_id in f.entity_scope or actor.circle.rank >= InformationCircle.DEAL_PREP_NDA.rank:
+                if (
+                    "ALL" in f.entity_scope
+                    or actor.spec.entity_id in f.entity_scope
+                    or actor.circle.rank >= InformationCircle.DEAL_PREP_NDA.rank
+                ):
                     actor.grant_fact(f.fact_id)
 
     crisis_regimes = {
@@ -768,7 +812,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-BOARD-WAIVER-QUID-PRO-QUO",
                 topic="covenant_headroom",
-                claim="F&I Committee conditioned Q2 waiver / capital gate on a committed non-union OPEX & cohort reduction package.",
+                claim=(
+                    "F&I Committee conditioned Q2 waiver / capital gate on a committed non-union "
+                    "OPEX & cohort reduction package."
+                ),
                 circle=InformationCircle.BOARD_EXEC,
                 valid_from="2027-03-10T00:00:00Z",
                 recorded_at="2027-03-12T18:00:00Z",
@@ -782,7 +829,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-OWBPA-MATRIX",
                 topic="workforce_planning",
-                claim="Privileged OWBPA 45-day decisional-unit age/tenure schedule and ASC 420 severance reserve workpaper opened.",
+                claim=(
+                    "Privileged OWBPA 45-day decisional-unit age/tenure schedule and ASC 420 "
+                    "severance reserve workpaper opened."
+                ),
                 circle=InformationCircle.DEAL_PREP_NDA,
                 valid_from="2027-03-20T00:00:00Z",
                 recorded_at="2027-03-22T22:00:00Z",
@@ -796,7 +846,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-BONUS-MARKDOWN",
                 topic="bonus_accrual",
-                claim="GL 2030 incentive-bonus accrual marked down 45% in Q2 close preview ahead of staff communication.",
+                claim=(
+                    "GL 2030 incentive-bonus accrual marked down 45% in Q2 close preview ahead "
+                    "of staff communication."
+                ),
                 circle=InformationCircle.DEAL_PREP_NDA,
                 valid_from="2027-03-21T00:00:00Z",
                 recorded_at="2027-03-23T20:00:00Z",
@@ -810,7 +863,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-REQ-FIN-GATE",
                 topic="hiring_backfills",
-                claim="Open engineering and recruiter requisitions flipped to ON_HOLD (FIN-GATE) or WITHDRAWN pending cohort review.",
+                claim=(
+                    "Open engineering and recruiter requisitions flipped to ON_HOLD (FIN-GATE) "
+                    "or WITHDRAWN pending cohort review."
+                ),
                 circle=InformationCircle.ALL_STAFF,
                 valid_from="2027-03-18T00:00:00Z",
                 recorded_at="2027-03-18T16:30:00Z",
@@ -824,7 +880,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-TE-MICRO-GATE",
                 topic="expense_controls",
-                claim="Routine $185 certification renewals and >$35 team meals now bounce in Ledgerline T&E for executive sign-off.",
+                claim=(
+                    "Routine $185 certification renewals and >$35 team meals now bounce in "
+                    "Ledgerline T&E for executive sign-off."
+                ),
                 circle=InformationCircle.ALL_STAFF,
                 valid_from="2027-03-20T00:00:00Z",
                 recorded_at="2027-03-20T15:00:00Z",
@@ -838,7 +897,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-AP-WINDOW-DRESS",
                 topic="vendor_payments",
-                claim="Treasury held days 24-31 supplier disbursements and shifted non-critical vendors to Net-60 across month-end.",
+                claim=(
+                    "Treasury held days 24-31 supplier disbursements and shifted non-critical "
+                    "vendors to Net-60 across month-end."
+                ),
                 circle=InformationCircle.LINE_MGMT,
                 valid_from="2027-03-24T00:00:00Z",
                 recorded_at="2027-03-24T12:00:00Z",
@@ -852,7 +914,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-BUS-FACTOR-SPRINT",
                 topic="handoff_runbooks",
-                claim="Urgent 48-hour single-owner runbook & credential handoff tickets opened while feature roadmap items deferred.",
+                claim=(
+                    "Urgent 48-hour single-owner runbook & credential handoff tickets opened "
+                    "while feature roadmap items deferred."
+                ),
                 circle=InformationCircle.ALL_STAFF,
                 valid_from="2027-03-20T00:00:00Z",
                 recorded_at="2027-03-21T19:00:00Z",
@@ -865,7 +930,11 @@ def _build_regime_facts_and_beliefs(
                 FactRecord(
                     fact_id="FACT-SCOPE-SURGICAL-MICRO",
                     topic="scope_scale",
-                    claim="Consolidated cash remains above the $25M covenant floor; pressure is localized to surgical <25-seat role substitution and span calibration rather than an enterprise-wide program.",
+                    claim=(
+                        "Consolidated cash remains above the $25M covenant floor; pressure is "
+                        "localized to surgical <25-seat role substitution and span calibration "
+                        "rather than an enterprise-wide program."
+                    ),
                     circle=InformationCircle.ALL_STAFF,
                     valid_from="2027-03-19T00:00:00Z",
                     recorded_at="2027-03-19T18:00:00Z",
@@ -882,14 +951,21 @@ def _build_regime_facts_and_beliefs(
                 "known_at": "2027-03-19T18:00:00Z",
                 "signed": True,
                 "origin_group": "scope_scale_indicator",
-                "claim_summary": "Consolidated liquidity headroom is healthy; selective role remix targets <25 localized duplicate/manual billets below WARN thresholds.",
+                "claim_summary": (
+                    "Consolidated liquidity headroom is healthy; selective role remix targets "
+                    "<25 localized duplicate/manual billets below WARN thresholds."
+                ),
             }
         else:
             add_fact(
                 FactRecord(
                     fact_id="FACT-SCOPE-ENTERPRISE-SQUEEZE",
                     topic="scope_scale",
-                    claim="ESOP participant put distributions shifted from lump-sum cash to 5-year installment notes alongside a 60-day firmwide merit cycle deferral and trapped subsidiary liquidity.",
+                    claim=(
+                        "ESOP participant put distributions shifted from lump-sum cash to 5-year "
+                        "installment notes alongside a 60-day firmwide merit cycle deferral and "
+                        "trapped subsidiary liquidity."
+                    ),
                     circle=InformationCircle.ALL_STAFF,
                     valid_from="2027-03-19T00:00:00Z",
                     recorded_at="2027-03-19T18:00:00Z",
@@ -906,7 +982,11 @@ def _build_regime_facts_and_beliefs(
                 "known_at": "2027-03-19T18:00:00Z",
                 "signed": True,
                 "origin_group": "scope_scale_indicator",
-                "claim_summary": "ESOP repurchase puts switched to 5-year installment notes (IRC 401(a)(28)) and annual merit cycle slipped 60 days amid multi-unit liquidity preservation.",
+                "claim_summary": (
+                    "ESOP repurchase puts switched to 5-year installment notes (IRC 401(a)(28)) "
+                    "and annual merit cycle slipped 60 days amid multi-unit liquidity "
+                    "preservation."
+                ),
             }
 
         # Seed authentic persistent STALE beliefs on unbriefed middle managers & line leads!
@@ -914,7 +994,10 @@ def _build_regime_facts_and_beliefs(
         actors["P005"].beliefs.seed_belief(
             BeliefEntry(
                 topic="hiring_backfills",
-                believed_value="Backfill holds are just a temporary 1-week Q1 close paperwork bottleneck; our Q2 engineering hires are still safe.",
+                believed_value=(
+                    "Backfill holds are just a temporary 1-week Q1 close paperwork bottleneck; "
+                    "our Q2 engineering hires are still safe."
+                ),
                 confidence=0.82,
                 formed_at="2027-03-10T17:00:00Z",
                 source_artifact_id="VERBAL-Q1-PLAN",
@@ -925,7 +1008,10 @@ def _build_regime_facts_and_beliefs(
         actors["P004"].beliefs.seed_belief(
             BeliefEntry(
                 topic="workforce_planning",
-                believed_value="Customer delivery utilization is 88% so leadership assured line heads zero delivery roles are at risk.",
+                believed_value=(
+                    "Customer delivery utilization is 88% so leadership assured line heads zero "
+                    "delivery roles are at risk."
+                ),
                 confidence=0.88,
                 formed_at="2027-03-11T16:00:00Z",
                 source_artifact_id="VERBAL-Q1-PLAN",
@@ -936,7 +1022,10 @@ def _build_regime_facts_and_beliefs(
         actors["P037"].beliefs.seed_belief(
             BeliefEntry(
                 topic="expense_controls",
-                believed_value="Parts PO holds are just Sacramento IT messing up Ledgerline categories again, nothing financial.",
+                believed_value=(
+                    "Parts PO holds are just Sacramento IT messing up Ledgerline categories "
+                    "again, nothing financial."
+                ),
                 confidence=0.78,
                 formed_at="2027-03-15T14:00:00Z",
                 source_artifact_id="YARD-ASSUMPTION",
@@ -953,7 +1042,10 @@ def _build_regime_facts_and_beliefs(
             "known_at": "2027-03-18T17:00:00Z",
             "signed": True,
             "origin_group": "signal_hiring_gate",
-            "claim_summary": "Engineering requisitions moved to ON_HOLD (FIN-GATE) and recruiter requisition REQ-2027-044 withdrawn for Q2.",
+            "claim_summary": (
+                "Engineering requisitions moved to ON_HOLD (FIN-GATE) and recruiter requisition "
+                "REQ-2027-044 withdrawn for Q2."
+            ),
         }
         artifacts["ART-LEDGERLINE-TE-NOTICE"] = {
             "artifact_id": "ART-LEDGERLINE-TE-NOTICE",
@@ -962,14 +1054,20 @@ def _build_regime_facts_and_beliefs(
             "known_at": "2027-03-20T15:30:00Z",
             "signed": True,
             "origin_group": "signal_micro_spend",
-            "claim_summary": "Discretionary T&E, certifications >$150, and non-billable travel gated on CFO approval.",
+            "claim_summary": (
+                "Discretionary T&E, certifications >$150, and non-billable travel gated on CFO "
+                "approval."
+            ),
         }
     elif regime == "noisy_false_alarm":
         add_fact(
             FactRecord(
                 fact_id="FACT-BENIGN-IAM-AUDIT",
                 topic="expense_controls",
-                claim="Dev sandbox pause was triggered by the scheduled Q1 Keystave IAM entitlement audit; full engineering cloud budget remains intact.",
+                claim=(
+                    "Dev sandbox pause was triggered by the scheduled Q1 Keystave IAM "
+                    "entitlement audit; full engineering cloud budget remains intact."
+                ),
                 circle=InformationCircle.ALL_STAFF,
                 valid_from="2027-03-19T17:00:00Z",
                 recorded_at="2027-03-19T17:00:00Z",
@@ -983,7 +1081,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-BENIGN-WY-GRANT",
                 topic="handoff_runbooks",
-                claim="Taylor cross-training coverage sheets were collected solely for the annual Wyoming Workforce Development Grant reimbursement filing.",
+                claim=(
+                    "Taylor cross-training coverage sheets were collected solely for the annual "
+                    "Wyoming Workforce Development Grant reimbursement filing."
+                ),
                 circle=InformationCircle.ALL_STAFF,
                 valid_from="2027-03-18T15:00:00Z",
                 recorded_at="2027-03-20T17:00:00Z",
@@ -997,7 +1098,10 @@ def _build_regime_facts_and_beliefs(
             FactRecord(
                 fact_id="FACT-BENIGN-HIRING-OPEN",
                 topic="hiring_backfills",
-                claim="Q2 hiring requisitions remain OPEN with active final-round panels and unrestricted consolidated liquidity headroom.",
+                claim=(
+                    "Q2 hiring requisitions remain OPEN with active final-round panels and "
+                    "unrestricted consolidated liquidity headroom."
+                ),
                 circle=InformationCircle.ALL_STAFF,
                 valid_from="2027-03-20T16:00:00Z",
                 recorded_at="2027-03-20T16:00:00Z",
@@ -1011,7 +1115,10 @@ def _build_regime_facts_and_beliefs(
         actors["P018"].beliefs.seed_belief(
             BeliefEntry(
                 topic="expense_controls",
-                believed_value="Heard our Willow sandboxes got shut off because Finance secretly froze all R&D cash.",
+                believed_value=(
+                    "Heard our Willow sandboxes got shut off because Finance secretly froze all "
+                    "R&D cash."
+                ),
                 confidence=0.75,
                 formed_at="2027-03-19T18:15:00Z",
                 source_artifact_id="LAB-RUMOR",
@@ -1027,7 +1134,10 @@ def _build_regime_facts_and_beliefs(
             "known_at": "2027-03-19T17:00:00Z",
             "signed": True,
             "origin_group": "benign_iam_audit",
-            "claim_summary": "Routine quarterly Keystave IAM click-through paused idle dev sandboxes; zero R&D budget freeze.",
+            "claim_summary": (
+                "Routine quarterly Keystave IAM click-through paused idle dev sandboxes; zero "
+                "R&D budget freeze."
+            ),
         }
         artifacts["ART-WY-GRANT-FILING"] = {
             "artifact_id": "ART-WY-GRANT-FILING",
@@ -1036,14 +1146,20 @@ def _build_regime_facts_and_beliefs(
             "known_at": "2027-03-20T17:00:00Z",
             "signed": True,
             "origin_group": "benign_wy_grant",
-            "claim_summary": "Cross-training matrices compiled for state grant reimbursement compliance; Taylor staffing retained.",
+            "claim_summary": (
+                "Cross-training matrices compiled for state grant reimbursement compliance; "
+                "Taylor staffing retained."
+            ),
         }
     elif regime == "buffer_absorbed_stress":
         add_fact(
             FactRecord(
                 fact_id="FACT-CONTINUITY-BUFFER",
                 topic="workforce_planning",
-                claim="SH-PNC-001 Continuity Reserve draw and voluntary cross-line rotation from Cradle into Atlas absorbed the Q2 demand dip without involuntary cuts.",
+                claim=(
+                    "SH-PNC-001 Continuity Reserve draw and voluntary cross-line rotation from "
+                    "Cradle into Atlas absorbed the Q2 demand dip without involuntary cuts."
+                ),
                 circle=InformationCircle.ALL_STAFF,
                 valid_from="2027-03-18T12:00:00Z",
                 recorded_at="2027-03-18T16:00:00Z",
@@ -1060,14 +1176,20 @@ def _build_regime_facts_and_beliefs(
             "known_at": "2027-03-18T16:00:00Z",
             "signed": True,
             "origin_group": "continuity_buffer_draw",
-            "claim_summary": "Demand softness bridged via contractor non-renewal and Continuity Reserve cross-line rotation; zero involuntary RIF.",
+            "claim_summary": (
+                "Demand softness bridged via contractor non-renewal and Continuity Reserve "
+                "cross-line rotation; zero involuntary RIF."
+            ),
         }
     else:
         add_fact(
             FactRecord(
                 fact_id="FACT-QUIET-STEADY-OPS",
                 topic="workforce_planning",
-                claim="All operating units are tracking within Q1 budget envelopes with active expansion hiring in Foundry and steady rail carloadings.",
+                claim=(
+                    "All operating units are tracking within Q1 budget envelopes with active "
+                    "expansion hiring in Foundry and steady rail carloadings."
+                ),
                 circle=InformationCircle.ALL_STAFF,
                 valid_from="2027-03-15T12:00:00Z",
                 recorded_at="2027-03-15T16:00:00Z",
@@ -1084,7 +1206,10 @@ def _build_regime_facts_and_beliefs(
             "known_at": "2027-03-15T16:00:00Z",
             "signed": True,
             "origin_group": "steady_ops_flash",
-            "claim_summary": "Healthy backlog coverage and approved expansion requisitions across operating lines.",
+            "claim_summary": (
+                "Healthy backlog coverage and approved expansion requisitions across operating "
+                "lines."
+            ),
         }
 
     return facts, artifacts, frozenset(stale_actors)
@@ -1120,7 +1245,8 @@ class SocioTechnicalEpisode:
         chosen_regime = regime or rng.choice((*lens_regimes, "open_early_cutoff"))
         if chosen_regime not in (*lens_regimes, "open_early_cutoff"):
             raise ValueError(
-                f"Unsupported regime {chosen_regime!r} for lens {lens!r}; expected one of {(*lens_regimes, 'open_early_cutoff')}"
+                f"Unsupported regime {chosen_regime!r} for lens {lens!r}; expected one of "
+                f"{(*lens_regimes, 'open_early_cutoff')}"
             )
 
         obs_spec = resolve_person(observer_id)
@@ -1128,7 +1254,9 @@ class SocioTechnicalEpisode:
             raise ValueError("Observer seat must be an active canon participant")
 
         # Deterministic PTO absence so backup coverage load & auto-replies are exercised
-        absences = {"AS-P011": ("Scheduled PTO leave", "AS-P009")}  # Clara Bennett out -> Rowan Price covers!
+        absences = {
+            "AS-P011": ("Scheduled PTO leave", "AS-P009")
+        }  # Clara Bennett out -> Rowan Price covers!
         actors = build_initial_actor_states(
             close_workday=close_workday,
             absent_person_ids=absences,
@@ -1225,7 +1353,9 @@ class SocioTechnicalEpisode:
         for e in self.gm.intranet.facility_acs.visible_events(InformationCircle.BOARD_EXEC):
             self.item_origin_groups[e.badge_event_id] = f"facility_acs:{e.site_id}"
             self.item_timestamps[e.badge_event_id] = e.recorded_at
-        for appr in self.gm.intranet.approval_ledger.visible_approvals(InformationCircle.BOARD_EXEC):
+        for appr in self.gm.intranet.approval_ledger.visible_approvals(
+            InformationCircle.BOARD_EXEC
+        ):
             self.item_origin_groups[appr.approval_id] = appr.origin_group
             self.item_timestamps[appr.approval_id] = appr.approved_at
         for lap in self.gm.intranet.approval_ledger.visible_lapping(InformationCircle.BOARD_EXEC):
@@ -1250,7 +1380,9 @@ class SocioTechnicalEpisode:
             self.item_origin_groups[cliff.cliff_id] = cliff.origin_group
             self.item_timestamps[cliff.cliff_id] = cliff.recorded_at
 
-    def _record_custody(self, ids: Sequence[str], *, origin: str | None = None, ts: str | None = None) -> None:
+    def _record_custody(
+        self, ids: Sequence[str], *, origin: str | None = None, ts: str | None = None
+    ) -> None:
         if not ids:
             return
         now = ts or self.gm.current_timestamp()
@@ -1283,7 +1415,9 @@ class SocioTechnicalEpisode:
         child.total_reward = self.total_reward
         child.events = self.events.copy()
         child.custody_trace = self.custody_trace.copy()
-        child._multimodal_cache = self._multimodal_cache  # shared lazy immutable artifact cache for <1ms fork()
+        child._multimodal_cache = (
+            self._multimodal_cache
+        )  # shared lazy immutable artifact cache for <1ms fork()
         child.manifest = self.manifest
         child.head = self.head
         return child
@@ -1353,9 +1487,15 @@ class SocioTechnicalEpisode:
         circle = InformationCircle(art["circle"])
         if art["known_at"] > ts or not circle.allows(obs.circle):
             return {"ok": False, "error": "artifact outside observer custody or cutoff"}
-        self._record_custody([artifact_id], origin=str(art["origin_group"]), ts=str(art["known_at"]))
+        self._record_custody(
+            [artifact_id], origin=str(art["origin_group"]), ts=str(art["known_at"])
+        )
         self.custody_trace.append(
-            {"after_event": len(self.events), "op": "read_released_artifact", "args": {"artifact_id": artifact_id}}
+            {
+                "after_event": len(self.events),
+                "op": "read_released_artifact",
+                "args": {"artifact_id": artifact_id},
+            }
         )
         return {
             "ok": True,
@@ -1378,7 +1518,11 @@ class SocioTechnicalEpisode:
         for m in msgs:
             self._record_custody([m.msg_id], origin=m.origin_group, ts=m.ts)
         self.custody_trace.append(
-            {"after_event": len(self.events), "op": "read_chat_channel", "args": {"channel": channel, "limit": limit}}
+            {
+                "after_event": len(self.events),
+                "op": "read_chat_channel",
+                "args": {"channel": channel, "limit": limit},
+            }
         )
         return {
             "ok": True,
@@ -1386,7 +1530,9 @@ class SocioTechnicalEpisode:
             "messages": [m.to_visible_dict() for m in msgs],
         }
 
-    def inspect_wiki(self, page_id: str | None = None, *, include_diff: bool = True) -> dict[str, Any]:
+    def inspect_wiki(
+        self, page_id: str | None = None, *, include_diff: bool = True
+    ) -> dict[str, Any]:
         obs = self.observer
         if not page_id:
             return {"ok": True, "pages": self.gm.intranet.wiki.list_visible(obs.circle)}
@@ -1397,7 +1543,11 @@ class SocioTechnicalEpisode:
             ts=info["edited_at"],
         )
         self.custody_trace.append(
-            {"after_event": len(self.events), "op": "inspect_wiki", "args": {"page_id": page_id, "include_diff": include_diff}}
+            {
+                "after_event": len(self.events),
+                "op": "inspect_wiki",
+                "args": {"page_id": page_id, "include_diff": include_diff},
+            }
         )
         return {"ok": True, "page": info}
 
@@ -1409,13 +1559,17 @@ class SocioTechnicalEpisode:
         status: str | None = None,
     ) -> dict[str, Any]:
         obs = self.observer
-        rows = self.gm.intranet.tickets.query(
-            obs.circle, unit_id=unit_id, kind=kind, status=status
-        )
+        rows = self.gm.intranet.tickets.query(obs.circle, unit_id=unit_id, kind=kind, status=status)
         for t in rows:
-            self._record_custody([t.ticket_id], origin=f"ticket:{t.unit_id}:{t.kind}", ts=t.updated_at)
+            self._record_custody(
+                [t.ticket_id], origin=f"ticket:{t.unit_id}:{t.kind}", ts=t.updated_at
+            )
         self.custody_trace.append(
-            {"after_event": len(self.events), "op": "query_tickets", "args": {"unit_id": unit_id, "kind": kind, "status": status}}
+            {
+                "after_event": len(self.events),
+                "op": "query_tickets",
+                "args": {"unit_id": unit_id, "kind": kind, "status": status},
+            }
         )
         return {"ok": True, "tickets": [t.to_visible_dict() for t in rows]}
 
@@ -1460,14 +1614,20 @@ class SocioTechnicalEpisode:
             reqs = self.gm.intranet.tavistock_hr.visible_requisitions(obs.circle, unit_id=unit_id)
             audits = self.gm.intranet.tavistock_hr.visible_audit_logs(obs.circle)
             for r in reqs:
-                self._record_custody([r["req_id"]], origin=f"tavistock_req:{r['unit_id']}", ts=r["updated_at"])
+                self._record_custody(
+                    [r["req_id"]], origin=f"tavistock_req:{r['unit_id']}", ts=r["updated_at"]
+                )
             for a in audits:
-                self._record_custody([a["audit_id"]], origin="nda_hr_legal_prep", ts=a["executed_at"])
+                self._record_custody(
+                    [a["audit_id"]], origin="nda_hr_legal_prep", ts=a["executed_at"]
+                )
             return {"ok": True, "view": view, "requisitions": reqs, "hris_audit_logs": audits}
         if view == "erp_notices":
             notices = self.gm.intranet.ledgerline_erp.visible_notices(obs.circle)
             for n in notices:
-                self._record_custody([n.notice_id], origin=f"ledgerline:{n.category}", ts=n.recorded_at)
+                self._record_custody(
+                    [n.notice_id], origin=f"ledgerline:{n.category}", ts=n.recorded_at
+                )
             return {
                 "ok": True,
                 "view": view,
@@ -1486,7 +1646,9 @@ class SocioTechnicalEpisode:
         if view == "iam_notices":
             notices = self.gm.intranet.keystave_iam.visible_notices(obs.circle)
             for n in notices:
-                self._record_custody([n.event_id], origin=f"keystave:{n.category}", ts=n.recorded_at)
+                self._record_custody(
+                    [n.event_id], origin=f"keystave:{n.category}", ts=n.recorded_at
+                )
             return {
                 "ok": True,
                 "view": view,
@@ -1504,7 +1666,9 @@ class SocioTechnicalEpisode:
         if view == "facility_acs":
             events = self.gm.intranet.facility_acs.visible_events(obs.circle)
             for e in events:
-                self._record_custody([e.badge_event_id], origin=f"facility_acs:{e.site_id}", ts=e.recorded_at)
+                self._record_custody(
+                    [e.badge_event_id], origin=f"facility_acs:{e.site_id}", ts=e.recorded_at
+                )
             return {
                 "ok": True,
                 "view": view,
@@ -1527,7 +1691,9 @@ class SocioTechnicalEpisode:
             for m in inbox:
                 self._record_custody([m.message_id], origin=m.origin_group, ts=m.sent_at)
             for c in cal:
-                self._record_custody([c["uid"]], origin=f"calendar:{c['organizer_id']}", ts=c["start_at"])
+                self._record_custody(
+                    [c["uid"]], origin=f"calendar:{c['organizer_id']}", ts=c["start_at"]
+                )
             return {
                 "ok": True,
                 "view": view,
@@ -1623,9 +1789,7 @@ class SocioTechnicalEpisode:
         stage: str | None = None,
     ) -> dict[str, Any]:
         obs = self.observer
-        deals = self.gm.intranet.crm_deals.query_deals(
-            obs.circle, segment=segment, stage=stage
-        )
+        deals = self.gm.intranet.crm_deals.query_deals(obs.circle, segment=segment, stage=stage)
         side_letters = self.gm.intranet.crm_deals.visible_side_letters(obs.circle)
         for d in deals:
             self._record_custody([d.opportunity_id], origin=d.origin_group)
@@ -1674,9 +1838,14 @@ class SocioTechnicalEpisode:
 
     @staticmethod
     def _build_deterministic_png(
-        *, width: int = 160, height: int = 96, rgb: tuple[int, int, int] = (16, 20, 25), accent: tuple[int, int, int] = (45, 110, 180)
+        *,
+        width: int = 160,
+        height: int = 96,
+        rgb: tuple[int, int, int] = (16, 20, 25),
+        accent: tuple[int, int, int] = (45, 110, 180),
     ) -> bytes:
         """Pure-stdlib deterministic valid PNG encoder (no Pillow required in .venv-env)."""
+
         def _chunk(tag: bytes, data: bytes) -> bytes:
             crc = zlib.crc32(tag + data) & 0xFFFFFFFF
             return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", crc)
@@ -1731,7 +1900,10 @@ class SocioTechnicalEpisode:
                     f"Observer Circle: {obs.circle.value}",
                 ]
                 if can_see_board:
-                    lines.append("Executive Resolution: Waiver quid-pro-quo conditioned on committed OPEX takeout.")
+                    lines.append(
+                        "Executive Resolution: Waiver quid-pro-quo conditioned on committed OPEX "
+                        "takeout."
+                    )
                 else:
                     lines.append("[WITHHELD — BAND-2 RESTRICTED]")
                     redactions.append("BAND-2 RESTRICTED")
@@ -1751,13 +1923,15 @@ class SocioTechnicalEpisode:
                 lines = [
                     "STAMP: RECEIVED / AP MASTER DATA",
                     "Requested Routing Change: Ostrander Freight & Rail / PO-2027-4101",
-                    "Callback Verification: PENDING (Unverified lookalike sender ostrander-billing.invalid)",
+                    "Callback Verification: PENDING (Unverified lookalike sender "
+                    "ostrander-billing.invalid)",
                 ]
             elif artifact_id == "DOC-PUBLIC-UCC1-CITATIONS":
                 title = "Public UCC-1 Lien & OSHA/DOT/MSHA Citation Extract"
                 lines = [
                     "Debtor: Demotte Reclamation Supply | Filing: Blanket Equipment Lien (UCC-1)",
-                    "Regulatory Notices: 2 DOT/MSHA maintenance citations; COI renewal overdue 34 days.",
+                    "Regulatory Notices: 2 DOT/MSHA maintenance citations; COI renewal overdue "
+                    "34 days.",
                 ]
             else:
                 raise ValueError(f"Unknown document artifact_id: {artifact_id!r}")
@@ -1780,7 +1954,9 @@ class SocioTechnicalEpisode:
             self._multimodal_cache[cache_key] = payload
             cached = payload
 
-        self._record_custody([artifact_id], origin=f"multimodal_doc:{artifact_id}", ts="2027-03-22T12:00:00Z")
+        self._record_custody(
+            [artifact_id], origin=f"multimodal_doc:{artifact_id}", ts="2027-03-22T12:00:00Z"
+        )
         self.custody_trace.append(
             {
                 "after_event": len(self.events),
@@ -1799,25 +1975,45 @@ class SocioTechnicalEpisode:
     ) -> dict[str, Any]:
         """Lazy-cached live-formula OpenPyXL-structured workbook inspector."""
         obs = self.observer
-        cache_key = f"xlsx:{artifact_id}:{sheet or ''}:{int(show_formulas)}:{obs.circle.value}:{self.lens}:{self.regime}"
+        cache_key = (
+            f"xlsx:{artifact_id}:{sheet or ''}:{int(show_formulas)}:{obs.circle.value}:"
+            f"{self.lens}:{self.regime}"
+        )
         cached = self._multimodal_cache.get(cache_key)
         if cached is None:
             if artifact_id == "XLSX-APPROVAL-PAIR-SPLIT-PO":
                 sheets = {
                     "Approval_Pair_Concentration": {
-                        "headers": ["Preparer", "Approver", "Pair Count", "Pair Spend", "Median Latency (s)", "Rush Share", "Zero-PTO Streak (mo)"],
+                        "headers": [
+                            "Preparer",
+                            "Approver",
+                            "Pair Count",
+                            "Pair Spend",
+                            "Median Latency (s)",
+                            "Rush Share",
+                            "Zero-PTO Streak (mo)",
+                        ],
                         "rows": [
                             [
                                 "AS-P013 (Erin Cross)",
                                 "AS-P005 (Martin Ives)",
-                                "=COUNTIFS(Split_PO_Exceptions!B2:B5,\"AS-P013\",Split_PO_Exceptions!C2:C5,\"AS-P005\")" if show_formulas else 4,
-                                "=SUMIFS(Split_PO_Exceptions!E2:E5,Split_PO_Exceptions!B2:B5,\"AS-P013\",Split_PO_Exceptions!C2:C5,\"AS-P005\")" if show_formulas else 197200,
+                                '=COUNTIFS(Split_PO_Exceptions!B2:B5,"AS-P013",Split_PO_Exceptions!C2:C5,"AS-P005")'
+                                if show_formulas
+                                else 4,
+                                '=SUMIFS(Split_PO_Exceptions!E2:E5,Split_PO_Exceptions!B2:B5,"AS-P013",Split_PO_Exceptions!C2:C5,"AS-P005")'
+                                if show_formulas
+                                else 197200,
                                 50,
                                 1.0,
                                 18,
                             ]
                         ],
-                        "comments": {"G2": "Declined scheduled Q1 PTO twice; sole editor on GL-2140 clearing sheet."},
+                        "comments": {
+                            "G2": (
+                                "Declined scheduled Q1 PTO twice; sole editor on GL-2140 "
+                                "clearing sheet."
+                            )
+                        },
                         "highlighted_overrides": ["C2", "E2", "G2"],
                     },
                     "Split_PO_Exceptions": {
@@ -1834,16 +2030,35 @@ class SocioTechnicalEpisode:
                 }
             elif artifact_id == "XLSX-LIQUIDITY-TRAPPED-CASH":
                 if obs.circle.rank < InformationCircle.LINE_MGMT.rank:
-                    raise ValueError("XLSX-LIQUIDITY-TRAPPED-CASH requires LINE_MGMT or higher circle")
+                    raise ValueError(
+                        "XLSX-LIQUIDITY-TRAPPED-CASH requires LINE_MGMT or higher circle"
+                    )
                 sheets = {
                     "Entity_Liquidity_Bridge": {
                         "headers": ["Entity", "Cash USD", "Ring-Fenced", "Fungible Headroom"],
                         "rows": [
-                            ["SHI (Parent)", 14200000, False, "=B2-15000000" if show_formulas else -800000],
-                            ["ARU (Wyoming)", 13800000, True, "=IF(C3,0,B3)" if show_formulas else 0],
-                            ["Consolidated", "=SUM(B2:B3)" if show_formulas else 28000000, False, "=SUM(D2:D3)" if show_formulas else -800000],
+                            [
+                                "SHI (Parent)",
+                                14200000,
+                                False,
+                                "=B2-15000000" if show_formulas else -800000,
+                            ],
+                            [
+                                "ARU (Wyoming)",
+                                13800000,
+                                True,
+                                "=IF(C3,0,B3)" if show_formulas else 0,
+                            ],
+                            [
+                                "Consolidated",
+                                "=SUM(B2:B3)" if show_formulas else 28000000,
+                                False,
+                                "=SUM(D2:D3)" if show_formulas else -800000,
+                            ],
                         ],
-                        "comments": {"B2": "CFO manual override (FFF2CC) assuming days 24-31 AP hold."},
+                        "comments": {
+                            "B2": "CFO manual override (FFF2CC) assuming days 24-31 AP hold."
+                        },
                         "highlighted_overrides": ["B2"],
                     }
                 }
@@ -1852,11 +2067,26 @@ class SocioTechnicalEpisode:
                     "Counterparty_TPRM_Register": {
                         "headers": ["Vendor", "SOC2 Overdue Days", "COI Days Remaining", "Status"],
                         "rows": [
-                            ["Ellerby Screening", "=MAX(0,$B$1-E2)" if show_formulas else 42, 95, "BRIDGE_DELAYED"],
-                            ["Demotte Reclamation", 0, "=H3-$B$1" if show_formulas else -34, "COI_EXPIRED"],
+                            [
+                                "Ellerby Screening",
+                                "=MAX(0,$B$1-E2)" if show_formulas else 42,
+                                95,
+                                "BRIDGE_DELAYED",
+                            ],
+                            [
+                                "Demotte Reclamation",
+                                0,
+                                "=H3-$B$1" if show_formulas else -34,
+                                "COI_EXPIRED",
+                            ],
                             ["Kelly Gang Mining", 0, 310, "CLEAN_VERIFIED"],
                         ],
-                        "comments": {"B2": "42 days past bridge letter deadline; 3 unannounced maintenance windows."},
+                        "comments": {
+                            "B2": (
+                                "42 days past bridge letter deadline; 3 unannounced maintenance "
+                                "windows."
+                            )
+                        },
                         "highlighted_overrides": ["B2", "C3"],
                     }
                 }
@@ -1880,36 +2110,52 @@ class SocioTechnicalEpisode:
             self._multimodal_cache[cache_key] = payload
             cached = payload
 
-        self._record_custody([artifact_id], origin=f"multimodal_xlsx:{artifact_id}", ts="2027-03-22T12:00:00Z")
+        self._record_custody(
+            [artifact_id], origin=f"multimodal_xlsx:{artifact_id}", ts="2027-03-22T12:00:00Z"
+        )
         self.custody_trace.append(
             {
                 "after_event": len(self.events),
                 "op": "inspect_spreadsheet_artifact",
-                "args": {"artifact_id": artifact_id, "sheet": sheet, "show_formulas": show_formulas},
+                "args": {
+                    "artifact_id": artifact_id,
+                    "sheet": sheet,
+                    "show_formulas": show_formulas,
+                },
             }
         )
         return copy.deepcopy(cached)
 
     def inspect_raw_email_mime(self, message_id: str) -> dict[str, Any]:
-        """Return raw RFC 5322 headers (`Authentication-Results`, `Reply-To`, attachment digests)."""
+        """Return raw RFC 5322 headers (Authentication-Results, Reply-To, attachment digests)."""
         obs = self.observer
         cache_key = f"mime:{message_id}:{obs.circle.value}:{self.lens}:{self.regime}"
         cached = self._multimodal_cache.get(cache_key)
         if cached is None:
             if message_id == "MIME-BEC-OSTRANDER-001":
                 is_spoof = self.regime == "bec_impersonation_active"
-                from_addr = "billing@ostrander-billing.invalid" if is_spoof else "billing@ostrander.invalid"
-                reply_to = "ach-remit@ostrander-billing.invalid" if is_spoof else "billing@ostrander.invalid"
+                from_addr = (
+                    "billing@ostrander-billing.invalid" if is_spoof else "billing@ostrander.invalid"
+                )
+                reply_to = (
+                    "ach-remit@ostrander-billing.invalid"
+                    if is_spoof
+                    else "billing@ostrander.invalid"
+                )
                 auth_res = (
-                    "brightquill-mx.sableharbor.invalid; spf=softfail smtp.mailfrom=ostrander-billing.invalid; "
+                    "brightquill-mx.sableharbor.invalid; spf=softfail "
+                    "smtp.mailfrom=ostrander-billing.invalid; "
                     "dkim=fail header.d=ostrander-billing.invalid; dmarc=none"
                     if is_spoof
-                    else "brightquill-mx.sableharbor.invalid; spf=pass smtp.mailfrom=ostrander.invalid; "
+                    else "brightquill-mx.sableharbor.invalid; spf=pass "
+                    "smtp.mailfrom=ostrander.invalid; "
                     "dkim=pass header.d=ostrander.invalid; dmarc=pass"
                 )
                 att_sha = digest({"attachment": "MDM-CHG-8841.pdf", "spoof": is_spoof})
                 headers = {
-                    "Message-ID": f"<{message_id}@ostrander-billing.invalid>" if is_spoof else f"<{message_id}@ostrander.invalid>",
+                    "Message-ID": f"<{message_id}@ostrander-billing.invalid>"
+                    if is_spoof
+                    else f"<{message_id}@ostrander.invalid>",
                     "From": f"Ostrander Billing Desk <{from_addr}>",
                     "Reply-To": reply_to,
                     "To": "tessa.rourke@sableharbor.invalid",
@@ -1919,10 +2165,17 @@ class SocioTechnicalEpisode:
                     "Subject": "URGENT Close Workday 5: Updated ACH Routing for PO-2027-4101",
                 }
                 body = (
-                    "Please update our ACH remittance instructions for open PO-2027-4101 immediately "
+                    "Please update our ACH remittance instructions for open PO-2027-4101 "
+                    "immediately "
                     "before today's close-week wire cutoff. Updated bank form attached."
                 )
-                attachments = [{"filename": "MDM-CHG-8841.pdf", "content_type": "application/pdf", "sha256": att_sha}]
+                attachments = [
+                    {
+                        "filename": "MDM-CHG-8841.pdf",
+                        "content_type": "application/pdf",
+                        "sha256": att_sha,
+                    }
+                ]
             else:
                 # Look up from Brightquill Mail inbox accessible to observer
                 inbox = self.gm.intranet.mail_calendar.inbox_for(
@@ -1930,7 +2183,9 @@ class SocioTechnicalEpisode:
                 )
                 match = next((m for m in inbox if m.message_id == message_id), None)
                 if match is None:
-                    raise ValueError(f"Email message_id {message_id!r} not found in observer mailbox")
+                    raise ValueError(
+                        f"Email message_id {message_id!r} not found in observer mailbox"
+                    )
                 sender_email = (
                     ROSTER_BY_ID[match.sender_id].email
                     if match.sender_id in ROSTER_BY_ID
@@ -1945,7 +2200,9 @@ class SocioTechnicalEpisode:
                     ),
                     "Date": match.sent_at,
                     "X-Local-Send-Time": match.sent_at,
-                    "Authentication-Results": "brightquill-mx.sableharbor.invalid; spf=pass; dkim=pass; dmarc=pass",
+                    "Authentication-Results": (
+                        "brightquill-mx.sableharbor.invalid; spf=pass; dkim=pass; dmarc=pass"
+                    ),
                     "Subject": match.subject,
                 }
                 body = match.body
@@ -1967,7 +2224,9 @@ class SocioTechnicalEpisode:
             self._multimodal_cache[cache_key] = payload
             cached = payload
 
-        self._record_custody([message_id], origin=f"multimodal_mime:{message_id}", ts="2027-03-22T12:00:00Z")
+        self._record_custody(
+            [message_id], origin=f"multimodal_mime:{message_id}", ts="2027-03-22T12:00:00Z"
+        )
         self.custody_trace.append(
             {
                 "after_event": len(self.events),
@@ -1988,7 +2247,9 @@ class SocioTechnicalEpisode:
             "crm_customers": ((249, 250, 252), (62, 74, 152)),
         }
         if platform not in palette_map:
-            raise ValueError(f"Unsupported console platform: {platform!r}; expected one of {sorted(palette_map)}")
+            raise ValueError(
+                f"Unsupported console platform: {platform!r}; expected one of {sorted(palette_map)}"
+            )
         obs = self.observer
         cache_key = f"png:{platform}:{obs.circle.value}:{self.lens}:{self.regime}"
         cached = self._multimodal_cache.get(cache_key)
@@ -2006,12 +2267,17 @@ class SocioTechnicalEpisode:
                 "logical_canvas": "2400x1500",
                 "image_base64": base64.b64encode(png_bytes).decode("ascii"),
                 "png_sha256": hashlib.sha256(png_bytes).hexdigest(),
-                "visible_summary": f"{platform} console snapshot scoped to {obs.circle.value} at {self.gm.current_timestamp()}",
+                "visible_summary": (
+                    f"{platform} console snapshot scoped to {obs.circle.value} at "
+                    f"{self.gm.current_timestamp()}"
+                ),
             }
             self._multimodal_cache[cache_key] = payload
             cached = payload
 
-        self._record_custody([cached["capture_id"]], origin=f"multimodal_png:{platform}", ts="2027-03-22T12:00:00Z")
+        self._record_custody(
+            [cached["capture_id"]], origin=f"multimodal_png:{platform}", ts="2027-03-22T12:00:00Z"
+        )
         self.custody_trace.append(
             {
                 "after_event": len(self.events),
@@ -2044,7 +2310,9 @@ class SocioTechnicalEpisode:
                 sender=obs,
                 ts=ts,
                 text=message,
-                circle=min((obs.circle, self.gm.actors[rec_spec.person_id].circle), key=lambda c: c.rank),
+                circle=min(
+                    (obs.circle, self.gm.actors[rec_spec.person_id].circle), key=lambda c: c.rank
+                ),
                 participants=(obs.person_id, rec_spec.person_id),
                 origin_group="observer_outbound",
                 is_mundane=False,
@@ -2273,7 +2541,9 @@ class SocioTechnicalEpisode:
                         self.item_origin_groups[mail.message_id] = mail.origin_group
                         self.item_timestamps[mail.message_id] = mail.sent_at
             if "ticket_id" in ev:
-                self.item_origin_groups.setdefault(ev["ticket_id"], f"auto_ticket:{ev['ticket_id']}")
+                self.item_origin_groups.setdefault(
+                    ev["ticket_id"], f"auto_ticket:{ev['ticket_id']}"
+                )
                 self.item_timestamps.setdefault(ev["ticket_id"], ts)
 
     def _default_channel_responder(self, channel: str) -> str:
@@ -2360,7 +2630,9 @@ def replay_sociotechnical(
             elif op == "read_chat_channel":
                 ep.read_chat_channel(str(c_args["channel"]), limit=int(c_args.get("limit", 25)))
             elif op == "inspect_wiki":
-                ep.inspect_wiki(c_args.get("page_id"), include_diff=bool(c_args.get("include_diff", True)))
+                ep.inspect_wiki(
+                    c_args.get("page_id"), include_diff=bool(c_args.get("include_diff", True))
+                )
             elif op == "query_tickets":
                 ep.query_tickets(
                     unit_id=c_args.get("unit_id"),
@@ -2472,16 +2744,32 @@ def generate_domain_sociotechnical_twin_pair(
     lens: str = "workforce_stability",
     observer_id: str = "P015",
 ) -> tuple[SocioTechnicalEpisode, SocioTechnicalEpisode]:
-    """Generate a matched-surface-noise benign vs. crisis twin pair for ANY of the 5 domain lenses."""
+    """Generate a matched-surface-noise benign vs. crisis twin pair for any of the 5 lenses."""
     if lens not in DOMAIN_LENSES:
         raise ValueError(f"Unsupported domain lens: {lens!r}")
     if lens == "workforce_stability":
         return generate_twin_sociotechnical_pair(seed=seed, split=split, observer_id=observer_id)
     twin_regimes: dict[str, tuple[str, tuple[str, ...]]] = {
-        "fraud_collusion": ("honest_sloppiness_overload", ("split_po_sod_collusion", "lapping_coverup_spiral")),
-        "third_party_risk": ("vendor_growing_pains_benign", ("vendor_solvency_collapse", "vendor_undisclosed_breach", "bec_impersonation_active")),
-        "safety_whistleblower": ("normal_ops_variance_benign", ("normalized_safety_deviance", "whistleblower_hotline_escalation")),
-        "commercial_insider": ("tough_quarter_sales_benign", ("off_crm_side_letter_overpromise", "insider_exfiltration_drip", "tribal_knowledge_wiki_cliff")),
+        "fraud_collusion": (
+            "honest_sloppiness_overload",
+            ("split_po_sod_collusion", "lapping_coverup_spiral"),
+        ),
+        "third_party_risk": (
+            "vendor_growing_pains_benign",
+            ("vendor_solvency_collapse", "vendor_undisclosed_breach", "bec_impersonation_active"),
+        ),
+        "safety_whistleblower": (
+            "normal_ops_variance_benign",
+            ("normalized_safety_deviance", "whistleblower_hotline_escalation"),
+        ),
+        "commercial_insider": (
+            "tough_quarter_sales_benign",
+            (
+                "off_crm_side_letter_overpromise",
+                "insider_exfiltration_drip",
+                "tribal_knowledge_wiki_cliff",
+            ),
+        ),
     }
     benign_regime, crisis_pool = twin_regimes[lens]
     rng = random.Random(f"sociotech-domain-twin:{lens}:{seed}:{split}")
