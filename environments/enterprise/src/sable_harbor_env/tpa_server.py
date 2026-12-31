@@ -7,13 +7,16 @@ verification established by /v1, /v2, and /v3.
 
 from __future__ import annotations
 
+import logging
 import threading
+import time
 from typing import Literal
 
 from fastapi import Depends, HTTPException
 from pydantic import Field
 
-from ._server_store import EpisodeStore, Strict
+from ._server_store import EpisodeBackend, EpisodeStore, Strict
+from .metrics import MetricsRegistry, log_event
 from .tpa.controls import CONTROLS, tsc_coverage_summary
 from .tpa.gym_env import (
     TPA_VERSION,
@@ -64,7 +67,17 @@ class TPAFork(Strict):
     step: int = Field(ge=0, lt=10000)
 
 
-def install_tpa_api(app, connect, manager, bearer, max_episodes):
+def install_tpa_api(
+    app,
+    connect,
+    manager,
+    bearer,
+    max_episodes,
+    *,
+    backend: EpisodeBackend | None = None,
+    metrics: MetricsRegistry | None = None,
+    audit_logger: logging.Logger | None = None,
+):
     store = EpisodeStore(
         namespace="v4",
         episodes_table="tpa_episodes",
@@ -74,6 +87,7 @@ def install_tpa_api(app, connect, manager, bearer, max_episodes):
         cache=getattr(app.state, "episode_cache", None),
         unavailable_detail="TPA episode unavailable",
         quota_detail="TPA retained episode quota reached",
+        backend=backend,
     )
     store.init_tables(connect)
     work = threading.Lock()
@@ -111,8 +125,19 @@ def install_tpa_api(app, connect, manager, bearer, max_episodes):
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            store.backend.begin_write(db)
             episode_id, token, _ = store.insert(db, episode)
+        if metrics is not None:
+            metrics.record_episode_created("tpa_examination")
+        if audit_logger is not None:
+            log_event(
+                audit_logger,
+                "episode_created",
+                namespace="v4",
+                episode_id=episode_id,
+                suite=body.suite_name,
+                variant=body.variant,
+            )
         return {
             "episode_id": episode_id,
             "agent_token": token,
@@ -132,9 +157,10 @@ def install_tpa_api(app, connect, manager, bearer, max_episodes):
 
     @app.post("/v4/episodes/{episode_id}/step")
     def tpa_step(episode_id: str, body: TPAStep, token=agent_auth):
+        t0 = time.perf_counter()
         encoded = body.model_dump_json()
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            store.backend.begin_write(db)
             ep = store.get(db, episode_id, token)
             prior = store.check_request(db, episode_id, body.request_id, encoded)
             if prior is not None:
@@ -148,12 +174,17 @@ def install_tpa_api(app, connect, manager, bearer, max_episodes):
                 raise HTTPException(409, str(exc)) from exc
             result["step"] = ep.tick
             store.commit_step(db, episode_id, ep, body.request_id, encoded, result)
+        if metrics is not None:
+            metrics.record_step("tpa_examination", latency_seconds=time.perf_counter() - t0)
         return result
 
     @app.get("/v4/manage/episodes/{episode_id}", dependencies=[Depends(manager)])
     def tpa_export(episode_id: str):
         with connect() as db:
-            return store.get(db, episode_id, verify_replay=True).export()
+            exported = store.get(db, episode_id, verify_replay=True).export()
+        if audit_logger is not None:
+            log_event(audit_logger, "episode_exported", namespace="v4", episode_id=episode_id)
+        return exported
 
     @app.post("/v4/manage/episodes/{episode_id}/replay", dependencies=[Depends(manager)])
     def tpa_verify_replay(episode_id: str):
@@ -166,13 +197,15 @@ def install_tpa_api(app, connect, manager, bearer, max_episodes):
     )
     def tpa_fork(episode_id: str, body: TPAFork):
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            store.backend.begin_write(db)
             parent = store.get(db, episode_id, verify_replay=True)
             try:
                 child = fork_tpa(parent.export(), body.step)
             except ValueError as exc:
                 raise HTTPException(422, str(exc)) from exc
             child_id, token, _ = store.insert(db, child)
+        if metrics is not None:
+            metrics.record_episode_created("tpa_examination")
         return {
             "episode_id": child_id,
             "agent_token": token,

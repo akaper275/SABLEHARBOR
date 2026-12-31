@@ -7,12 +7,15 @@ detection, and exact underlying replay established by /v1-/v4.
 
 from __future__ import annotations
 
+import logging
+import time
 from typing import Any, Literal
 
 from fastapi import Depends, HTTPException
 from pydantic import Field
 
-from ._server_store import EpisodeStore, Strict
+from ._server_store import EpisodeBackend, EpisodeStore, Strict
+from .metrics import MetricsRegistry, log_event
 from .tool_env import SUPPORTED_DOMAINS, TOOL_ENV_VERSION, EnterpriseToolEnv
 
 
@@ -115,7 +118,17 @@ def _create_env_from_spec(body: ToolEpisodeCreate) -> EnterpriseToolEnv:
     return EnterpriseToolEnv(domain=body.domain, **kwargs)
 
 
-def install_tool_api(app, connect, manager, bearer, max_episodes):
+def install_tool_api(
+    app,
+    connect,
+    manager,
+    bearer,
+    max_episodes,
+    *,
+    backend: EpisodeBackend | None = None,
+    metrics: MetricsRegistry | None = None,
+    audit_logger: logging.Logger | None = None,
+):
     store = EpisodeStore(
         namespace="v5",
         episodes_table="tool_episodes",
@@ -129,6 +142,7 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
         ),
         unavailable_detail="tool episode unavailable",
         quota_detail="tool episode quota reached",
+        backend=backend,
     )
     store.init_tables(connect)
     agent_auth = Depends(bearer)
@@ -148,8 +162,18 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            store.backend.begin_write(db)
             episode_id, token, _ = store.insert(db, env)
+        if metrics is not None:
+            metrics.record_episode_created(env.domain)
+        if audit_logger is not None:
+            log_event(
+                audit_logger,
+                "episode_created",
+                namespace="v5",
+                domain=env.domain,
+                episode_id=episode_id,
+            )
         return {
             "episode_id": episode_id,
             "agent_token": token,
@@ -171,9 +195,10 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
 
     @app.post("/v5/tool-episodes/{episode_id}/tool-call")
     def tool_call(episode_id: str, body: ToolCallBody, token=agent_auth):
+        t0 = time.perf_counter()
         encoded = body.model_dump_json()
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            store.backend.begin_write(db)
             env = store.get(db, episode_id, token)
             prior = store.check_request(db, episode_id, body.request_id, encoded)
             if prior is not None:
@@ -183,12 +208,25 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
             res = env.call_tool(body.tool_name, body.arguments)
             res["call_step"] = env.tool_calls
             store.commit_step(db, episode_id, env, body.request_id, encoded, res)
+        if metrics is not None:
+            metrics.record_step(env.domain, latency_seconds=time.perf_counter() - t0)
+            metrics.record_tool_call(
+                env.domain, valid=bool((res.get("output") or {}).get("ok", True))
+            )
         return res
 
     @app.get("/v5/manage/tool-episodes/{episode_id}", dependencies=[Depends(manager)])
     def tool_export(episode_id: str):
         with connect() as db:
             env = store.get(db, episode_id, verify_replay=True)
+        if audit_logger is not None:
+            log_event(
+                audit_logger,
+                "episode_exported",
+                namespace="v5",
+                domain=env.domain,
+                episode_id=episode_id,
+            )
         return env.export()
 
     @app.post(
@@ -198,7 +236,7 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
     )
     def tool_fork(episode_id: str, body: ToolForkBody):
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            store.backend.begin_write(db)
             parent = store.get(db, episode_id, verify_replay=True)
             parent_record = parent.export()
             transcript = parent_record["transcript"]
@@ -208,6 +246,8 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
             for item in transcript[: body.step]:
                 child.call_tool(item["tool"], item["arguments"])
             child_id, token, _ = store.insert(db, child)
+        if metrics is not None:
+            metrics.record_episode_created(child.domain)
         return {
             "episode_id": child_id,
             "agent_token": token,
@@ -228,12 +268,14 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
                 raise HTTPException(422, str(exc)) from exc
         created: list[dict[str, Any]] = []
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            store.backend.begin_write(db)
             current = store.backend.count(db, store.episodes_table)
             if current + len(envs) > max_episodes:
                 raise HTTPException(429, store.quota_detail)
             for env in envs:
                 episode_id, token, _ = store.insert(db, env)
+                if metrics is not None:
+                    metrics.record_episode_created(env.domain)
                 created.append(
                     {
                         "episode_id": episode_id,
@@ -244,14 +286,17 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
                         "observation": env.observation(),
                     }
                 )
+        if audit_logger is not None:
+            log_event(audit_logger, "batch_episodes_created", namespace="v5", count=len(created))
         return {"episodes": created, "count": len(created)}
 
     @app.post("/v5/batch/call", dependencies=[Depends(manager)])
     def tool_batch_call(body: ToolBatchCallBody):
         results: list[dict[str, Any]] = []
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            store.backend.begin_write(db)
             for item in body.calls:
+                t0 = time.perf_counter()
                 encoded = item.model_dump_json()
                 try:
                     env = store.get(db, item.episode_id)
@@ -281,6 +326,11 @@ def install_tool_api(app, connect, manager, bearer, max_episodes):
                     res = env.call_tool(item.tool_name, item.arguments)
                     res["call_step"] = env.tool_calls
                     store.commit_step(db, item.episode_id, env, item.request_id, encoded, res)
+                    if metrics is not None:
+                        metrics.record_step(env.domain, latency_seconds=time.perf_counter() - t0)
+                        metrics.record_tool_call(
+                            env.domain, valid=bool((res.get("output") or {}).get("ok", True))
+                        )
                     results.append(
                         {
                             "episode_id": item.episode_id,

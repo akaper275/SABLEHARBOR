@@ -1,0 +1,20 @@
+# Single-replica zero-external-database overlay for local/R&D Kubernetes clusters.
+# Usage:
+#   helm install sable-harbor deploy/helm/sable-harbor \
+#     -f deploy/helm/sable-harbor/values-sqlite.yaml \
+#     --set secret.existingSecret=sable-harbor-secrets
+
+replicaCount: 1
+
+persistence:
+  mode: "sqlite"
+  enabled: true
+  size: 10Gi
+  accessModes:
+    - ReadWriteOnce
+
+autoscaling:
+  enabled: false
+
+podDisruptionBudget:
+  enabled: false

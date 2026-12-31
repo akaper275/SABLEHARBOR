@@ -1,17 +1,18 @@
 """Optional reference HTTP runtime with manager/episode credential separation.
 
-Run one instance per trusted operator/customer. This is not a multi-tenant SaaS
-or an arbitrary-code sandbox. It accepts only the engine's bounded actions.
+Run one instance per trusted operator/customer (or stateless multi-replica pods
+backed by PostgreSQL behind your OIDC/mTLS ingress). This is not an
+arbitrary-code sandbox; it accepts only the engine's bounded actions.
 """
 
 from __future__ import annotations
 
 import hmac
 import json
+import logging
 import secrets
-import sqlite3
 import threading
-from contextlib import contextmanager
+import time
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -19,10 +20,18 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import Field
 
-from ._server_store import EpisodeStore, Strict, token_hash
+from ._server_store import (
+    EpisodeBackend,
+    EpisodeStore,
+    Strict,
+    backend_from_dsn,
+    now_ns,
+    token_hash,
+)
 from .engine import ACTIONS, ENVIRONMENT_ID, VERSION, Episode, replay
 from .episode_cache import ActiveEpisodeCache
 from .learning import evaluate, load_checkpoint, train
+from .metrics import MetricsRegistry, configure_json_logging, install_metrics_endpoint, log_event
 
 
 class CreateEpisode(Strict):
@@ -57,28 +66,42 @@ def create_app(
     *,
     max_episodes: int = 5000,
     enable_metrics: bool = False,
-    metrics_registry=None,
+    metrics_registry: MetricsRegistry | None = None,
+    backend: EpisodeBackend | None = None,
+    postgres_dsn: str | None = None,
+    audit_log: bool = False,
+    audit_logger: logging.Logger | None = None,
 ) -> FastAPI:
     if len(manager_token) < 32:
         raise ValueError("manager token must contain at least 32 characters")
-    state = Path(state).resolve()
-    state.mkdir(parents=True, exist_ok=True, mode=0o700)
-    database = state / "episodes.sqlite3"
 
-    @contextmanager
-    def connect():
-        db = sqlite3.connect(database, timeout=10)
-        db.row_factory = sqlite3.Row
-        try:
-            with db:
-                yield db
-        finally:
-            db.close()
+    resolved_backend: EpisodeBackend = (
+        backend if backend is not None else backend_from_dsn(postgres_dsn)
+    )
+    connect = resolved_backend.connect_factory(Path(state))
 
     app = FastAPI(title="SABLE HARBOR environment runtime", version=VERSION)
     training_slot = threading.Lock()
     episode_cache = ActiveEpisodeCache(max_entries=256)
     app.state.episode_cache = episode_cache
+    app.state.backend = resolved_backend
+
+    metrics: MetricsRegistry | None = None
+    if enable_metrics or metrics_registry is not None:
+        metrics = metrics_registry if metrics_registry is not None else MetricsRegistry()
+        app.state.metrics = metrics
+
+    logger: logging.Logger | None = None
+    if audit_logger is not None:
+        logger = audit_logger
+    elif audit_log:
+        logger = configure_json_logging(logger_name="sable_harbor_env.audit")
+    app.state.audit_logger = logger
+
+    def audit(event: str, *, level: int = logging.INFO, **fields) -> None:
+        if logger is not None:
+            log_event(logger, event, level=level, **fields)
+
     store = EpisodeStore(
         namespace="v1",
         episodes_table="episodes",
@@ -90,17 +113,10 @@ def create_app(
         unavailable_detail="episode unavailable",
         quota_detail="retained episode quota reached",
         conflict_detail="request id was already used for another action",
+        backend=resolved_backend,
     )
     store.init_tables(connect)
-    with connect() as db:
-        db.executescript("""
-            CREATE TABLE IF NOT EXISTS benchmarks (id TEXT PRIMARY KEY, report TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS training (
-                id TEXT PRIMARY KEY, status TEXT NOT NULL, specification TEXT NOT NULL,
-                checkpoint TEXT, report TEXT);
-        """)
-        db.execute("UPDATE training SET status='interrupted' WHERE status='running'")
-    database.chmod(0o600)
+    resolved_backend.init_meta_tables(connect)
 
     @app.middleware("http")
     async def bound_request(request: Request, call_next):
@@ -126,6 +142,12 @@ def create_app(
                 else 32768
             )
             if len(data) > limit:
+                audit(
+                    "http_payload_too_large",
+                    level=logging.WARNING,
+                    path=path,
+                    limit_bytes=limit,
+                )
                 return JSONResponse(
                     {"detail": "request body exceeds endpoint limit"}, status_code=413
                 )
@@ -136,6 +158,7 @@ def create_app(
 
     def bearer(authorization: Annotated[str | None, Header()] = None):
         if not authorization or not authorization.startswith("Bearer "):
+            audit("http_auth_missing", level=logging.WARNING)
             raise HTTPException(401, "bearer credential required")
         return authorization[7:]
 
@@ -143,11 +166,17 @@ def create_app(
 
     def manager(token=agent_auth):
         if not hmac.compare_digest(token_hash(token), token_hash(manager_token)):
+            audit("http_manager_auth_failed", level=logging.WARNING)
             raise HTTPException(403, "manager credential required")
 
     @app.get("/health")
     def health():
-        return {"status": "ok", "environment_id": ENVIRONMENT_ID, "version": VERSION}
+        return {
+            "status": "ok",
+            "environment_id": ENVIRONMENT_ID,
+            "version": VERSION,
+            "backend": resolved_backend.name,
+        }
 
     @app.get("/v1/catalog", dependencies=[Depends(manager)])
     def catalog():
@@ -162,6 +191,7 @@ def create_app(
                     "max_steps": 12,
                 }
             ],
+            "backend": resolved_backend.name,
             "deployment_scope": "Dedicated reference instance; not multi-tenant SaaS",
         }
 
@@ -169,8 +199,11 @@ def create_app(
     def create(body: CreateEpisode):
         episode = Episode(body.seed, body.split)
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            resolved_backend.begin_write(db)
             episode_id, token, _ = store.insert(db, episode)
+        if metrics is not None:
+            metrics.record_episode_created("v1_engine")
+        audit("episode_created", namespace="v1", episode_id=episode_id, split=body.split)
         return {
             "episode_id": episode_id,
             "agent_token": token,
@@ -191,9 +224,10 @@ def create_app(
 
     @app.post("/v1/episodes/{episode_id}/step")
     def step(episode_id: str, body: Step, token=agent_auth):
+        t0 = time.perf_counter()
         encoded = body.model_dump_json()
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            resolved_backend.begin_write(db)
             episode = store.get(db, episode_id, token)
             prior = store.check_request(db, episode_id, body.request_id, encoded)
             if prior is not None:
@@ -207,35 +241,62 @@ def create_app(
                 raise HTTPException(409, str(exc)) from exc
             result["step"] = episode.day
             store.commit_step(db, episode_id, episode, body.request_id, encoded, result)
+        if metrics is not None:
+            metrics.record_step("v1_engine", latency_seconds=time.perf_counter() - t0)
         return result
 
     @app.get("/v1/manage/episodes/{episode_id}", dependencies=[Depends(manager)])
     def export(episode_id: str):
         with connect() as db:
-            return store.get(db, episode_id, verify_replay=True).export()
+            try:
+                exported = store.get(db, episode_id, verify_replay=True).export()
+            except ValueError:
+                if metrics is not None:
+                    metrics.record_replay_failure("v1_engine")
+                audit(
+                    "replay_verification_failed",
+                    level=logging.ERROR,
+                    namespace="v1",
+                    episode_id=episode_id,
+                )
+                raise
+        audit("episode_exported", namespace="v1", episode_id=episode_id)
+        return exported
 
     @app.post("/v1/manage/episodes/{episode_id}/replay", dependencies=[Depends(manager)])
     def verify(episode_id: str):
         with connect() as db:
-            episode = store.get(db, episode_id, verify_replay=True)
+            try:
+                episode = store.get(db, episode_id, verify_replay=True)
+            except ValueError:
+                if metrics is not None:
+                    metrics.record_replay_failure("v1_engine")
+                audit(
+                    "replay_verification_failed",
+                    level=logging.ERROR,
+                    namespace="v1",
+                    episode_id=episode_id,
+                )
+                raise
         return {"matches": True, "head": episode.head, "steps": episode.day}
 
     @app.post("/v1/benchmarks", dependencies=[Depends(manager)], status_code=201)
     def benchmark(body: Benchmark):
         # Bound both work per request and retained result count.
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
-            if db.execute("SELECT count(*) FROM benchmarks").fetchone()[0] >= max_episodes:
+            resolved_backend.begin_write(db)
+            if resolved_backend.count_benchmarks(db) >= max_episodes:
                 raise HTTPException(429, "retained benchmark quota reached")
             report = evaluate(**body.model_dump())
             run_id = secrets.token_hex(16)
-            db.execute("INSERT INTO benchmarks VALUES (?, ?)", (run_id, json.dumps(report)))
+            resolved_backend.insert_benchmark(db, run_id, json.dumps(report), now_ns())
+        audit("benchmark_completed", namespace="v1", run_id=run_id, split=body.split)
         return {"run_id": run_id, "report": report}
 
     @app.get("/v1/benchmarks", dependencies=[Depends(manager)])
     def benchmarks():
         with connect() as db:
-            rows = db.execute("SELECT id, report FROM benchmarks ORDER BY rowid DESC LIMIT 100")
+            rows = resolved_backend.list_benchmarks(db, limit=100)
             return {"runs": [{"run_id": r["id"], "report": json.loads(r["report"])} for r in rows]}
 
     @app.post("/v1/training", dependencies=[Depends(manager)], status_code=201)
@@ -246,8 +307,8 @@ def create_app(
         created = False
         try:
             with connect() as db:
-                db.execute("BEGIN IMMEDIATE")
-                prior = db.execute("SELECT * FROM training WHERE id=?", (run_id,)).fetchone()
+                resolved_backend.begin_write(db)
+                prior = resolved_backend.fetch_training(db, run_id)
                 if prior:
                     if prior["specification"] != body.model_dump_json():
                         raise HTTPException(409, "training request id has different inputs")
@@ -256,13 +317,11 @@ def create_app(
                         "status": prior["status"],
                         "report": json.loads(prior["report"]) if prior["report"] else None,
                     }
-                if db.execute("SELECT count(*) FROM training").fetchone()[0] >= 100:
+                if resolved_backend.count_training(db) >= 100:
                     raise HTTPException(429, "retained training quota reached")
-                db.execute(
-                    "INSERT INTO training VALUES (?, 'running', ?, NULL, NULL)",
-                    (run_id, body.model_dump_json()),
-                )
+                resolved_backend.insert_training(db, run_id, body.model_dump_json(), now_ns())
                 created = True
+            audit("training_started", namespace="v1", run_id=run_id, episodes=body.episodes)
             checkpoint = train(seed=body.seed, episodes=body.episodes)
             q = load_checkpoint(checkpoint)
             evaluations = {
@@ -298,15 +357,15 @@ def create_app(
                 "method": "Tabular Q-learning; one seed; public synthetic tasks",
             }
             with connect() as db:
-                db.execute(
-                    "UPDATE training SET status='complete', checkpoint=?, report=? WHERE id=?",
-                    (json.dumps(checkpoint), json.dumps(report), run_id),
+                resolved_backend.complete_training(
+                    db, run_id, json.dumps(checkpoint), json.dumps(report)
                 )
+            audit("training_completed", namespace="v1", run_id=run_id)
             return {"run_id": run_id, "status": "complete", "report": report}
         except Exception:
             if created:
                 with connect() as db:
-                    db.execute("UPDATE training SET status='failed' WHERE id=?", (run_id,))
+                    resolved_backend.fail_training(db, run_id)
             raise
         finally:
             training_slot.release()
@@ -314,10 +373,7 @@ def create_app(
     @app.get("/v1/training", dependencies=[Depends(manager)])
     def training_runs():
         with connect() as db:
-            rows = db.execute(
-                "SELECT id, status, specification, report FROM training "
-                "ORDER BY rowid DESC LIMIT 100"
-            )
+            rows = resolved_backend.list_training(db, limit=100)
             return {
                 "runs": [
                     {
@@ -333,29 +389,59 @@ def create_app(
     @app.get("/v1/training/{run_id}/checkpoint", dependencies=[Depends(manager)])
     def checkpoint(run_id: str):
         with connect() as db:
-            row = db.execute(
-                "SELECT checkpoint FROM training WHERE id=? AND status='complete'", (run_id,)
-            ).fetchone()
+            row = resolved_backend.fetch_training_checkpoint(db, run_id)
         if row is None:
             raise HTTPException(404, "completed checkpoint unavailable")
         return json.loads(row["checkpoint"])
 
     from .company_server import install_company_api
 
-    install_company_api(app, connect, manager, bearer, max_episodes)
+    install_company_api(
+        app,
+        connect,
+        manager,
+        bearer,
+        max_episodes,
+        backend=resolved_backend,
+        metrics=metrics,
+        audit_logger=logger,
+    )
     from .whole_company_server import install_whole_company_api
 
-    install_whole_company_api(app, connect, manager, bearer, max_episodes)
+    install_whole_company_api(
+        app,
+        connect,
+        manager,
+        bearer,
+        max_episodes,
+        backend=resolved_backend,
+        metrics=metrics,
+        audit_logger=logger,
+    )
     from .tpa_server import install_tpa_api
 
-    install_tpa_api(app, connect, manager, bearer, max_episodes)
+    install_tpa_api(
+        app,
+        connect,
+        manager,
+        bearer,
+        max_episodes,
+        backend=resolved_backend,
+        metrics=metrics,
+        audit_logger=logger,
+    )
     from .tool_server import install_tool_api
 
-    install_tool_api(app, connect, manager, bearer, max_episodes)
-    if enable_metrics or metrics_registry is not None:
-        from .metrics import MetricsRegistry, install_metrics_endpoint
-
-        registry = metrics_registry if metrics_registry is not None else MetricsRegistry()
-        app.state.metrics = registry
-        install_metrics_endpoint(app, registry)
+    install_tool_api(
+        app,
+        connect,
+        manager,
+        bearer,
+        max_episodes,
+        backend=resolved_backend,
+        metrics=metrics,
+        audit_logger=logger,
+    )
+    if metrics is not None:
+        install_metrics_endpoint(app, metrics)
     return app
