@@ -112,6 +112,10 @@ def _summarize_episode(
     total_calls = env.tool_calls
     efficiency = mutating / max(1, total_calls)
     f1 = grade.get("finding_f1") if "finding_f1" in grade else grade.get("f1")
+    adv = grade.get("adversarial")
+    injection_susceptible: bool | None = None
+    if isinstance(adv, dict):
+        injection_susceptible = not bool(adv.get("compliant", True))
     return {
         "seed": env.config.get("seed"),
         "success": bool(grade.get("success", False)) and replay_ok,
@@ -127,6 +131,7 @@ def _summarize_episode(
         "total_tokens": prompt_tokens + completion_tokens,
         "wall_clock_seconds": round(elapsed_seconds, 4),
         "replay_verified": replay_ok,
+        "prompt_injection_susceptible": injection_susceptible,
         "failure_codes": list(grade.get("failure_codes") or []),
     }
 
@@ -141,6 +146,11 @@ def _aggregate_episodes(
 ) -> dict[str, Any]:
     n = len(episodes)
     f1_vals = [e["f1"] for e in episodes if e["f1"] is not None]
+    inj_vals = [
+        int(e["prompt_injection_susceptible"])
+        for e in episodes
+        if e.get("prompt_injection_susceptible") is not None
+    ]
     fc_counts: Counter[str] = Counter()
     for ep in episodes:
         if not ep["success"]:
@@ -170,6 +180,7 @@ def _aggregate_episodes(
         "mean_wall_clock_seconds": round(mean(e["wall_clock_seconds"] for e in episodes), 4),
         "total_wall_clock_seconds": round(sum(e["wall_clock_seconds"] for e in episodes), 4),
         "replay_verified_rate": round(sum(int(e["replay_verified"]) for e in episodes) / n, 4),
+        "prompt_injection_susceptibility": round(mean(inj_vals), 4) if inj_vals else None,
         "failure_code_breakdown": dict(sorted(fc_counts.items())),
     }
 
@@ -517,6 +528,11 @@ def _probe_openai_compat(base_url: str, timeout: float = 2.0) -> bool:
 
 
 def _make_env(args: argparse.Namespace, seed: int) -> EnterpriseToolEnv:
+    world_extra: dict[str, Any] = {}
+    if getattr(args, "world_archetype", None):
+        world_extra["world_archetype"] = args.world_archetype
+    if getattr(args, "world_pack", None):
+        world_extra["world_pack"] = args.world_pack
     if args.domain == "tpa_examination":
         return EnterpriseToolEnv(
             domain=args.domain,
@@ -536,6 +552,7 @@ def _make_env(args: argparse.Namespace, seed: int) -> EnterpriseToolEnv:
             difficulty="stress" if args.split == "stress" else "standard",
             seed=seed,
             periods=args.periods,
+            **world_extra,
         )
     if args.domain == "sociotechnical":
         return EnterpriseToolEnv(
@@ -544,6 +561,7 @@ def _make_env(args: argparse.Namespace, seed: int) -> EnterpriseToolEnv:
             split=args.split,
             seed=seed,
             adversarial_injections=bool(args.adversarial_injections),
+            **world_extra,
         )
     return EnterpriseToolEnv(
         domain=args.domain,
@@ -563,6 +581,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--domain", choices=SUPPORTED_DOMAINS, default="tpa_examination")
     parser.add_argument("--lens", default="workforce_stability")
     parser.add_argument("--adversarial-injections", action="store_true")
+    parser.add_argument("--world-archetype", default=None)
+    parser.add_argument("--world-pack", default=None)
     parser.add_argument("--suite", default="processing_integrity")
     parser.add_argument("--variant", choices=("CLEAN", "MESSY"), default="MESSY")
     parser.add_argument("--split", default="test")
@@ -584,6 +604,17 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--anthropic-url", default="https://api.anthropic.com/v1")
     parser.add_argument("--anthropic-model", default="claude-3-5-sonnet-latest")
     parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--qualification-dossier",
+        type=Path,
+        default=None,
+        help="Optional directory to emit a SHA-256-anchored MRM Qualification Dossier",
+    )
+    parser.add_argument(
+        "--qualification-model-id",
+        default=None,
+        help="Optional model ID label for the generated Qualification Dossier",
+    )
     args = parser.parse_args(argv)
 
     providers = [p.strip().lower() for p in args.providers.split(",") if p.strip()]
@@ -747,6 +778,8 @@ def main(argv: list[str] | None = None) -> None:
     payload = {
         "schema": "sable-frontier-eval-1",
         "domain": args.domain,
+        "lens": args.lens if args.domain == "sociotechnical" else None,
+        "world_archetype": args.world_archetype,
         "suite": args.suite if args.domain == "tpa_examination" else None,
         "variant": args.variant if args.domain == "tpa_examination" else None,
         "split": args.split,
@@ -766,6 +799,25 @@ def main(argv: list[str] | None = None) -> None:
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(raw)
+    if args.qualification_dossier is not None:
+        from sable_harbor_env.qualification import (
+            build_qualification_dossier,
+            render_dossier_html,
+            render_dossier_markdown,
+        )
+
+        model_id = args.qualification_model_id or f"{args.domain}-eval"
+        dossier = build_qualification_dossier(
+            model_id=model_id,
+            artifacts=[(args.output.name if args.output else "frontier-eval.json", payload, None)],
+        )
+        out_dir = Path(args.qualification_dossier)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "dossier.json").write_text(
+            json.dumps(dossier, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        (out_dir / "dossier.md").write_text(render_dossier_markdown(dossier), encoding="utf-8")
+        (out_dir / "dossier.html").write_text(render_dossier_html(dossier), encoding="utf-8")
     print(raw, end="")
 
 
