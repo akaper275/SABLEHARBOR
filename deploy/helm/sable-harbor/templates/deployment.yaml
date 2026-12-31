@@ -1,3 +1,7 @@
+{{- $isSqlite := eq .Values.persistence.mode "sqlite" -}}
+{{- if and $isSqlite (gt (int .Values.replicaCount) 1) -}}
+{{- fail "persistence.mode=sqlite does not support replicaCount > 1 (ReadWriteOnce PVC conflict); set replicaCount=1 or use persistence.mode=postgres" -}}
+{{- end -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -5,8 +9,12 @@ metadata:
   labels:
     {{- include "sable-harbor.labels" . | nindent 4 }}
 spec:
-  {{- if not .Values.autoscaling.enabled }}
-  replicas: {{ .Values.replicaCount }}
+  {{- if or $isSqlite (not .Values.autoscaling.enabled) }}
+  replicas: {{ if $isSqlite }}1{{ else }}{{ .Values.replicaCount }}{{ end }}
+  {{- end }}
+  {{- if $isSqlite }}
+  strategy:
+    type: Recreate
   {{- end }}
   selector:
     matchLabels:
@@ -48,8 +56,10 @@ spec:
           env:
             - name: SABLE_MANAGER_TOKEN_FILE
               value: /run/secrets/sable-harbor/{{ .Values.secret.managerTokenKey }}
+            {{- if eq .Values.persistence.mode "postgres" }}
             - name: SABLE_POSTGRES_PASSWORD_FILE
               value: /run/secrets/sable-harbor/{{ .Values.secret.postgresPasswordKey }}
+            {{- end }}
           startupProbe:
             httpGet:
               path: {{ .Values.probes.path }}
@@ -89,12 +99,12 @@ spec:
           emptyDir:
             sizeLimit: 128Mi
         - name: state
-          {{- if .Values.persistence.enabled }}
+          {{- if and $isSqlite .Values.persistence.enabled }}
           persistentVolumeClaim:
             claimName: {{ include "sable-harbor.fullname" . }}-state
           {{- else }}
           emptyDir:
-            sizeLimit: 1Gi
+            sizeLimit: 256Mi
           {{- end }}
         - name: secrets
           secret:

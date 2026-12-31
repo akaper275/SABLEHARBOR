@@ -48,7 +48,11 @@ def main(argv=None):
     evaluation.add_argument("--output")
     server = sub.add_parser("serve")
     server.add_argument("--state", type=Path, required=True)
+    server.add_argument("--host", default="127.0.0.1")
     server.add_argument("--port", type=int, default=8790)
+    server.add_argument("--postgres-dsn", default=None)
+    server.add_argument("--enable-metrics", action="store_true")
+    server.add_argument("--audit-log", action="store_true")
     args = parser.parse_args(argv)
     try:
         if args.command == "catalog":
@@ -103,7 +107,14 @@ def main(argv=None):
                     handle.write(secrets.token_urlsafe(32) + "\n")
             token = token_path.read_text().strip()
             print(f"Manager token file: {token_path.resolve()}")
-            uvicorn.run(create_app(args.state, token), host="127.0.0.1", port=args.port)
+            app = create_app(
+                args.state,
+                token,
+                postgres_dsn=args.postgres_dsn,
+                enable_metrics=bool(args.enable_metrics),
+                audit_log=bool(args.audit_log),
+            )
+            uvicorn.run(app, host=args.host, port=args.port)
     except (ValueError, OSError) as exc:
         parser.exit(2, f"sable-env: {exc}\n")
 

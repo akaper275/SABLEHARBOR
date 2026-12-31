@@ -1,14 +1,17 @@
 """Remote company episodes and bounded deterministic worker batches."""
 
+import logging
 import threading
+import time
 from typing import Literal
 
 from fastapi import Depends, HTTPException
 from pydantic import Field
 
-from ._server_store import EpisodeStore, Strict
+from ._server_store import EpisodeBackend, EpisodeStore, Strict
 from .company import COMPANY_VERSION, OPS, ROLES, TASKS, CompanyEpisode, replay_company
 from .company_learning import evaluate_company, train_company, validate_checkpoint
+from .metrics import MetricsRegistry, log_event
 
 
 class CompanyCreate(Strict):
@@ -42,7 +45,17 @@ class EvaluateBatch(Strict):
     edition: dict | None = None
 
 
-def install_company_api(app, connect, manager, bearer, max_episodes):
+def install_company_api(
+    app,
+    connect,
+    manager,
+    bearer,
+    max_episodes,
+    *,
+    backend: EpisodeBackend | None = None,
+    metrics: MetricsRegistry | None = None,
+    audit_logger: logging.Logger | None = None,
+):
     store = EpisodeStore(
         namespace="v2",
         episodes_table="company_episodes",
@@ -53,6 +66,7 @@ def install_company_api(app, connect, manager, bearer, max_episodes):
         unavailable_detail="company episode unavailable",
         quota_detail="company episode quota reached",
         extra_columns=("role",),
+        backend=backend,
     )
     store.init_tables(connect)
     work = threading.Lock()
@@ -76,8 +90,19 @@ def install_company_api(app, connect, manager, bearer, max_episodes):
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            store.backend.begin_write(db)
             episode_id, token, _ = store.insert(db, world, extra_values=(body.role,))
+        if metrics is not None:
+            metrics.record_episode_created("company")
+        if audit_logger is not None:
+            log_event(
+                audit_logger,
+                "episode_created",
+                namespace="v2",
+                episode_id=episode_id,
+                task=body.task,
+                role=body.role,
+            )
         return {
             "episode_id": episode_id,
             "agent_token": token,
@@ -97,9 +122,10 @@ def install_company_api(app, connect, manager, bearer, max_episodes):
 
     @app.post("/v2/episodes/{episode_id}/step")
     def step(episode_id: str, body: CompanyStep, token=agent_auth):
+        t0 = time.perf_counter()
         encoded = body.model_dump_json()
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            store.backend.begin_write(db)
             world, row = store.get_with_row(db, episode_id, token)
             prior = store.check_request(db, episode_id, body.request_id, encoded)
             if prior is not None:
@@ -113,12 +139,16 @@ def install_company_api(app, connect, manager, bearer, max_episodes):
                 raise HTTPException(409, str(exc)) from exc
             result["step"] = world.tick
             store.commit_step(db, episode_id, world, body.request_id, encoded, result)
+        if metrics is not None:
+            metrics.record_step("company", latency_seconds=time.perf_counter() - t0)
         return result
 
     @app.get("/v2/manage/episodes/{episode_id}", dependencies=[Depends(manager)])
     def export(episode_id: str):
         with connect() as db:
             world = store.get(db, episode_id, verify_replay=True)
+        if audit_logger is not None:
+            log_event(audit_logger, "episode_exported", namespace="v2", episode_id=episode_id)
         return world.export()
 
     @app.post("/v2/train", dependencies=[Depends(manager)])

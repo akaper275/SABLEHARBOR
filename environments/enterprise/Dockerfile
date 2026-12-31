@@ -1,8 +1,10 @@
 # syntax=docker/dockerfile:1.7
 # SABLE HARBOR enterprise RLVR environment runtime (hardened, non-root, read-only rootfs compatible).
-# Note: In CI/release pipelines, pin base images by immutable registry digest (@sha256:...).
+# Base image is pinned to an immutable registry digest (overridable via --build-arg PYTHON_BASE_IMAGE=...).
 
-FROM python:3.12.9-slim-bookworm AS builder
+ARG PYTHON_BASE_IMAGE=python:3.12.9-slim-bookworm@sha256:48a11b7ba705fd53bf15248d1f94d36c39549903c5d59edcfa2f3f84126e7b44
+
+FROM ${PYTHON_BASE_IMAGE} AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -17,9 +19,14 @@ COPY pyproject.toml README.md LICENSE ./
 COPY src ./src
 
 RUN pip install --upgrade "pip>=25.0,<26" \
-    && pip install ".[gym,server,marl]"
+    && pip install ".[gym,server,marl,postgres]"
 
-FROM python:3.12.9-slim-bookworm AS runtime
+FROM ${PYTHON_BASE_IMAGE} AS runtime
+
+LABEL org.opencontainers.image.title="sable-harbor-env" \
+      org.opencontainers.image.description="Deterministic enterprise RLVR & agent evaluation runtime" \
+      org.opencontainers.image.source="https://github.com/akaper275/SABLEHARBOR" \
+      org.opencontainers.image.licenses="Apache-2.0"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -27,7 +34,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     SABLE_STATE_DIR=/var/lib/sable-harbor \
     SABLE_HOST=0.0.0.0 \
     SABLE_PORT=8790 \
-    SABLE_MAX_EPISODES=5000
+    SABLE_MAX_EPISODES=5000 \
+    SABLE_BACKEND=auto \
+    SABLE_ENABLE_METRICS=true \
+    SABLE_AUDIT_LOG=true
 
 RUN groupadd --gid 10001 --system sable \
     && useradd --uid 10001 --gid 10001 --system --no-create-home --shell /usr/sbin/nologin sable \
@@ -48,5 +58,6 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
     CMD ["python", "-c", "import os, urllib.request; p = os.environ.get('SABLE_PORT', '8790'); urllib.request.urlopen(f'http://127.0.0.1:{p}/health', timeout=3).read()"]
 
 # Reads manager token from SABLE_MANAGER_TOKEN_FILE (preferred Docker/K8s secret mount)
-# or SABLE_MANAGER_TOKEN environment variable. Never ships a default credential.
-CMD ["python", "-c", "import os, pathlib, sys, uvicorn; from sable_harbor_env.server import create_app; tf = os.environ.get('SABLE_MANAGER_TOKEN_FILE'); tok = pathlib.Path(tf).read_text(encoding='utf-8').strip() if tf else os.environ.get('SABLE_MANAGER_TOKEN', '').strip(); sys.exit('SABLE_MANAGER_TOKEN or SABLE_MANAGER_TOKEN_FILE must be set (>=32 chars)') if len(tok) < 32 else None; app = create_app(pathlib.Path(os.environ.get('SABLE_STATE_DIR', '/var/lib/sable-harbor')), tok, max_episodes=int(os.environ.get('SABLE_MAX_EPISODES', '5000'))); uvicorn.run(app, host=os.environ.get('SABLE_HOST', '0.0.0.0'), port=int(os.environ.get('SABLE_PORT', '8790')), proxy_headers=True)"]
+# or SABLE_MANAGER_TOKEN (>=32 chars), resolves PostgreSQL or SQLite persistence,
+# and enables Prometheus /metrics + structured JSON audit logging by default.
+CMD ["python", "-m", "sable_harbor_env.container_entry"]

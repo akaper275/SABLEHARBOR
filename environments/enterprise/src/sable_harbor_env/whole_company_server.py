@@ -1,12 +1,15 @@
 """Persistent whole-company episodes with manager and role-bound actor credentials."""
 
+import logging
 import threading
+import time
 from typing import Literal, get_args
 
 from fastapi import Depends, HTTPException
 from pydantic import Field, model_validator
 
-from ._server_store import RoleEpisodeStore, Strict
+from ._server_store import EpisodeBackend, RoleEpisodeStore, Strict
+from .metrics import MetricsRegistry, log_event
 from .whole_company import ACTIONS, LINES, ROLES, VERSION, WholeCompanyWorld, fork, replay
 from .whole_company_learning import evaluate_whole_company, train_whole_company, validate_checkpoint
 
@@ -54,7 +57,17 @@ class Fork(Strict):
     step: int = Field(ge=0, le=960)
 
 
-def install_whole_company_api(app, connect, manager, bearer, max_episodes):
+def install_whole_company_api(
+    app,
+    connect,
+    manager,
+    bearer,
+    max_episodes,
+    *,
+    backend: EpisodeBackend | None = None,
+    metrics: MetricsRegistry | None = None,
+    audit_logger: logging.Logger | None = None,
+):
     store = RoleEpisodeStore(
         namespace="v3",
         episodes_table="whole_episodes",
@@ -65,6 +78,7 @@ def install_whole_company_api(app, connect, manager, bearer, max_episodes):
         cache=getattr(app.state, "episode_cache", None),
         unavailable_detail="whole-company episode unavailable",
         quota_detail="whole-company retained episode quota reached",
+        backend=backend,
     )
     store.init_tables(connect)
     work = threading.Lock()
@@ -101,8 +115,19 @@ def install_whole_company_api(app, connect, manager, bearer, max_episodes):
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
-            return retain(db, world, body.roles)
+            store.backend.begin_write(db)
+            out = retain(db, world, body.roles)
+        if metrics is not None:
+            metrics.record_episode_created("whole_company")
+        if audit_logger is not None:
+            log_event(
+                audit_logger,
+                "episode_created",
+                namespace="v3",
+                episode_id=out["episode_id"],
+                roles=body.roles,
+            )
+        return out
 
     @app.get("/v3/episodes/{episode_id}")
     def observe(episode_id: str, token=auth):
@@ -121,9 +146,10 @@ def install_whole_company_api(app, connect, manager, bearer, max_episodes):
 
     @app.post("/v3/episodes/{episode_id}/step")
     def step(episode_id: str, body: Step, token=auth):
+        t0 = time.perf_counter()
         encoded = body.model_dump_json()
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            store.backend.begin_write(db)
             world, role = store.get_with_role(db, episode_id, token)
             assert role is not None
             prior = store.check_role_request(db, episode_id, role, body.request_id, encoded)
@@ -138,12 +164,22 @@ def install_whole_company_api(app, connect, manager, bearer, max_episodes):
                 raise HTTPException(409, str(exc)) from exc
             result["step"] = world.tick
             store.commit_role_step(db, episode_id, world, role, body.request_id, encoded, result)
+        if metrics is not None:
+            metrics.record_step("whole_company", latency_seconds=time.perf_counter() - t0)
+            if (
+                role != "scheduler"
+                and not result.get("accepted", True)
+                and ROLES[ACTIONS[body.action]] != role
+            ):
+                metrics.record_wrong_role_attempt("whole_company")
         return result
 
     @app.get("/v3/manage/episodes/{episode_id}", dependencies=[Depends(manager)])
     def export(episode_id: str):
         with connect() as db:
             world, _ = store.get_with_role(db, episode_id, verify_replay=True)
+        if audit_logger is not None:
+            log_event(audit_logger, "episode_exported", namespace="v3", episode_id=episode_id)
         return world.export()
 
     @app.post(
@@ -151,25 +187,30 @@ def install_whole_company_api(app, connect, manager, bearer, max_episodes):
     )
     def branch(episode_id: str, body: Fork):
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            store.backend.begin_write(db)
             world, _ = store.get_with_role(db, episode_id, verify_replay=True)
             roles = store.list_roles(db, episode_id)
             try:
                 child = fork(world.export(), body.step)
             except ValueError as exc:
                 raise HTTPException(422, str(exc)) from exc
-            return {
+            out = {
                 **retain(db, child, roles),
                 "parent_episode_id": episode_id,
                 "fork_step": body.step,
             }
+        if metrics is not None:
+            metrics.record_episode_created("whole_company")
+        return out
 
     @app.delete("/v3/manage/episodes/{episode_id}", dependencies=[Depends(manager)])
     def delete(episode_id: str):
         with connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            store.backend.begin_write(db)
             store.get_with_role(db, episode_id)
             store.delete(db, episode_id)
+        if audit_logger is not None:
+            log_event(audit_logger, "episode_deleted", namespace="v3", episode_id=episode_id)
         return {"deleted": episode_id}
 
     @app.post("/v3/checkpoints/validate", dependencies=[Depends(manager)])

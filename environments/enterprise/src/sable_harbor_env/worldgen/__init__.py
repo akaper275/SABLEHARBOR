@@ -19,6 +19,7 @@ from .compiler import (
     compile_to_counterparty_world,
     compile_to_sociotechnical_graph,
     compile_to_strategic_scenario,
+    compile_world_input,
     validate_worldpack_invariants,
 )
 from .spec import (
@@ -81,6 +82,7 @@ __all__ = [
     "compile_to_counterparty_world",
     "compile_to_sociotechnical_graph",
     "compile_to_strategic_scenario",
+    "compile_world_input",
     "generate_brand_spec",
     "load_worldpack",
     "sable_harbor_reference_worldpack",

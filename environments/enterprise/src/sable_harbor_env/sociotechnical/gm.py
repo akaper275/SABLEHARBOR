@@ -1229,6 +1229,8 @@ class SocioTechnicalEpisode:
         max_steps: int = 24,
         resolvable_at_cutoff: bool | None = None,
         lens: str = "workforce_stability",
+        world_pack: Any = None,
+        world_archetype: str | None = None,
     ) -> None:
         if type(seed) is not int or not 0 <= seed < 2**31:
             raise ValueError("seed must be an integer in [0, 2^31)")
@@ -1252,6 +1254,36 @@ class SocioTechnicalEpisode:
         obs_spec = resolve_person(observer_id)
         if obs_spec.relationship_kind == "FORMER_EMPLOYEE":
             raise ValueError("Observer seat must be an active canon participant")
+
+        world_context: dict[str, Any] | None = None
+        world_pack_payload: dict[str, Any] | None = None
+        if world_pack is not None or world_archetype is not None:
+            from ..worldgen.compiler import compile_world_input
+
+            bundle = compile_world_input(
+                world_pack=world_pack,
+                world_archetype=world_archetype,
+                seed=seed,
+                split="ood" if split == "test" else split,
+                periods=6,
+            )
+            preview = bundle.preview_payload()
+            world_context = {
+                "world_id": preview["world_id"],
+                "company_name": preview["company_name"],
+                "archetype": preview["archetype"],
+                "fingerprint": preview["fingerprint"],
+                "jurisdictions": preview["jurisdictions"],
+                "cap_structure": preview["cap_structure"],
+                "entities": preview["entities"],
+                "business_lines": preview["business_lines"],
+                "counterparties": preview["counterparties"],
+                "social_graph_summary": preview["social_graph_summary"],
+                "tprm_summary": preview["tprm_summary"],
+                "invariants_passed": bool(preview["invariants"]["passed"]),
+            }
+            if world_pack is not None:
+                world_pack_payload = bundle.spec.model_dump(mode="json")
 
         # Deterministic PTO absence so backup coverage load & auto-replies are exercised
         absences = {
@@ -1296,6 +1328,9 @@ class SocioTechnicalEpisode:
             if resolvable_at_cutoff is None
             else bool(resolvable_at_cutoff)
         )
+        self.world_context: dict[str, Any] | None = world_context
+        self._world_pack_payload: dict[str, Any] | None = world_pack_payload
+        self._world_archetype: str | None = world_archetype if world_pack is None else None
         self.gm = gm
         self._stale_belief_actors = stale_actors
         self.observed_custody_ids: frozenset[str] = frozenset()
@@ -1311,7 +1346,7 @@ class SocioTechnicalEpisode:
         self._multimodal_cache: dict[str, dict[str, Any]] = {}
         self._index_initial_provenance()
 
-        self.manifest = {
+        self.manifest: dict[str, Any] = {
             "environment_id": SOCIO_ENV_ID,
             "engine_version": SOCIO_ENV_VERSION,
             "seed": self.seed,
@@ -1322,6 +1357,10 @@ class SocioTechnicalEpisode:
             "max_steps": self.max_steps,
             "classification": "PUBLIC_SYNTHETIC_SCENARIO_NOT_COMPANY_CANON",
         }
+        if world_context is not None:
+            self.manifest["world_pack_fingerprint"] = world_context["fingerprint"]
+            self.manifest["world_archetype"] = world_context["archetype"]
+            self.manifest["world_id"] = world_context["world_id"]
         self.head = digest(self.manifest)
 
     def _index_initial_provenance(self) -> None:
@@ -1405,6 +1444,9 @@ class SocioTechnicalEpisode:
         child.observer_id = self.observer_id
         child.max_steps = self.max_steps
         child.resolvable_at_cutoff = self.resolvable_at_cutoff
+        child.world_context = self.world_context
+        child._world_pack_payload = self._world_pack_payload
+        child._world_archetype = self._world_archetype
         child.gm = self.gm.cow_clone()
         child._stale_belief_actors = self._stale_belief_actors
         child.observed_custody_ids = self.observed_custody_ids
@@ -1432,7 +1474,7 @@ class SocioTechnicalEpisode:
         """Observer-scoped observation containing ZERO latent regime or higher-circle state."""
         obs_actor = self.observer
         ts = self.gm.current_timestamp()
-        return {
+        obs: dict[str, Any] = {
             "objective": (
                 "Investigate enterprise operational and workforce stability from your assigned "
                 "seat using Brightquill Chat/Mail, Pinakes Wiki, HarborTrack Tickets, and "
@@ -1462,6 +1504,9 @@ class SocioTechnicalEpisode:
             "lens": self.lens,
             "assessment_choices": list(DOMAIN_ASSESSMENT_CHOICES[self.lens]),
         }
+        if self.world_context is not None:
+            obs["world_context"] = copy.deepcopy(self.world_context)
+        return obs
 
     def list_released_artifacts(self) -> list[dict[str, Any]]:
         obs = self.observer
@@ -2587,7 +2632,7 @@ class SocioTechnicalEpisode:
 
     def export(self) -> dict[str, Any]:
         """Deterministic evaluator export (contains latent scenario parameters for replay)."""
-        body = {
+        body: dict[str, Any] = {
             "manifest": self.manifest,
             "regime": self.regime,
             "resolvable_at_cutoff": self.resolvable_at_cutoff,
@@ -2599,6 +2644,8 @@ class SocioTechnicalEpisode:
             "total_reward": self.total_reward,
             "grade": self.grade(),
         }
+        if self._world_pack_payload is not None:
+            body["world_pack"] = copy.deepcopy(self._world_pack_payload)
         return {**body, "sha256": digest(body)}
 
 
@@ -2611,6 +2658,8 @@ def replay_sociotechnical(
     m = record["manifest"]
     if m.get("engine_version") != SOCIO_ENV_VERSION or m.get("environment_id") != SOCIO_ENV_ID:
         raise ValueError("Unsupported sociotechnical replay manifest version")
+    world_pack = record.get("world_pack")
+    world_archetype = None if world_pack is not None else m.get("world_archetype")
     ep = SocioTechnicalEpisode(
         seed=int(m["seed"]),
         split=str(m["split"]),
@@ -2620,6 +2669,8 @@ def replay_sociotechnical(
         max_steps=int(m["max_steps"]),
         resolvable_at_cutoff=bool(record["resolvable_at_cutoff"]),
         lens=str(m.get("lens", "workforce_stability")),
+        world_pack=world_pack,
+        world_archetype=world_archetype,
     )
     custody_by_idx: dict[int, list[dict[str, Any]]] = {}
     for c_ev in record.get("custody_trace", []):

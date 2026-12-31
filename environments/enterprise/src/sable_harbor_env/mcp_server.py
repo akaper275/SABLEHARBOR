@@ -1,9 +1,10 @@
 """MCP (Model Context Protocol) bridge over ``EnterpriseToolEnv``.
 
 Provides a stdlib-framed JSON-RPC session handler (``MCPToolSession``), a stdio
-MCP server CLI (``sable-mcp``), and an optional Streamable HTTP transport
+MCP server CLI (``sable-mcp``), and a hardened Streamable HTTP transport
 (``sable-mcp serve --port ... --token-file ...``) with isolated multi-session
-TTL management and replay export.
+TTL management, request-body limits, Origin/Host DNS-rebinding guards,
+structured JSON security audit logging, and replay export.
 """
 
 from __future__ import annotations
@@ -12,6 +13,8 @@ import argparse
 import hashlib
 import hmac
 import json
+import logging
+import os
 import secrets
 import sys
 import threading
@@ -19,8 +22,16 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
+from .metrics import configure_json_logging, log_event
 from .tool_env import SUPPORTED_DOMAINS, TOOL_ENV_VERSION, EnterpriseToolEnv
+
+SUPPORTED_MCP_PROTOCOL_VERSIONS: tuple[str, ...] = ("2025-03-26", "2024-11-05")
+DEFAULT_MCP_PROTOCOL_VERSION = "2025-03-26"
+MIN_MCP_TOKEN_LENGTH = 32
+DEFAULT_MAX_BODY_BYTES = 4 * 1024 * 1024
+_LOOPBACK_HOSTS: frozenset[str] = frozenset({"localhost", "127.0.0.1", "::1", "[::1]"})
 
 
 def _token_hash(token: str) -> str:
@@ -29,9 +40,40 @@ def _token_hash(token: str) -> str:
 
 def _load_token(token_file: Path) -> str:
     token = Path(token_file).read_text(encoding="utf-8").strip()
-    if len(token) < 16:
-        raise ValueError("token file must contain at least 16 characters")
+    if len(token) < MIN_MCP_TOKEN_LENGTH:
+        raise ValueError(f"token file must contain at least {MIN_MCP_TOKEN_LENGTH} characters")
     return token
+
+
+def _is_origin_allowed(origin: str, allowed_origins: tuple[str, ...] | None) -> bool:
+    parsed = urlparse(origin.strip())
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        return False
+    if allowed_origins is not None:
+        normalized = origin.strip().rstrip("/")
+        return any(normalized == entry.strip().rstrip("/") for entry in allowed_origins)
+    # Default safe behavior: only allow loopback browser origins unless explicitly allowlisted.
+    return parsed.hostname.lower() in _LOOPBACK_HOSTS
+
+
+def _host_without_port(host_header: str) -> str:
+    raw = host_header.strip().lower()
+    if raw.startswith("["):
+        end = raw.find("]")
+        return raw[1:end] if end != -1 else raw
+    if ":" in raw:
+        return raw.split(":", 1)[0]
+    return raw
+
+
+def _is_host_allowed(host_header: str, allowed_hosts: tuple[str, ...] | None) -> bool:
+    if not host_header or not host_header.strip():
+        return False
+    host = _host_without_port(host_header)
+    if allowed_hosts is not None:
+        return host in {h.strip().lower() for h in allowed_hosts if h.strip()}
+    # Default loopback + Starlette TestClient host ("testserver").
+    return host in (_LOOPBACK_HOSTS | {"testserver"})
 
 
 def _validate_value_type(value: Any, schema: dict[str, Any], field: str) -> str | None:
@@ -81,6 +123,7 @@ class MCPToolSession:
 
     def __init__(self, env: EnterpriseToolEnv):
         self.env = env
+        self.protocol_version: str = DEFAULT_MCP_PROTOCOL_VERSION
 
     def list_tools(self) -> list[dict[str, Any]]:
         return [
@@ -155,11 +198,17 @@ class MCPToolSession:
         if method == "ping":
             return {"jsonrpc": "2.0", "id": req_id, "result": {}}
         if method == "initialize":
+            requested_ver = params.get("protocolVersion")
+            if isinstance(requested_ver, str) and requested_ver in SUPPORTED_MCP_PROTOCOL_VERSIONS:
+                negotiated = requested_ver
+            else:
+                negotiated = DEFAULT_MCP_PROTOCOL_VERSION
+            self.protocol_version = negotiated
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
-                    "protocolVersion": "2024-11-05",
+                    "protocolVersion": negotiated,
                     "serverInfo": {"name": "sable-harbor-mcp", "version": TOOL_ENV_VERSION},
                     "capabilities": {"tools": {}},
                 },
@@ -290,7 +339,7 @@ class MCPSessionRegistry:
             return None
         with entry.lock:
             entry.session.env.verify_underlying_replay()
-            return entry.session.env.export()
+            return dict(entry.session.env.export())
 
     def count(self) -> int:
         now = time.monotonic()
@@ -305,13 +354,22 @@ def create_mcp_http_app(
     session_ttl: float = 3600.0,
     max_sessions: int = 64,
     default_env_config: dict[str, Any] | None = None,
+    max_body_bytes: int = DEFAULT_MAX_BODY_BYTES,
+    allowed_origins: tuple[str, ...] | None = None,
+    allowed_hosts: tuple[str, ...] | None = None,
+    audit_log: bool = False,
+    audit_logger: logging.Logger | None = None,
 ):
-    """Build an optional FastAPI Streamable HTTP MCP app with isolated sessions."""
+    """Build a hardened FastAPI Streamable HTTP MCP app with isolated sessions."""
     from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
     from fastapi.responses import JSONResponse
 
-    if len(token) < 16:
-        raise ValueError("MCP HTTP bearer token must contain at least 16 characters")
+    if len(token) < MIN_MCP_TOKEN_LENGTH:
+        raise ValueError(
+            f"MCP HTTP bearer token must contain at least {MIN_MCP_TOKEN_LENGTH} characters"
+        )
+    if max_body_bytes < 1024:
+        raise ValueError("max_body_bytes must be >= 1024")
     expected_hash = _token_hash(token)
     registry = MCPSessionRegistry(
         ttl_seconds=session_ttl,
@@ -321,11 +379,59 @@ def create_mcp_http_app(
     app = FastAPI(title="SABLE HARBOR MCP Streamable HTTP", version=TOOL_ENV_VERSION)
     app.state.mcp_registry = registry
 
+    logger: logging.Logger | None = None
+    if audit_logger is not None:
+        logger = audit_logger
+    elif audit_log:
+        logger = configure_json_logging(logger_name="sable_harbor_env.mcp.audit")
+    app.state.audit_logger = logger
+
+    def audit(event: str, *, level: int = logging.INFO, **fields: Any) -> None:
+        if logger is not None:
+            log_event(logger, event, level=level, **fields)
+
+    @app.middleware("http")
+    async def security_guard(request: Request, call_next):
+        # 1. Host header DNS-rebinding defense.
+        host_header = request.headers.get("host", "")
+        if not _is_host_allowed(host_header, allowed_hosts):
+            audit("mcp_host_rejected", level=logging.WARNING, host=host_header)
+            return JSONResponse({"detail": "disallowed Host header"}, status_code=403)
+
+        # 2. Origin header DNS-rebinding / cross-origin browser defense.
+        origin = request.headers.get("origin")
+        if origin is not None and not _is_origin_allowed(origin, allowed_origins):
+            audit("mcp_origin_rejected", level=logging.WARNING, origin=origin)
+            return JSONResponse({"detail": "disallowed Origin header"}, status_code=403)
+
+        # 3. Streaming request body cap to prevent OOM DoS.
+        data = bytearray()
+        async for chunk in request.stream():
+            data.extend(chunk)
+            if len(data) > max_body_bytes:
+                audit(
+                    "mcp_payload_too_large",
+                    level=logging.WARNING,
+                    path=request.url.path,
+                    limit_bytes=max_body_bytes,
+                )
+                return JSONResponse(
+                    {"detail": "request body exceeds MCP endpoint limit"}, status_code=413
+                )
+        request._body = bytes(data)
+
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
+
     def require_auth(authorization: str | None = Header(default=None)) -> str:
         if not authorization or not authorization.startswith("Bearer "):
+            audit("mcp_auth_missing", level=logging.WARNING)
             raise HTTPException(401, "bearer credential required")
         presented = authorization[7:]
         if not hmac.compare_digest(_token_hash(presented), expected_hash):
+            audit("mcp_auth_failed", level=logging.WARNING)
             raise HTTPException(403, "invalid bearer credential")
         return presented
 
@@ -335,10 +441,19 @@ def create_mcp_http_app(
             "status": "ok",
             "transport": "streamable-http",
             "version": TOOL_ENV_VERSION,
+            "supported_protocol_versions": list(SUPPORTED_MCP_PROTOCOL_VERSIONS),
             "active_sessions": registry.count(),
         }
 
     async def mcp_post(request: Request):
+        proto_hdr = request.headers.get("mcp-protocol-version")
+        if proto_hdr and proto_hdr not in SUPPORTED_MCP_PROTOCOL_VERSIONS:
+            raise HTTPException(
+                400,
+                f"Unsupported MCP-Protocol-Version {proto_hdr!r}; "
+                f"supported: {list(SUPPORTED_MCP_PROTOCOL_VERSIONS)}",
+            )
+
         raw_bytes = await request.body()
         raw_text = raw_bytes.decode("utf-8", errors="replace")
         try:
@@ -364,11 +479,24 @@ def create_mcp_http_app(
                 raise HTTPException(429, str(exc)) from exc
             entry = registry.get_entry(sid)
             assert entry is not None
+            audit("mcp_session_created", session_id=sid, domain=entry.session.env.domain)
 
         with entry.lock:
             rpc_response = entry.session.handle_jsonrpc(parsed)
+            negotiated_ver = entry.session.protocol_version
+            if isinstance(parsed, dict) and parsed.get("method") == "tools/call":
+                params = parsed.get("params") or {}
+                audit(
+                    "mcp_tool_called",
+                    session_id=sid,
+                    tool=params.get("name"),
+                    domain=entry.session.env.domain,
+                )
         assert sid is not None
-        headers = {"Mcp-Session-Id": sid}
+        headers = {
+            "Mcp-Session-Id": sid,
+            "MCP-Protocol-Version": negotiated_ver,
+        }
         if rpc_response is None:
             return Response(status_code=204, headers=headers)
         return JSONResponse(rpc_response, headers=headers)
@@ -380,6 +508,7 @@ def create_mcp_http_app(
     def mcp_delete(mcp_session_id: str | None = Header(default=None)):
         if not mcp_session_id or not registry.delete(mcp_session_id):
             raise HTTPException(404, "unknown or expired MCP session")
+        audit("mcp_session_deleted", session_id=mcp_session_id)
         return {"deleted": True, "session_id": mcp_session_id}
 
     @app.get("/mcp/sessions/{session_id}/replay", dependencies=[Depends(require_auth)])
@@ -387,9 +516,17 @@ def create_mcp_http_app(
         exported = registry.export_replay(session_id)
         if exported is None:
             raise HTTPException(404, "unknown or expired MCP session")
+        audit("mcp_replay_exported", session_id=session_id, domain=exported.get("domain"))
         return exported
 
     return app
+
+
+def _parse_csv_list(raw: str | None) -> tuple[str, ...] | None:
+    if not raw or not raw.strip():
+        return None
+    items = tuple(part.strip() for part in raw.split(",") if part.strip())
+    return items or None
 
 
 def _serve_http(args: argparse.Namespace) -> None:
@@ -412,11 +549,24 @@ def _serve_http(args: argparse.Namespace) -> None:
         default_cfg["observer_id"] = args.observer_id
         default_cfg["multimodal_artifacts"] = bool(args.multimodal_artifacts)
         default_cfg["adversarial_injections"] = bool(args.adversarial_injections)
+    if args.world_pack is not None:
+        default_cfg["world_pack"] = args.world_pack
+    if args.world_archetype is not None:
+        default_cfg["world_archetype"] = args.world_archetype
+
+    allowed_origins = _parse_csv_list(
+        args.allowed_origins or os.environ.get("SABLE_MCP_ALLOWED_ORIGINS")
+    )
+    allowed_hosts = _parse_csv_list(args.allowed_hosts or os.environ.get("SABLE_MCP_ALLOWED_HOSTS"))
     app = create_mcp_http_app(
         token,
         session_ttl=args.session_ttl,
         max_sessions=args.max_sessions,
         default_env_config=default_cfg,
+        max_body_bytes=args.max_body_bytes,
+        allowed_origins=allowed_origins,
+        allowed_hosts=allowed_hosts,
+        audit_log=bool(args.audit_log),
     )
     uvicorn.run(app, host=args.host, port=args.port)
 
@@ -430,6 +580,23 @@ def main(argv: list[str] | None = None) -> None:
         parser.add_argument("--token-file", required=True)
         parser.add_argument("--session-ttl", type=float, default=3600.0)
         parser.add_argument("--max-sessions", type=int, default=64)
+        parser.add_argument("--max-body-bytes", type=int, default=DEFAULT_MAX_BODY_BYTES)
+        parser.add_argument(
+            "--allowed-origins",
+            default=None,
+            help="Comma-separated Origin allowlist (default: loopback origins only)",
+        )
+        parser.add_argument(
+            "--allowed-hosts",
+            default=None,
+            help="Comma-separated Host allowlist (default: loopback hosts only)",
+        )
+        parser.add_argument(
+            "--audit-log",
+            action=argparse.BooleanOptionalAction,
+            default=True,
+            help="Emit structured JSON security audit logs (default: enabled)",
+        )
         parser.add_argument("--domain", choices=SUPPORTED_DOMAINS, default="tpa_examination")
         parser.add_argument("--suite", default="processing_integrity")
         parser.add_argument("--variant", choices=("CLEAN", "MESSY"), default="MESSY")
@@ -441,6 +608,8 @@ def main(argv: list[str] | None = None) -> None:
         parser.add_argument("--observer-id", default="P015")
         parser.add_argument("--multimodal-artifacts", action="store_true")
         parser.add_argument("--adversarial-injections", action="store_true")
+        parser.add_argument("--world-pack", default=None)
+        parser.add_argument("--world-archetype", default=None)
         _serve_http(parser.parse_args(raw_argv[1:]))
         return
 
@@ -456,6 +625,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--observer-id", default="P015")
     parser.add_argument("--multimodal-artifacts", action="store_true")
     parser.add_argument("--adversarial-injections", action="store_true")
+    parser.add_argument("--world-pack", default=None)
+    parser.add_argument("--world-archetype", default=None)
     args = parser.parse_args(raw_argv)
 
     env_kwargs: dict[str, Any] = {
@@ -473,6 +644,10 @@ def main(argv: list[str] | None = None) -> None:
         env_kwargs["observer_id"] = args.observer_id
         env_kwargs["multimodal_artifacts"] = bool(args.multimodal_artifacts)
         env_kwargs["adversarial_injections"] = bool(args.adversarial_injections)
+    if args.world_pack is not None:
+        env_kwargs["world_pack"] = args.world_pack
+    if args.world_archetype is not None:
+        env_kwargs["world_archetype"] = args.world_archetype
     env = EnterpriseToolEnv(domain=args.domain, **env_kwargs)
     session = MCPToolSession(env)
     for line in sys.stdin:

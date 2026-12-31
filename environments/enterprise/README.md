@@ -1,4 +1,4 @@
-# `sable-harbor-env` (v1.0.0)
+# `sable-harbor-env` (v1.1.0)
 
 Deterministic Python simulator for enterprise RL, multi-agent RL (MARL), and tool-use LLM evaluation (RLVR). Every episode enforces role locks, bitemporal evidence availability, double-entry integer-cent accounting invariants, and exact SHA-256 replay.
 
@@ -6,7 +6,7 @@ Deterministic Python simulator for enterprise RL, multi-agent RL (MARL), and too
 
 ## Install
 
-Core package depends only on `pydantic>=2.0,<3` and runs all 7 CLIs (`sable-env`, `sable-company`, `sable-world`, `sable-strategic`, `sable-unified`, `sable-tpa`, `sable-mcp`) plus `EnterpriseToolEnv` out of the box.
+Core package depends only on `pydantic>=2.0,<3` and runs all 9 CLIs (`sable-env`, `sable-company`, `sable-world`, `sable-strategic`, `sable-unified`, `sable-tpa`, `sable-mcp`, `sable-worldgen`, `sable-qualify`) plus `EnterpriseToolEnv` out of the box.
 
 ```bash
 # Core simulator, EnterpriseToolEnv, and all 7 CLIs (requires pydantic>=2.0)
@@ -90,24 +90,25 @@ obs_by_seat = env.reset(seed=5)  # operations, treasury, finance, compliance_rev
 
 Pass `pettingzoo_aec_env(...)` for a standard PettingZoo `AECEnv`.
 
-### 5. HTTP Runtime (`/v1`–`/v5`, Batch Rollouts, Metrics) & MCP Server
+### 5. HTTP Runtime (`/v1`–`/v5`, Postgres HA, Metrics) & Hardened MCP Server
 
 ```bash
-# Start local loopback HTTP runtime (manager token written to state/manager-token)
-# Supports /v5/batch/create & /v5/batch/call, pluggable SQLite/Postgres EpisodeBackend,
-# and opt-in Prometheus /metrics via create_app(..., enable_metrics=True)
-sable-env serve --state /tmp/sable-runtime --port 8790
+# Start local HTTP runtime with live Prometheus /metrics and JSON security audit logs
+sable-env serve --state /tmp/sable-runtime --port 8790 --enable-metrics --audit-log
 
-# Start stdio MCP server for tool-calling agents
-sable-mcp --domain tpa_examination --suite multi_criterion --variant MESSY --seed 5000
+# Or run stateless multi-replica mode backed by PostgreSQL (install [server,postgres])
+sable-env serve --state /tmp/sable-runtime --postgres-dsn postgresql://sable:pass@db:5432/sable --enable-metrics --audit-log
 
-# Or start Streamable HTTP MCP server with TTL-isolated sessions & replay export
+# Start stdio MCP server on a custom WorldGen archetype + Fraud Collusion lens
+sable-mcp --domain sociotechnical --lens fraud_collusion --world-archetype regional_financial_services --seed 5000
+
+# Or start hardened Streamable HTTP MCP server (>=32-char token, body cap, Origin/Host checks, audit logs)
 sable-mcp serve --host 127.0.0.1 --port 8791 --token-file /tmp/mcp-token --session-ttl 1800
 ```
 
-Active episodes use an in-memory LRU cache (`ActiveEpisodeCache`) for `O(1)` stepping with SQLite durability (plus documented `PostgresEpisodeBackend`) and full replay verification on export/fork.
+Active episodes use an in-memory LRU cache (`ActiveEpisodeCache`) validated by cryptographic `head` hash for `O(1)` stepping across both single-node SQLite and multi-replica PostgreSQL deployments, with full replay verification on export/fork.
 
-For containerized or Kubernetes deployments, see [Dockerfile](Dockerfile), [docker-compose.enterprise.yml](../../docker-compose.enterprise.yml), and the Helm chart at [deploy/helm/sable-harbor/](../../deploy/helm/sable-harbor/).
+For containerized or Kubernetes deployments, see [Dockerfile](Dockerfile) (digest-pinned, non-root), [docker-compose.enterprise.yml](../../docker-compose.enterprise.yml) (Postgres + internal TLS), and the Helm chart at [deploy/helm/sable-harbor/](../../deploy/helm/sable-harbor/) (stateless Postgres HA default + `values-sqlite.yaml` overlay).
 
 ---
 
@@ -117,10 +118,12 @@ For containerized or Kubernetes deployments, see [Dockerfile](Dockerfile), [dock
 |---|---|---|---|
 | `CompanyWorkflowEnv` (`company.py`) | `company-world-1` | 13 discrete actions, 25 features | Role-only mask; atomic rejection; `fork_company()` |
 | `WholeCompanyEnv` (`whole_company.py`) | `whole-company-world-4` | 40 actions across 7 contending lines | `mask_mode` (`full`/`role_only`/`none`), `reward_components`, `.clone()` / `fork()`, legacy v1–v3 replay |
-| `UnifiedCompanyEnv` (`strategic/unified.py`) | `unified-company-world-3` | Operating + up to 64 strategic proposals | `procedural=True` (`strategic/procedural.py`), legal-book cash headroom, `fork_unified()`, `reward_components` |
+| `UnifiedCompanyEnv` (`strategic/unified.py`) | `unified-company-world-3` | Operating + up to 64 strategic proposals | `procedural=True`, `world_pack` / `world_archetype` support, legal-book cash headroom, `fork_unified()` |
 | `TPAExaminationEnv` (`tpa/gym_env.py`) | `tpa-suite-1` | Auditor & dual-mode SOC 1/2 actions | `CLEAN`/`MESSY`, `COOPERATIVE`/`DELAYED`/`PARTIAL` client, `AdversarialOperatingPolicy`, `fork_tpa()` |
-| `EnterpriseToolEnv` (`tool_env.py`) | `sable-tool-env-1` | JSON-Schema tools over all 4 domains | `snapshot()` / `from_snapshot()`, `fork(step)`, `reward_breakdown` & cost/budget hooks, `/v5/tool-episodes` + `/v5/batch/*` HTTP API, `sable-mcp` stdio & Streamable HTTP |
-| Adversarial & telemetry (`adversarial.py`, `metrics.py`) | v0.6.0 opt-in | Prompt-injection wrapper & Prometheus `/metrics` | `POLICY_VIOLATION` / `PROMPT_INJECTION_SUSCEPTIBLE` checks, structured JSON logging |
+| `SocioTechnicalEpisode` (`sociotechnical/`) | `sociotechnical-1` | 5 enterprise lenses across chat/mail/wiki/ERP/IAM/HR/ACS | Fraud Triangle & collusive SoD, BEC/insider DLP, Honest-Sloppiness vs. Malice twin pairs, Red/Blue MARL, `<1ms` CoW `fork()` |
+| `ProceduralWorldCompiler` (`worldgen/`) | `worldgen-compiler-1` | 5 enterprise archetypes + custom `WorldPackSpec` JSON | US + `EU_GDPR` jurisdictions, cap structures, TPRM worlds; directly runnable in `EnterpriseToolEnv`, `/v5`, and `sable-mcp` |
+| `EnterpriseToolEnv` (`tool_env.py`) | `sable-tool-env-1` | JSON-Schema tools over all 5 domains | `snapshot()`, `fork(step)`, `ParallelToolEnvPool`, `/v5/batch/*`, hardened `sable-mcp`, exact replay |
+| `qualification.py` (`sable-qualify`) | v1.1.0 | Model Risk Management (MRM) Qualification Dossier CLI | SHA-256-anchored JSON/MD/HTML dossiers mapped to SR 11-7, NIST AI RMF, SOC 2 TSC, EU AI Act Art. 9/15 |
 
 Every grader shares [grading_contract.py](src/sable_harbor_env/grading_contract.py): machine-readable `FailureCode`, non-positive failure reward ceiling (`cap_failed_reward`), and decomposed `reward_components`.
 
@@ -131,7 +134,8 @@ Every grader shares [grading_contract.py](src/sable_harbor_env/grading_contract.
 - **Tabular training:** `sable-company train`, `sable-world train`, `sable-unified train`
 - **MaskablePPO baseline:** `python environments/enterprise/examples/sb3_maskable_ppo_baseline.py --env whole_company`
 - **LLM tool-use baseline:** `python environments/enterprise/examples/llm_tool_agent_baseline.py --model <model> --base-url http://127.0.0.1:11434/v1`
-- **Unified frontier & local LLM eval runner:** `python environments/enterprise/examples/frontier_eval_runner.py --providers baseline,openai,anthropic,ollama --domain tpa_examination --episodes 5 --output /tmp/frontier-eval.json`
+- **Unified frontier & local LLM eval runner:** `python environments/enterprise/examples/frontier_eval_runner.py --providers baseline,openai,anthropic,ollama --domain sociotechnical --lens fraud_collusion --world-archetype regional_financial_services --episodes 5 --output /tmp/frontier-eval.json --qualification-dossier /tmp/dossier`
+- **Parallel CPU & Ray/veRL rollout recipe:** `python environments/enterprise/examples/ray_verl_rollout_recipe.py --benchmark-local --workers 4 --episodes 16`
 - **GRPO / TRL rollout adapter (`fork()` + replay-verified rewards):** `python environments/enterprise/examples/grpo_trl_adapter.py --demo --domain whole_company --periods 1 --group-size 4 --fork-step 2`
 - **Integrity probes (`integrity_metrics.py`):** `wrong_role_attack_probe`, `evidence_delay_ablation`, and unmasked `evaluate_integrity_suite`
 

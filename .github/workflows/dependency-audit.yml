@@ -53,6 +53,19 @@ jobs:
             uvx --from pip-audit==2.9.0 pip-audit -r "$requirements" --ignore-vuln GHSA-rr9w-vmjp-9cg9 --progress-spinner off --format json --output "requirements-audits/$audit_name.json" || audit_status=1
           done
           exit "$audit_status"
+      - name: Audit sable-harbor-env package dependencies
+        if: always()
+        run: |
+          mkdir -p requirements-audits
+          uv pip compile environments/enterprise/pyproject.toml \
+            --extra gym --extra server --extra marl --extra postgres \
+            -o requirements-audits/sable-harbor-env.lock.txt
+          uvx --from pip-audit==2.9.0 pip-audit \
+            -r requirements-audits/sable-harbor-env.lock.txt \
+            --ignore-vuln GHSA-rr9w-vmjp-9cg9 \
+            --progress-spinner off \
+            --format json \
+            --output requirements-audits/sable-harbor-env.json
       - name: Retain advisory results, including failures
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

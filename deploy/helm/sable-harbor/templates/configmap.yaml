@@ -9,7 +9,15 @@ data:
   SABLE_PORT: {{ .Values.config.port | quote }}
   SABLE_STATE_DIR: {{ .Values.config.stateDir | quote }}
   SABLE_MAX_EPISODES: {{ .Values.config.maxEpisodes | quote }}
+  SABLE_BACKEND: {{ .Values.persistence.mode | quote }}
+  SABLE_ENABLE_METRICS: {{ .Values.config.enableMetrics | quote }}
+  SABLE_AUDIT_LOG: {{ .Values.config.auditLog | quote }}
+  {{- if eq .Values.persistence.mode "postgres" }}
   SABLE_POSTGRES_HOST: {{ .Values.config.postgresHost | quote }}
   SABLE_POSTGRES_PORT: {{ .Values.config.postgresPort | quote }}
   SABLE_POSTGRES_DB: {{ .Values.config.postgresDb | quote }}
   SABLE_POSTGRES_USER: {{ .Values.config.postgresUser | quote }}
+  {{- if .Values.config.postgresSslMode }}
+  SABLE_POSTGRES_SSLMODE: {{ .Values.config.postgresSslMode | quote }}
+  {{- end }}
+  {{- end }}
