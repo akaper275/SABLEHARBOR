@@ -19,6 +19,27 @@ covered training fixtures are permitted subject to the license. Alexandria's
 separate commercial repository is not included in this grant. Third parties may
 also build commercial products using the public Apache-licensed software.
 
+### Standalone package safe-harbor (`sable-harbor-env`)
+
+To remove any ambiguity for enterprise legal and compliance reviews: **100% of the
+files packaged inside `environments/enterprise/` and distributed in the official
+`sable-harbor-env` PyPI wheel, sdist, and `ghcr.io/akaper275/sable-harbor-env`
+container image are licensed under Apache-2.0.** This explicitly includes:
+
+- All simulator engines, HTTP/MCP runtimes, graders, and qualification reporters.
+- All synthetic rosters and persona profiles in `sable_harbor_env/sociotechnical/`
+  (including the 67 synthetic employee personas, trust graphs, Fraud Triangle / SoD
+  fixtures, and simulated intranet baselines).
+- All `sable_harbor_env/worldgen/` archetypes, procedural brand specs, and minimal
+  public canon validation headers embedded in the compiler.
+- All synthetic fixtures and generated rollouts produced by `sable-harbor-env`.
+
+Organizations consuming the published `sable-harbor-env` wheel or container image
+are explicitly permitted to use it for commercial RL/RLVR training, fine-tuning,
+evaluation, internal Model Risk Management (MRM), and derivative works under
+Apache-2.0, with zero dependency on or ingestion of the separately reserved
+narrative company archive outside `environments/enterprise/`.
+
 ## Separate content and third-party terms
 
 Company records, fictional histories, financial publications, datasets outside the
