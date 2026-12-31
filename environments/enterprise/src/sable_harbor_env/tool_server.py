@@ -52,6 +52,17 @@ class ToolEpisodeCreate(Strict):
     close_workday: int = Field(default=3, ge=1, le=31)
     adversarial_injections: bool = False
     multimodal_artifacts: bool = False
+    world_archetype: (
+        Literal[
+            "sable_harbor_reference",
+            "enterprise_b2b_saas",
+            "healthcare_life_sciences",
+            "regional_financial_services",
+            "regulated_infrastructure",
+        ]
+        | None
+    ) = None
+    world_pack: dict[str, Any] | None = None
 
 
 class ToolCallBody(Strict):
@@ -106,6 +117,10 @@ def _create_env_from_spec(body: ToolEpisodeCreate) -> EnterpriseToolEnv:
         "difficulty": body.difficulty,
         "edition": body.edition,
     }
+    if body.world_archetype is not None:
+        kwargs["world_archetype"] = body.world_archetype
+    if body.world_pack is not None:
+        kwargs["world_pack"] = body.world_pack
     if body.domain == "sociotechnical":
         kwargs["observer_id"] = body.observer_id
         kwargs["close_workday"] = body.close_workday

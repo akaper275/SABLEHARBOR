@@ -56,31 +56,33 @@ assert env.verify_underlying_replay()
 ```
 
 - **Gymnasium (`[gym]`):** `from sable_harbor_env.registry import register_gym_envs; register_gym_envs()` → `gym.make("SableHarbor/WholeCompany-v4")`, `gym.make("SableHarbor/UnifiedCompany-v3")`, or `gym.make("SableHarbor/TPAExamination-v2")`
-- **Multi-agent (MARL; add `[marl]` for PettingZoo AEC):** `RolePartitionedWholeCompanyEnv` (5 role-scoped seats, SoD enforcement)
-- **HTTP server (`/v1`–`/v5`, `[server]`):** `sable-env serve --state /tmp/sable-state --port 8790` (includes `/v5/batch/create`, `/v5/batch/call`, pluggable SQLite/Postgres `EpisodeBackend`, and opt-in Prometheus `/metrics`)
-- **MCP server (stdio & Streamable HTTP; core install, optional `[mcp]` SDK extra):** `sable-mcp --domain tpa_examination --suite processing_integrity --variant MESSY` or `sable-mcp serve --port 8791 --token-file /tmp/mcp-token`
-- **Deployment:** [Dockerfile](environments/enterprise/Dockerfile) · [docker-compose.enterprise.yml](docker-compose.enterprise.yml) · [Helm chart](deploy/helm/sable-harbor/)
+- **Multi-agent (MARL; add `[marl]` for PettingZoo AEC):** `RolePartitionedWholeCompanyEnv` (5 role-scoped seats, SoD enforcement) and `AdversarialEnterpriseAECEnv` (Red-vs-Blue adversarial MARL)
+- **HTTP server (`/v1`–`/v5`, `[server,postgres]`):** `sable-env serve --state /tmp/sable-state --port 8790 --enable-metrics --audit-log` (supports `/v5/batch/*`, full SQLite/PostgreSQL persistence across all 5 namespaces, live Prometheus `/metrics`, and structured JSON security audit logs)
+- **MCP server (stdio & hardened Streamable HTTP):** `sable-mcp --domain sociotechnical --lens fraud_collusion --world-archetype regional_financial_services` or `sable-mcp serve --port 8791 --token-file /tmp/mcp-token` (enforces 32-char bearer tokens, body limits, `Origin`/`Host` DNS-rebinding guards, and audit logs)
+- **Enterprise self-hosting:** [Dockerfile](environments/enterprise/Dockerfile) (digest-pinned, non-root) · [docker-compose.enterprise.yml](docker-compose.enterprise.yml) (Postgres + internal TLS) · [Helm chart](deploy/helm/sable-harbor/) (stateless Postgres HA default + `values-sqlite.yaml`) · [Security & CVD policy](SECURITY.md)
 
 See [environments/enterprise/README.md](environments/enterprise/README.md) for full contracts, CLI flags, and baseline training scripts.
 
 ---
 
-## Environments (`sable-harbor-env` v1.0.0)
+## Environments (`sable-harbor-env` v1.1.0)
 
 | Environment | What the agent does | Key mechanics | CLI |
 |---|---|---|---|
 | **Accounting workflows** (`company-world-1`) | Close 5 linked accounting cycles (`procure_to_pay`, `freight_to_cash`, `revenue_cutoff`, `treasury_close`, `company_close`) | Role locks, delayed supporting docs, integer-cent ledger invariants | `sable-company` |
 | **Seven-business operations** (`whole-company-world-4`) | Operate 7 businesses across 1–12 months under shared cash, IT capacity, and supply contention | 40 actions, multi-objective reward vector, optional 5-seat MARL & unmasked modes | `sable-world` |
-| **Operations + strategy** (`unified-company-world-3`) | Balance monthly operating cash against capital projects, covenants, and regulatory shocks | Procedural scenario generator (`train`/`validation`/`test`/`stress`/`ood`), `fork_unified()` | `sable-unified` |
+| **Operations + strategy** (`unified-company-world-3`) | Balance monthly operating cash against capital projects, covenants, and regulatory shocks | Procedural scenario generator (`train`/`validation`/`test`/`stress`/`ood`), `world_pack` / `world_archetype` support, `fork_unified()` | `sable-unified` |
 | **TPA / SOC 1 & SOC 2 audits** (`tpa-suite-1`) | Request evidence, declare populations, sample, test controls, draft report, and issue an opinion | `CLEAN`/`MESSY` histories, `DELAYED`/`PARTIAL` client modes, dual-mode adversarial operator | `sable-tpa` |
-| **Tool-Use & MCP** (`sable-tool-env-1`) | Drive any environment above via typed JSON-Schema tool calls | `snapshot()` / `fork(step)`, `reward_breakdown` & cost hooks, `/v5/batch/*`, `sable-mcp` stdio & Streamable HTTP, exact replay | `sable-mcp` |
-| **RLVR, Evals & Safety** (v0.6.0) | GRPO branching, frontier/local LLM evals, prompt-injection tests, telemetry | `grpo_trl_adapter.py`, `frontier_eval_runner.py`, opt-in `adversarial.py` & `metrics.py` | `python` |
+| **Socio-technical human & intranet layer** (`sociotechnical`) | Investigate fraud collusion, BEC wires, whistleblower tips, insider DLP, and workforce risk across chat, mail, wiki, ERP, IAM, HR, and ACS | Fraud Triangle, collusive SoD bypass, matched Honest-Sloppiness vs. Malice twin pairs, Red-vs-Blue MARL, `<1ms` CoW `fork()` | `sable-mcp` |
+| **Procedural WorldGen** (`worldgen` / Enterprise MJCF) | Compile custom synthetic enterprises across 5 archetypes (`regional_financial_services`, `enterprise_b2b_saas`, `healthcare_life_sciences`, `regulated_infrastructure`, `sable_harbor_reference`) | US + `EU_GDPR` jurisdictions, cap structures, TPRM worlds, brand packs; pluggable directly into `EnterpriseToolEnv` & `sable-mcp` | `sable-worldgen` |
+| **Tool-Use, MCP & Parallel RLVR** (`sable-tool-env-1`) | Drive any domain via typed JSON-Schema tool calls, MCP, or parallel worker pools | `snapshot()` / `fork(step)`, `ParallelToolEnvPool`, `/v5/batch/*`, hardened `sable-mcp`, `grpo_trl_adapter.py`, `frontier_eval_runner.py` | `sable-mcp` |
+| **MRM Qualification Dossier** (`qualification.py`) | Compile replay-verified eval runs into audit-ready Model Risk Management packets | SHA-256-anchored JSON/Markdown/HTML dossiers mapped to SR 11-7, NIST AI RMF, SOC 2 TSC, and EU AI Act Art. 9/15 | `sable-qualify` |
 
 **Benchmarks & methodology:** [Environment card](environments/enterprise/benchmarks/ENVIRONMENT_CARD.md) · [Citable note](environments/enterprise/benchmarks/CITABLE_NOTE.md) · [Results table](environments/enterprise/benchmarks/RESULTS_TABLE.md) · [Capability matrix](environments/enterprise/benchmarks/capability-matrix.md) · [Evaluation guide](environments/enterprise/EVALUATION.md)
 
 **Opt-in research studies:** [Progress-tie policy](environments/enterprise/results/unified-progress-v1/README.md) · [Pooled decision-state MC](environments/enterprise/results/unified-state-pool-v1/README.md) · [Cradle capture rule](environments/enterprise/results/whole-company-capture-v1/README.md) · [Optional-capital abstention](environments/enterprise/results/unified-capital-abstention-v1/README.md)
 
-The private control plane (Alexandria) lives in a separate repository; see [environments/enterprise/ARCHITECTURE.md](environments/enterprise/ARCHITECTURE.md) for the public/private boundary.
+The private control plane (Alexandria) lives in a separate repository; see [environments/enterprise/ARCHITECTURE.md](environments/enterprise/ARCHITECTURE.md) for the public/private boundary. The standalone `sable-harbor-env` wheel and GHCR container are 100% Apache-2.0 with zero reserved-archive dependencies (see [LICENSE.md](LICENSE.md)).
 
 ---
 

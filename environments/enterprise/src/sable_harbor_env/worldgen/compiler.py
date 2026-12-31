@@ -82,7 +82,7 @@ _RAW_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 
 # Minimal valid public canon binding used by Strategic v3 Scenario validation
 _PUBLIC_CANON_HEADER: dict[str, Any] = {
-    "public_repository": "SquirmyWormy275/SABLEHARBOR",
+    "public_repository": "akaper275/SABLEHARBOR",
     "public_commit": "6dc163b85b6ee9ed6c3617996ea400e3a75c53e9",
     "facts": [
         {
@@ -1190,3 +1190,46 @@ class ProceduralWorldCompiler:
             cap_structure=cap_structure,
         )
         return bundle.preview_payload()
+
+
+def compile_world_input(
+    *,
+    world_pack: Any = None,
+    world_archetype: str | None = None,
+    seed: int = 0,
+    split: str = "ood",
+    periods: int = 6,
+) -> CompiledWorldBundle:
+    """Compile a ``WorldPackSpec``, JSON file path, dict, or archetype name into a bundle."""
+    from pathlib import Path
+    from typing import cast
+
+    from .spec import ARCHETYPE_IDS
+
+    compiler = ProceduralWorldCompiler()
+    if world_pack is not None:
+        if isinstance(world_pack, WorldPackSpec):
+            spec = world_pack
+        elif isinstance(world_pack, (str, Path)):
+            spec = load_worldpack(str(world_pack))
+        elif isinstance(world_pack, dict):
+            spec = WorldPackSpec.model_validate(world_pack)
+        else:
+            raise ValueError(
+                "world_pack must be a WorldPackSpec, dict, or path to a WorldPack JSON file"
+            )
+        return compiler.compile_spec(spec, periods=periods)
+
+    if world_archetype is not None:
+        if world_archetype not in ARCHETYPE_IDS:
+            raise ValueError(
+                f"Unsupported world_archetype {world_archetype!r}; expected one of {ARCHETYPE_IDS}"
+            )
+        return compiler.compile(
+            cast("ArchetypeId", world_archetype),
+            seed=int(seed),
+            split=str(split),
+            periods=periods,
+        )
+
+    raise ValueError("Either world_pack or world_archetype must be provided")

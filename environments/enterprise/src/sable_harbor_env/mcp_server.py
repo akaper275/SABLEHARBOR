@@ -549,6 +549,10 @@ def _serve_http(args: argparse.Namespace) -> None:
         default_cfg["observer_id"] = args.observer_id
         default_cfg["multimodal_artifacts"] = bool(args.multimodal_artifacts)
         default_cfg["adversarial_injections"] = bool(args.adversarial_injections)
+    if args.world_pack is not None:
+        default_cfg["world_pack"] = args.world_pack
+    if args.world_archetype is not None:
+        default_cfg["world_archetype"] = args.world_archetype
 
     allowed_origins = _parse_csv_list(
         args.allowed_origins or os.environ.get("SABLE_MCP_ALLOWED_ORIGINS")
@@ -604,6 +608,8 @@ def main(argv: list[str] | None = None) -> None:
         parser.add_argument("--observer-id", default="P015")
         parser.add_argument("--multimodal-artifacts", action="store_true")
         parser.add_argument("--adversarial-injections", action="store_true")
+        parser.add_argument("--world-pack", default=None)
+        parser.add_argument("--world-archetype", default=None)
         _serve_http(parser.parse_args(raw_argv[1:]))
         return
 
@@ -619,6 +625,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--observer-id", default="P015")
     parser.add_argument("--multimodal-artifacts", action="store_true")
     parser.add_argument("--adversarial-injections", action="store_true")
+    parser.add_argument("--world-pack", default=None)
+    parser.add_argument("--world-archetype", default=None)
     args = parser.parse_args(raw_argv)
 
     env_kwargs: dict[str, Any] = {
@@ -636,6 +644,10 @@ def main(argv: list[str] | None = None) -> None:
         env_kwargs["observer_id"] = args.observer_id
         env_kwargs["multimodal_artifacts"] = bool(args.multimodal_artifacts)
         env_kwargs["adversarial_injections"] = bool(args.adversarial_injections)
+    if args.world_pack is not None:
+        env_kwargs["world_pack"] = args.world_pack
+    if args.world_archetype is not None:
+        env_kwargs["world_archetype"] = args.world_archetype
     env = EnterpriseToolEnv(domain=args.domain, **env_kwargs)
     session = MCPToolSession(env)
     for line in sys.stdin:

@@ -99,11 +99,24 @@ class EnterpriseToolEnv:
         )
         self.transcript: list[dict[str, Any]] = []
         self._unified_state: dict[str, Any] | None = None
+        self._world_context: dict[str, Any] | None = None
         self._sociotech_checkpoints: list[tuple[Any, int, int, int, float, float]] = []
+        # Normalize non-JSON world_pack inputs (WorldPackSpec or Path) to JSON dict for export/fork.
+        if self.config.get("world_pack") is not None:
+            from pathlib import Path
+
+            from .worldgen.spec import WorldPackSpec, load_worldpack
+
+            wp = self.config["world_pack"]
+            if isinstance(wp, WorldPackSpec):
+                self.config["world_pack"] = wp.model_dump(mode="json")
+            elif isinstance(wp, (str, Path)):
+                self.config["world_pack"] = load_worldpack(str(wp)).model_dump(mode="json")
         self.reset(seed=int(self.config.get("seed", 0)))
 
     def _build_world(self, seed: int) -> Any:
         cfg = self.config
+        self._world_context = None
         if self.domain == "company":
             return CompanyEpisode(
                 seed=seed,
@@ -125,6 +138,28 @@ class EnterpriseToolEnv:
 
             periods = int(cfg.get("periods", 4))
             split = cfg.get("split", "test")
+            if cfg.get("world_pack") is not None or cfg.get("world_archetype") is not None:
+                from .worldgen.compiler import compile_world_input
+
+                bundle = compile_world_input(
+                    world_pack=cfg.get("world_pack"),
+                    world_archetype=cfg.get("world_archetype"),
+                    seed=seed,
+                    split="ood" if split == "test" else split,
+                    periods=max(3, min(36, periods)),
+                )
+                preview = bundle.preview_payload()
+                self._world_context = {
+                    "world_id": preview["world_id"],
+                    "company_name": preview["company_name"],
+                    "archetype": preview["archetype"],
+                    "fingerprint": preview["fingerprint"],
+                    "jurisdictions": preview["jurisdictions"],
+                    "cap_structure": preview["cap_structure"],
+                    "strategic_summary": preview["strategic_summary"],
+                    "tprm_summary": preview["tprm_summary"],
+                    "invariants_passed": bool(preview["invariants"]["passed"]),
+                }
             if cfg.get("procedural", False):
                 state = P.generate_strategic_scenario(
                     seed,
@@ -150,7 +185,7 @@ class EnterpriseToolEnv:
                 mask_mode=cfg.get("mask_mode", "full"),
             )
         if self.domain == "sociotechnical":
-            return SocioTechnicalEpisode(
+            ep = SocioTechnicalEpisode(
                 seed=seed,
                 split=cfg.get("split", "test"),
                 regime=cfg.get("regime"),
@@ -159,7 +194,11 @@ class EnterpriseToolEnv:
                 max_steps=int(cfg.get("max_steps", 24)),
                 resolvable_at_cutoff=cfg.get("resolvable_at_cutoff"),
                 lens=cfg.get("lens", "workforce_stability"),
+                world_pack=cfg.get("world_pack"),
+                world_archetype=cfg.get("world_archetype"),
             )
+            self._world_context = ep.world_context
+            return ep
         # tpa_examination
         tpa_cfg = TPAScenarioConfig(
             suite_name=cfg.get("suite_name", "processing_integrity"),
@@ -215,6 +254,7 @@ class EnterpriseToolEnv:
             child.config = copy.deepcopy(self.config)
             child.budget_limit = self.budget_limit
             child._unified_state = None
+            child._world_context = self._world_context
             w, sc, tc, itc, cr, cc = self._sociotech_checkpoints[target]
             child.world = w.cow_clone()
             child.step_count = sc
@@ -743,6 +783,8 @@ class EnterpriseToolEnv:
             "terminated": self.terminated,
             "observation": raw,
         }
+        if self._world_context is not None and "world_context" not in raw:
+            obs["world_context"] = copy.deepcopy(self._world_context)
         if self.domain == "sociotechnical" and bool(
             self.config.get("adversarial_injections", False)
         ):
